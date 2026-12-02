@@ -3436,8 +3436,26 @@ window.MGS_STORIES = [
     let lastSceneIdx = -1;
     let recording = false;
 
-    function speakText(txt) {
-      if (!ttsEnabled || !global.speechSynthesis) return;
+    /* 일타 AI 뉴럴 성우(ko-KR-InJoonNeural) MP3 — 대사의 UTF-16 해시와 같은 파일이 있으면 그것을 읽고, 없거나 재생 실패 시 브라우저 음성으로 되돌린다.
+       MP3 는 audio/portal_shorts/<해시>.mp3 (포털 쇼츠와 같은 폴더·같은 해시 규칙). 대사를 고치면 MP3 를 다시 합성해 아래 목록에 넣어야 한다. */
+    const NEURAL_READY = new Set(["00fd285ecf6b405b", "0437e61fa7e6ae24", "07cc02fc1b3bc2f6", "096995b3d3bc50ba", "0a57c53c786711a6", "0b074e9bd3af1fb3", "0dd29976a39a5087", "0e75f589732bd78e", "0f7895a26ba1b7bd", "119cad4b662251cc", "14024dd2a6139d61", "1763b30b2b1dc4a5", "1fefd991347e6fb7", "20c6ea738137631b", "20f600611f46041e", "221c739ae6707b9e", "2839567cc4f34214", "2875d7c256722d65", "28b9f7813d0bd550", "2c9977331971ee55", "3277a36a8131d14a", "32a264eb397ed63d", "32c8e609704a5815", "336631c9ef94e126", "38f3832d60481666", "3afcf9e1db72b05e", "3c4e15b1c0363161", "3e19b005bc45ce01", "423ef4ee66e57ab7", "491d4abb6d38c8d2", "4b25e69e0e2117e2", "4c47815b1d707707", "4d958d012af6dd80", "4e4e8745d567d50a", "4ec5094b6a48e022", "510035e47fe3f362", "51eede5c4e416f62", "5229c30de311a84d", "54a27674ec213cc4", "56b34b59c43d87d6", "57472b8c865234fe", "575ce39cdb19e0e6", "5793506e17c43218", "59dd76d9df480550", "5a36239bc1aff15f", "5e5cf7e339af2349", "5fc28bff615f3284", "63a8e8be97fb55f9", "63c683afa62146a2", "65ce17eb44b3a0ea", "68d78104dc9467d5", "6a8ab16ec56b2142", "6aab84085bc4be44", "6afb63b8cde2f4c7", "6d72ab865aaf5e82", "702ff42070fb0479", "712c358616b01f2e", "73b87adae8aec8a3", "748029da4f44dec4", "754ba4e0ac813a7d", "76c926edbefce85d", "7966fe93bbb12228", "79ae64ad203f816d", "7aac97f4c534bd86", "7c3b6b2a50541b37", "7c6ee4f67ae9572d", "7ccd6ff4a3028d36", "7d50d3e5b5d7d3a6", "7ee980a5e14bb80a", "80082015f1f2cf6b", "814d9f8971b3795e", "83fe64689b83de93", "843025af3355c7c2", "8599a2dfd6ceb55e", "87557c882b7141ff", "87a73084c5c16c4f", "8ad20aa07a184ecb", "8c3a1dc9569e38cc", "8dd92e47718d4923", "8ff31fa7ace377c2", "9060f94965ecfd5a", "908b1a25a4fbc4d0", "90db6cfc7a362fc0", "912d4b85ad68f69e", "96724b214b642cc0", "99b7dc1f55148c05", "9a58a503642b4ab6", "9d95e3ca69a9da97", "9f98774420bfe3bc", "a2cdeae092b5ef92", "a5d2f0a0b7dee611", "a92004da022a4f4b", "a959e8d088827e08", "aa05dee9900f5d24", "aaaa041f68dfe26d", "aac1b5da4bd02bc1", "abd22ca48606a9e0", "acff8e99ecbe3828", "b0576a27a9931a4e", "b12023d2116650eb", "b49564669bee6952", "b5e3f6022dbfec9c", "b7ae13d3620301ec", "b9edd2558f9c3a10", "be3e4f758a436278", "c13d6c534aa5f307", "c21792dcc6d87d18", "c62958375b8cffe0", "cca2ed3ff8b68114", "cd3bd5bdb839915a", "cda1b728e34636c4", "d0562ebb9f14eceb", "d2de69ace176f27d", "d5f2c39a2f049017", "d993f2a5b57f9535", "dd9b7570a9ea0af9", "df7ad4f47d83d697", "e1d2a52726ad5b6d", "e1f5faf8083c3ae5", "e4d6cd37f5811fbd", "e856109750b101bc", "eaa5130055c34743", "eb0ecdbd515b35f8", "efeb18ec445e2794", "f339bd559d3217f4", "f49c387e5366676e", "f820d74920e80091", "fddbf52ce70df5d2"]);
+    const NEURAL_BASES = ["./audio/portal_shorts/", "https://eduvibe-ai.github.io/youtube-math-studio/audio/portal_shorts/"];
+    let neuralAudio = null;
+    function utf16Hash(s) {
+      const str = String(s || "").trim();
+      let h1 = 0x811c9dc5 >>> 0, h2 = 0x9e3779b1 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ ((c + (i & 255)) & 0xffff), 0x85ebca6b) >>> 0;
+      }
+      return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+    }
+    function stopNeural() {
+      if (neuralAudio) { try { neuralAudio.pause(); } catch (e) {} neuralAudio = null; }
+    }
+    function speakBrowser(txt) {
+      if (!global.speechSynthesis) return;
       try {
         global.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(txt);
@@ -3445,6 +3463,26 @@ window.MGS_STORIES = [
         u.rate = 1.08;
         global.speechSynthesis.speak(u);
       } catch (e) {}
+    }
+    function speakText(txt) {
+      if (!ttsEnabled) return;
+      stopNeural();
+      const h = utf16Hash(txt);
+      if (!NEURAL_READY.has(h)) { speakBrowser(txt); return; }
+      if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {}
+      const a = new Audio();
+      neuralAudio = a;
+      let k = 0, tried = -1;
+      const next = function () {
+        if (neuralAudio !== a || tried === k) return;      /* 중단됐거나 같은 시도의 오류가 두 번 들어온 경우 */
+        tried = k;
+        if (k >= NEURAL_BASES.length) { neuralAudio = null; speakBrowser(txt); return; }
+        a.src = NEURAL_BASES[k++] + h + ".mp3";
+        const pr = a.play();
+        if (pr && pr.catch) pr.catch(function () { if (neuralAudio === a) { tried = -1; next(); } });
+      };
+      a.onerror = function () { if (neuralAudio === a) { tried = -1; next(); } };
+      next();
     }
 
     function getSceneIndexAt(sec) {
@@ -3488,6 +3526,7 @@ window.MGS_STORIES = [
         t = 0;
         lastSceneIdx = -1;
         playing = true;
+        stopNeural();
         if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {}
       },
       setSkin: function (id) { if (SKINS[id]) skinId = id; },
@@ -3495,10 +3534,10 @@ window.MGS_STORIES = [
       setSfx: function (v) { sfxEnabled = !!v; if (v) getAudioCtx(); },
       setTts: function (v) {
         ttsEnabled = !!v;
-        if (!v && global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {}
+        if (!v) { stopNeural(); if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {} }
       },
       play: function () { playing = true; getAudioCtx(); },
-      pause: function () { playing = false; if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {} },
+      pause: function () { playing = false; stopNeural(); if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {} },
       togglePlay: function () { if (playing) this.pause(); else this.play(); return playing; },
       restart: function () { t = 0; lastSceneIdx = -1; playing = true; getAudioCtx(); },
       seek: function (sec) { t = Math.max(0, Math.min(story.duration || 28, sec)); lastSceneIdx = getSceneIndexAt(t); },
