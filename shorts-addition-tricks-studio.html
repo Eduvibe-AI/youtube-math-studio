@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0원 더하기 5대 암산 비법 쇼츠 스튜디오 | 유튜브 스타일 자동 생성기</title>
+  <style>
+    :root {
+      --bg-studio: #04060d;
+      --bg-panel: #0b1020;
+      --bg-card: #11182d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #00F0FF;
+      --orange: #FF6B00;
+      --gold: #FFD700;
+      --emerald: #10B981;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #0e1630 0%, #04060d 62%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .studio-shell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      height: min(90vh, 860px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #060913;
+      box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.25), 0 24px 80px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    #main-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    #safe-zone-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #safe-zone-overlay.visible { opacity: 1; }
+    .sz-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 10%;
+      background: rgba(239, 68, 68, 0.14); border-bottom: 1.5px dashed rgba(248, 113, 113, 0.75);
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px;
+      font-size: 11px; font-weight: 700; color: #fca5a5;
+    }
+    .sz-right {
+      position: absolute; right: 0; top: 44%; bottom: 16%; width: 15%;
+      background: rgba(239, 68, 68, 0.14); border-left: 1.5px dashed rgba(248, 113, 113, 0.75);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-around;
+      padding: 10px 0; font-size: 15px; color: #fca5a5;
+    }
+    .sz-bottom {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 18%;
+      background: rgba(239, 68, 68, 0.14); border-top: 1.5px dashed rgba(248, 113, 113, 0.75);
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 8px;
+      font-size: 11px; font-weight: 700; color: #fca5a5;
+    }
+
+    .control-panel {
+      flex: 1;
+      max-width: 490px;
+      background: rgba(11, 16, 32, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-free {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .back-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff, #7dd3fc, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub { font-size: 12.5px; color: var(--text-dim); line-height: 1.45; }
+
+    .section-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 9px;
+      border-radius: 10px;
+      transition: all 0.16s ease;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.12); }
+    button.active, button.on {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(56, 189, 248, 0.28));
+      border-color: rgba(0, 240, 255, 0.65);
+      color: #fff;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #00F0FF, #38bdf8);
+      color: #030712;
+      border-color: transparent;
+      font-weight: 900;
+    }
+    button.gold-btn {
+      background: linear-gradient(135deg, #FFD700, #FF6B00);
+      color: #030712;
+      border-color: transparent;
+      font-weight: 900;
+    }
+
+    .num-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .num-input {
+      width: 100%;
+      background: #060a16;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 9px;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #00F0FF;
+      cursor: pointer;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 920px) {
+      .studio-shell { flex-direction: column; }
+      .stage-wrapper { height: 75vh; }
+      .control-panel { max-width: 100%; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <div class="stage-wrapper" id="stage-wrap">
+      <canvas id="main-canvas" width="1080" height="1920"></canvas>
+      <div id="safe-zone-overlay">
+        <div class="sz-top">TOP UI DEAD ZONE (10%)</div>
+        <div class="sz-right"><span>👍</span><span>👎</span><span>💬</span><span>↗️</span></div>
+        <div class="sz-bottom">BOTTOM CAPTION / TITLE SAFE ZONE (18%)</div>
+      </div>
+    </div>
+
+    <aside class="control-panel">
+      <div class="panel-header">
+        <span class="badge-free">💸 100% 0원 무료 스튜디오 · API 키 불필요</span>
+        <a class="back-link" href="shorts-studio-hub.html">← 쇼츠 허브</a>
+      </div>
+
+      <div>
+        <h1>더하기 5대 암산 비법 쇼츠 생성기</h1>
+        <p class="sub">참고 영상(<code>DJRSz5gAQlI</code>: 185+185) + 유튜브 인기 덧셈 비법 5종을 숫자만 바꿔 즉시 1080×1920 쇼츠 영상으로 뽑아냅니다.</p>
+      </div>
+
+      <!-- 1. Method Selector -->
+      <div class="section-box">
+        <div class="section-label">
+          <span>① 더하기 비법 선택 (단독 12초 / 총정리 30초)</span>
+          <span id="dur-badge" style="color:#00F0FF;">30.0s</span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="m-btn active" data-mode="all5">🔥 5종 총정리</button>
+          <button class="m-btn" data-mode="staggered">① 계단식(원형)</button>
+          <button class="m-btn" data-mode="compensation">② 보수(998)</button>
+          <button class="m-btn" data-mode="make10">③ 10만들기</button>
+          <button class="m-btn" data-mode="frontend">④ 왼쪽부터</button>
+          <button class="m-btn" data-mode="gauss10">⑤ 연속10개</button>
+        </div>
+      </div>
+
+      <!-- 2. Custom Number Generator -->
+      <div class="section-box">
+        <div class="section-label">
+          <span>② 내 문제 숫자로 즉시 생성 (공짜 자동 계산)</span>
+          <span id="calc-preview" style="color:#FFD700;">185 + 185 = 370</span>
+        </div>
+        <div class="num-row">
+          <input id="input-a" class="num-input" type="number" value="185" min="10" max="9999" />
+          <span style="font-weight:900; color:#00F0FF;">+</span>
+          <input id="input-b" class="num-input" type="number" value="185" min="10" max="9999" />
+          <button id="btn-apply" class="primary" style="white-space:nowrap;">⚡ 적용</button>
+        </div>
+      </div>
+
+      <!-- 3. Visual Skin -->
+      <div class="section-box">
+        <div class="section-label"><span>③ 유튜브 인기 영상 스타일 스킨</span></div>
+        <div class="btn-grid-2">
+          <button class="skin-btn active" data-skin="paper">📝 종이+빨간펜 (1,159만뷰풍)</button>
+          <button class="skin-btn" data-skin="neon">🌌 3D 네온 다크 AR</button>
+        </div>
+      </div>
+
+      <!-- 4. Timeline & Controls -->
+      <div class="section-box">
+        <div class="meta-row">
+          <span id="beat-title" style="color:#fff; font-family:inherit; font-weight:700;">5가지 더하기 총정리</span>
+          <span id="timecode">00.0s / 30.0s</span>
+        </div>
+        <input id="scrubber" type="range" min="0" max="30" step="0.05" value="0" />
+        <div class="btn-grid-4">
+          <button id="btn-play" class="primary">⏸ 정지</button>
+          <button id="btn-restart">⏮ 처음</button>
+          <button id="btn-sound">🔇 소리 OFF</button>
+          <button id="btn-safe">📐 세이프존</button>
+        </div>
+      </div>
+
+      <!-- 5. Free WebM Export -->
+      <div class="section-box">
+        <div class="section-label">
+          <span>④ 무료 Full-HD 1080×1920 영상 저장</span>
+          <span id="rec-status" style="color:#94a3b8;">대기</span>
+        </div>
+        <div class="btn-grid-2">
+          <button id="btn-rec">● 수동 녹화</button>
+          <button id="btn-autorec" class="gold-btn">⚡ 한 사이클 자동녹화</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('main-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const scrubber = document.getElementById('scrubber');
+    const timecodeEl = document.getElementById('timecode');
+    const beatTitleEl = document.getElementById('beat-title');
+    const durBadgeEl = document.getElementById('dur-badge');
+    const calcPreviewEl = document.getElementById('calc-preview');
+    const recStatusEl = document.getElementById('rec-status');
+    const inputA = document.getElementById('input-a');
+    const inputB = document.getElementById('input-b');
+    const btnApply = document.getElementById('btn-apply');
+    const btnPlay = document.getElementById('btn-play');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnSound = document.getElementById('btn-sound');
+    const btnSafe = document.getElementById('btn-safe');
+    const btnRec = document.getElementById('btn-rec');
+    const btnAutoRec = document.getElementById('btn-autorec');
+    const safeOverlay = document.getElementById('safe-zone-overlay');
+
+    let mode = 'all5'; // 'all5' (30s) or single (12s)
+    let skin = 'paper'; // 'paper' or 'neon'
+    let currentTime = 0;
+    let isPlaying = true;
+    let isScrubbing = false;
+    let numA = 185;
+    let numB = 185;
+    let lastNow = performance.now();
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+
+    // Free Procedural Sound Engine (Pen scratch, chimes, pops)
+    class SoundFX {
+      constructor() { this.ctx = null; this.master = null; this.dest = null; this.on = false; this.fired = new Set(); }
+      init() {
+        if (this.ctx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.5;
+        this.master.connect(this.ctx.destination);
+        this.dest = this.ctx.createMediaStreamDestination();
+        this.master.connect(this.dest);
+      }
+      setOn(v) {
+        this.on = v;
+        if (v) { this.init(); if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
+      }
+      reset() { this.fired.clear(); }
+      ping(f1, f2, dur = 0.14, type = 'sine', vol = 0.16) {
+        if (!this.on || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.master);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      }
+      tickAt(key, time, target) {
+        if (!this.fired.has(key) && Math.abs(time - target) < 0.08) {
+          this.fired.add(key);
+          this.ping(580, 880, 0.11, 'triangle', 0.14);
+        }
+      }
+    }
+    const sfx = new SoundFX();
+
+    function getDuration() { return mode === 'all5' ? 30.0 : 12.0; }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    // Dynamic Math Calculators for all 5 Viral Methods
+    function computeStaggered(a, b) {
+      const sA = String(a), sB = String(b);
+      const len = Math.max(sA.length, sB.length);
+      const pA = sA.padStart(len, ' '), pB = sB.padStart(len, ' ');
+      const rows = [];
+      for (let i = 0; i < len; i++) {
+        const dA = parseInt(pA[i] === ' ' ? '0' : pA[i], 10);
+        const dB = parseInt(pB[i] === ' ' ? '0' : pB[i], 10);
+        rows.push({ val: String(dA + dB), shiftRight: len - 1 - i, dA, dB });
+      }
+      return { a, b, len, rows, total: a + b };
+    }
+
+    function computeCompensation(a, b) {
+      const roundCandidate = (n) => {
+        if (n >= 85) {
+          const p10 = Math.pow(10, Math.round(Math.log10(n)));
+          if (Math.abs(p10 - n) <= 25) return p10;
+        }
+        return Math.round(n / 10) * 10 || 10;
+      };
+      const rA = roundCandidate(a), rB = roundCandidate(b);
+      const dA = Math.abs(rA - a), dB = Math.abs(rB - b);
+      const useB = dB <= dA;
+      const base = useB ? rB : rA;
+      const orig = useB ? b : a;
+      const other = useB ? a : b;
+      const diff = base - orig; // + means we added extra, - means we subtracted
+      return { other, orig, base, diff, step1: other + base, total: a + b };
+    }
+
+    function computeMake10(a, b) {
+      const need = (10 - (a % 10)) % 10 || 10;
+      if (b >= need) {
+        return { base: a, add: b, need, rem: b - need, clean: a + need, total: a + b };
+      }
+      const needB = (10 - (b % 10)) % 10 || 10;
+      return { base: b, add: a, need: needB, rem: a - needB, clean: b + needB, total: a + b };
+    }
+
+    function computeFrontend(a, b) {
+      const p = Math.pow(10, Math.max(1, String(Math.max(a, b)).length - 1));
+      const bigA = Math.floor(a / p) * p, remA = a - bigA;
+      const bigB = Math.floor(b / p) * p, remB = b - bigB;
+      return { a, b, bigA, bigB, remA, remB, sumBig: bigA + bigB, sumRem: remA + remB, total: a + b };
+    }
+
+    function computeGauss10(start) {
+      const fifth = start + 4;
+      return { start, end: start + 9, fifth, total: fifth * 10 + 5 };
+    }
+
+    // Draw Background Skin
+    function drawSkinBackdrop(t) {
+      if (skin === 'paper') {
+        const pg = ctx.createLinearGradient(0, 0, 0, H);
+        pg.addColorStop(0, '#fcfbf7');
+        pg.addColorStop(0.55, '#f6f3ea');
+        pg.addColorStop(1, '#ebe5d5');
+        ctx.fillStyle = pg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Faint ruled paper lines
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 2;
+        for (let y = 340; y < H - 280; y += 72) {
+          ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(W - 70, y); ctx.stroke();
+        }
+        // Overhead soft studio vignette
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.28, W * 0.5, H * 0.5, H * 0.65);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(30,25,18,0.22)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const ng = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, H * 0.8);
+        ng.addColorStop(0, '#0f1b38');
+        ng.addColorStop(0.6, '#070b18');
+        ng.addColorStop(1, '#03050b');
+        ctx.fillStyle = ng;
+        ctx.fillRect(0, 0, W, H);
+
+        // Cosmic perspective grid
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.11)';
+        ctx.lineWidth = 1.5;
+        for (let gx = 90; gx < W; gx += 110) {
+          ctx.beginPath(); ctx.moveTo(gx, 240); ctx.lineTo(gx, H - 240); ctx.stroke();
+        }
+        for (let gy = 260; gy < H - 240; gy += 110) {
+          ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W - 40, gy); ctx.stroke();
+        }
+      }
+    }
+
+    // Animated Red Pen Pointer (for Paper Skin)
+    function drawRedPen(px, py, active) {
+      if (skin !== 'paper' || !active) return;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(0.55);
+      // Pen shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      drawRoundedRect(12, -10, 240, 32, 12);
+      ctx.fill();
+      // Tip
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(36, -13);
+      ctx.lineTo(36, 13);
+      ctx.closePath();
+      ctx.fill();
+      // Red barrel
+      ctx.fillStyle = '#dc2626';
+      drawRoundedRect(36, -15, 220, 30, 10);
+      ctx.fill();
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillRect(54, -8, 170, 5);
+      ctx.restore();
+    }
+
+    function drawTopHookBanner(titleText, subTag) {
+      const isPaper = skin === 'paper';
+      ctx.save();
+      ctx.fillStyle = isPaper ? '#111827' : 'rgba(8, 14, 32, 0.90)';
+      drawRoundedRect(54, 150, W - 108, 138, 26);
+      ctx.fill();
+      ctx.strokeStyle = isPaper ? '#ef4444' : '#00F0FF';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 32px sans-serif';
+      ctx.fillStyle = '#FFD700';
+      ctx.fillText(subTag, W / 2, 194, W - 160);
+
+      ctx.font = '900 46px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(titleText, W / 2, 246, W - 150);
+      ctx.restore();
+    }
+
+    function drawBottomKinetic(topLine, mainLine, accent) {
+      const isPaper = skin === 'paper';
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 36px sans-serif';
+      ctx.fillStyle = isPaper ? '#334155' : '#cbd5e1';
+      ctx.fillText(topLine, W / 2, H * 0.725, W - 120);
+
+      ctx.fillStyle = isPaper ? '#0f172a' : 'rgba(6, 10, 24, 0.92)';
+      drawRoundedRect(70, H * 0.755, W - 140, 104, 28);
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.font = '900 48px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(mainLine, W / 2, H * 0.755 + 54, W - 180);
+      ctx.restore();
+    }
+
+    // Individual Scene Renderers (p in [0, 1])
+    function renderStaggered(p, a, b) {
+      const data = computeStaggered(a, b);
+      const isPaper = skin === 'paper';
+      const ink = isPaper ? '#0f172a' : '#f8fafc';
+      const accent = isPaper ? '#dc2626' : '#00F0FF';
+      const lineCol = isPaper ? '#16a34a' : '#10B981';
+      const charW = 76;
+      const rightX = W * 0.66;
+
+      drawTopHookBanner('받아올림 없이 더하기 🤯', '① 계단식 앞더하기 (유튜브 원형)');
+
+      ctx.save();
+      ctx.font = '900 108px monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      // Problem A + B
+      ctx.fillStyle = ink;
+      const sA = String(a), sB = String(b);
+      for (let i = 0; i < sA.length; i++) {
+        ctx.fillText(sA[sA.length - 1 - i], rightX - i * charW, 470);
+      }
+      ctx.fillText('+', rightX - data.len * charW - 22, 585);
+      for (let i = 0; i < sB.length; i++) {
+        ctx.fillText(sB[sB.length - 1 - i], rightX - i * charW, 585);
+      }
+
+      // Green underline
+      const ul = easeOut(clamp01(p / 0.14));
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rightX - data.len * charW - 60, 660);
+      ctx.lineTo(lerp(rightX - data.len * charW - 60, rightX + 26, ul), 660);
+      ctx.stroke();
+
+      // Staggered partial sums
+      let penX = rightX, penY = 660, penActive = false;
+      const rowStep = 0.55 / data.rows.length;
+      data.rows.forEach((r, idx) => {
+        const rp = clamp01((p - (0.16 + idx * rowStep)) / (rowStep * 0.75));
+        if (rp <= 0) return;
+        const ry = 760 + idx * 105;
+        const rx = rightX - r.shiftRight * charW;
+        ctx.globalAlpha = easeOut(rp);
+        ctx.fillStyle = accent;
+        for (let k = 0; k < r.val.length; k++) {
+          ctx.fillText(r.val[r.val.length - 1 - k], rx - k * charW, ry);
+        }
+        ctx.font = '800 32px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = isPaper ? '#475569' : '#94a3b8';
+        ctx.fillText(`← ${r.dA}+${r.dB}=${r.val}`, rightX + 46, ry);
+        ctx.font = '900 108px monospace';
+        ctx.textAlign = 'right';
+        if (rp < 1) { penX = rx + 20; penY = ry + 10; penActive = true; }
+      });
+
+      // Final line & total
+      const sumY = 760 + data.rows.length * 105 + 10;
+      const line2 = easeOut(clamp01((p - 0.72) / 0.10));
+      if (line2 > 0) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = isPaper ? '#0f172a' : '#FFD700';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(rightX - data.len * charW - 60, sumY - 58);
+        ctx.lineTo(lerp(rightX - data.len * charW - 60, rightX + 26, line2), sumY - 58);
+        ctx.stroke();
+      }
+      const totP = easeOut(clamp01((p - 0.80) / 0.16));
+      if (totP > 0) {
+        ctx.globalAlpha = totP;
+        ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        const sT = String(data.total);
+        for (let i = 0; i < sT.length; i++) {
+          ctx.fillText(sT[sT.length - 1 - i], rightX - i * charW, sumY + 34);
+        }
+        penX = rightX + 20; penY = sumY + 38; penActive = totP < 0.98;
+      }
+      ctx.restore();
+
+      drawRedPen(penX, penY, penActive);
+      drawBottomKinetic('한 자리씩 써 내려가면 받아올림 제로!', `${a} + ${b} = ${data.total} (3초 컷!)`, '#10B981');
+    }
+
+    function renderCompensation(p, a, b) {
+      const comp = computeCompensation(a, b);
+      const isPaper = skin === 'paper';
+      const ink = isPaper ? '#0f172a' : '#ffffff';
+      drawTopHookBanner('1초 컷 천재 암산법 🧠', '② 보수 반올림법 (394만뷰 스타일)');
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 84px monospace';
+      ctx.fillStyle = ink;
+      ctx.fillText(`${comp.other} + ${comp.orig}`, W / 2, 460);
+
+      const p1 = easeOut(clamp01((p - 0.18) / 0.22));
+      if (p1 > 0) {
+        ctx.globalAlpha = p1;
+        ctx.font = '800 50px sans-serif';
+        ctx.fillStyle = isPaper ? '#dc2626' : '#00F0FF';
+        const signStr = comp.diff >= 0 ? `- ${comp.diff}` : `+ ${Math.abs(comp.diff)}`;
+        ctx.fillText(`${comp.orig}  ⇒  ${comp.base} ${signStr}`, W / 2, 595);
+      }
+
+      const p2 = easeOut(clamp01((p - 0.45) / 0.24));
+      if (p2 > 0) {
+        ctx.globalAlpha = p2;
+        ctx.font = '900 66px monospace';
+        ctx.fillStyle = isPaper ? '#1d4ed8' : '#38bdf8';
+        ctx.fillText(`${comp.other} + ${comp.base} = ${comp.step1}`, W / 2, 745);
+      }
+
+      const p3 = easeOut(clamp01((p - 0.72) / 0.22));
+      if (p3 > 0) {
+        ctx.globalAlpha = p3;
+        ctx.fillStyle = isPaper ? '#dcfce7' : 'rgba(16, 185, 129, 0.2)';
+        drawRoundedRect(120, 860, W - 240, 140, 28);
+        ctx.fill();
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.font = '900 72px monospace';
+        ctx.fillStyle = isPaper ? '#15803d' : '#FFD700';
+        const signStr = comp.diff >= 0 ? `- ${comp.diff}` : `+ ${Math.abs(comp.diff)}`;
+        ctx.fillText(`${comp.step1} ${signStr} = ${comp.total}`, W / 2, 932, W - 280);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.76, 940, p > 0.7 && p < 0.96);
+      drawBottomKinetic('가까운 10·100·1000 만들고 보정!', `정답 = ${comp.total} (머릿속 1초 컷)`, '#FFD700');
+    }
+
+    function renderMake10(p, a, b) {
+      const m = computeMake10(a, b);
+      const isPaper = skin === 'paper';
+      const ink = isPaper ? '#0f172a' : '#ffffff';
+      drawTopHookBanner('숫자를 쪼개면 끝! ✂️', '③ 10 만들기 보수법 (1,159만뷰 스타일)');
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 94px monospace';
+      ctx.fillStyle = ink;
+      ctx.fillText(`${m.base}   +   ${m.add}`, W / 2, 470);
+
+      const pSplit = easeOut(clamp01((p - 0.16) / 0.24));
+      if (pSplit > 0) {
+        ctx.globalAlpha = pSplit;
+        ctx.strokeStyle = '#FF6B00';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.66, 530); ctx.lineTo(W * 0.56, 610);
+        ctx.moveTo(W * 0.66, 530); ctx.lineTo(W * 0.78, 610);
+        ctx.stroke();
+
+        ctx.font = '900 62px monospace';
+        ctx.fillStyle = '#FF6B00';
+        ctx.fillText(`${m.need}`, W * 0.56, 665);
+        ctx.fillStyle = isPaper ? '#334155' : '#94a3b8';
+        ctx.fillText(`${m.rem}`, W * 0.78, 665);
+      }
+
+      const pMerge = easeOut(clamp01((p - 0.44) / 0.25));
+      if (pMerge > 0) {
+        ctx.globalAlpha = pMerge;
+        ctx.strokeStyle = isPaper ? '#dc2626' : '#00F0FF';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(W * 0.42, 610, 145, Math.PI * 0.15, Math.PI * 0.88);
+        ctx.stroke();
+
+        ctx.font = '900 68px monospace';
+        ctx.fillStyle = isPaper ? '#dc2626' : '#00F0FF';
+        ctx.fillText(`${m.clean}  +  ${m.rem}`, W / 2, 830);
+      }
+
+      const pTot = easeOut(clamp01((p - 0.72) / 0.22));
+      if (pTot > 0) {
+        ctx.globalAlpha = pTot;
+        ctx.font = '900 112px monospace';
+        ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        ctx.fillText(`= ${m.total}`, W / 2, 980);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.68, 975, p > 0.72 && p < 0.96);
+      drawBottomKinetic(`${m.base}에 ${m.need} 주면 깔끔한 ${m.clean}!`, `${m.clean} + ${m.rem} = ${m.total}`, '#FF6B00');
+    }
+
+    function renderFrontend(p, a, b) {
+      const fe = computeFrontend(a, b);
+      const isPaper = skin === 'paper';
+      const ink = isPaper ? '#0f172a' : '#ffffff';
+      drawTopHookBanner('큰 자리부터 먼저! ⚡', '④ 베다수학 왼쪽부터 더하기');
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 94px monospace';
+      ctx.fillStyle = ink;
+      ctx.fillText(`${fe.a} + ${fe.b}`, W / 2, 465);
+
+      const p1 = easeOut(clamp01((p - 0.16) / 0.24));
+      if (p1 > 0) {
+        ctx.globalAlpha = p1;
+        ctx.font = '800 58px monospace';
+        ctx.fillStyle = isPaper ? '#1d4ed8' : '#00F0FF';
+        ctx.fillText(`큰 자리: ${fe.bigA} + ${fe.bigB} = ${fe.sumBig}`, W / 2, 625, W - 120);
+      }
+      const p2 = easeOut(clamp01((p - 0.44) / 0.24));
+      if (p2 > 0) {
+        ctx.globalAlpha = p2;
+        ctx.font = '800 58px monospace';
+        ctx.fillStyle = isPaper ? '#dc2626' : '#FF6B00';
+        ctx.fillText(`작은 자리: ${fe.remA} + ${fe.remB} = ${fe.sumRem}`, W / 2, 745, W - 120);
+      }
+      const p3 = easeOut(clamp01((p - 0.72) / 0.22));
+      if (p3 > 0) {
+        ctx.globalAlpha = p3;
+        ctx.font = '900 78px monospace';
+        ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        ctx.fillText(`${fe.sumBig} + ${fe.sumRem} = ${fe.total}`, W / 2, 910, W - 110);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.78, 910, p > 0.72 && p < 0.96);
+      drawBottomKinetic('말로 읽는 순서 그대로 암산!', `정답 = ${fe.total}`, '#00F0FF');
+    }
+
+    function renderGauss10(p, startNum) {
+      const g = computeGauss10(startNum);
+      const isPaper = skin === 'paper';
+      const ink = isPaper ? '#0f172a' : '#ffffff';
+      drawTopHookBanner('연속 10개 수 1초 컷! 🚀', '⑤ 가우스 암산 트릭 (글로벌 바이럴)');
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 44px monospace';
+      const row1 = `${g.start} + ${g.start+1} + ${g.start+2} + ${g.start+3} + ${g.fifth}`;
+      const row2 = `+ ${g.start+5} + ${g.start+6} + ${g.start+7} + ${g.start+8} + ${g.end}`;
+      ctx.fillStyle = ink;
+      ctx.fillText(row1, W / 2, 460, W - 100);
+      ctx.fillText(row2, W / 2, 540, W - 100);
+
+      const p1 = easeOut(clamp01((p - 0.22) / 0.26));
+      if (p1 > 0) {
+        ctx.globalAlpha = p1;
+        ctx.fillStyle = isPaper ? '#fef08a' : 'rgba(255, 215, 0, 0.2)';
+        drawRoundedRect(160, 640, W - 320, 120, 24);
+        ctx.fill();
+        ctx.strokeStyle = '#FFD700';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.font = '900 50px sans-serif';
+        ctx.fillStyle = isPaper ? '#b45309' : '#FFD700';
+        ctx.fillText(`5번째 숫자 = ${g.fifth}`, W / 2, 700);
+      }
+
+      const p2 = easeOut(clamp01((p - 0.56) / 0.30));
+      if (p2 > 0) {
+        ctx.globalAlpha = p2;
+        ctx.font = '900 108px monospace';
+        ctx.fillStyle = isPaper ? '#dc2626' : '#00F0FF';
+        ctx.fillText(`${g.fifth}`, W * 0.43, 910);
+        ctx.fillStyle = '#10B981';
+        ctx.fillText(`5`, W * 0.64, 910 - (1 - p2) * 80);
+        ctx.font = '800 34px sans-serif';
+        ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        ctx.fillText(`뒤에 숫자 '5'만 붙이면 끝 → ${g.total}!`, W / 2, 1020);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.69, 915, p > 0.56 && p < 0.94);
+      drawBottomKinetic('계산기보다 빠른 10개 연속 합 공식!', `${g.fifth} 뒤에 5 붙이면 = ${g.total}`, '#A855F7');
+    }
+
+    function renderFrame(t) {
+      drawSkinBackdrop(t);
+      const dur = getDuration();
+
+      if (mode === 'all5') {
+        // 30s split into 5 methods of 6s each
+        const seg = Math.min(4, Math.floor(t / 6.0));
+        const localP = (t - seg * 6.0) / 6.0;
+        if (seg === 0) { beatTitleEl.textContent = '1/5 · 계단식 앞더하기'; renderStaggered(localP, numA, numB); }
+        else if (seg === 1) { beatTitleEl.textContent = '2/5 · 보수 반올림법'; renderCompensation(localP, 478, 998); }
+        else if (seg === 2) { beatTitleEl.textContent = '3/5 · 10 만들기 쪼개기'; renderMake10(localP, 48, 37); }
+        else if (seg === 3) { beatTitleEl.textContent = '4/5 · 왼쪽부터 더하기'; renderFrontend(localP, 57, 28); }
+        else { beatTitleEl.textContent = '5/5 · 연속 10개 수 1초컷'; renderGauss10(localP, 12); }
+
+        // Top-right Compilation Pill
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        drawRoundedRect(W - 260, 54, 206, 52, 26);
+        ctx.fill();
+        ctx.font = '800 26px monospace';
+        ctx.fillStyle = '#00F0FF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`방법 ${seg + 1} / 5`, W - 157, 81);
+        ctx.restore();
+      } else {
+        const p = clamp01(t / dur);
+        if (mode === 'staggered') { beatTitleEl.textContent = '① 계단식 앞더하기'; renderStaggered(p, numA, numB); }
+        else if (mode === 'compensation') { beatTitleEl.textContent = '② 보수 반올림법'; renderCompensation(p, numA, numB); }
+        else if (mode === 'make10') { beatTitleEl.textContent = '③ 10 만들기 쪼개기'; renderMake10(p, numA, numB); }
+        else if (mode === 'frontend') { beatTitleEl.textContent = '④ 왼쪽부터 더하기'; renderFrontend(p, numA, numB); }
+        else if (mode === 'gauss10') { beatTitleEl.textContent = '⑤ 연속 10개 수 1초컷'; renderGauss10(p, numA); }
+      }
+
+      // Bottom hairline progress
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.fillRect(0, H - 8, W, 8);
+      ctx.fillStyle = skin === 'paper' ? '#dc2626' : '#00F0FF';
+      ctx.fillRect(0, H - 8, W * (t / dur), 8);
+    }
+
+    function updatePreviewText() {
+      if (mode === 'gauss10') {
+        const g = computeGauss10(numA);
+        calcPreviewEl.textContent = `${g.start}+...+${g.end} = ${g.total}`;
+      } else {
+        calcPreviewEl.textContent = `${numA} + ${numB} = ${numA + numB}`;
+      }
+      const d = getDuration();
+      durBadgeEl.textContent = `${d.toFixed(1)}s`;
+      scrubber.max = String(d);
+    }
+
+    // Event Wiring
+    document.querySelectorAll('.m-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('.m-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        currentTime = 0;
+        sfx.reset();
+        updatePreviewText();
+      });
+    });
+
+    document.querySelectorAll('.skin-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        skin = btn.dataset.skin;
+        document.querySelectorAll('.skin-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    btnApply.addEventListener('click', () => {
+      numA = Math.max(10, Math.min(9999, parseInt(inputA.value, 10) || 185));
+      numB = Math.max(10, Math.min(9999, parseInt(inputB.value, 10) || 185));
+      currentTime = 0;
+      sfx.reset();
+      updatePreviewText();
+      sfx.ping(660, 990, 0.14);
+    });
+
+    function setPlaying(p) {
+      isPlaying = p;
+      btnPlay.textContent = p ? '⏸ 정지' : '▶ 재생';
+    }
+    canvas.addEventListener('click', () => setPlaying(!isPlaying));
+    btnPlay.addEventListener('click', () => setPlaying(!isPlaying));
+    btnRestart.addEventListener('click', () => { currentTime = 0; sfx.reset(); setPlaying(true); });
+    btnSound.addEventListener('click', () => {
+      const next = !sfx.on;
+      sfx.setOn(next);
+      btnSound.classList.toggle('on', next);
+      btnSound.textContent = next ? '🔊 소리 ON' : '🔇 소리 OFF';
+    });
+    btnSafe.addEventListener('click', () => {
+      const vis = safeOverlay.classList.toggle('visible');
+      btnSafe.classList.toggle('on', vis);
+    });
+    scrubber.addEventListener('input', (e) => { isScrubbing = true; currentTime = parseFloat(e.target.value); sfx.reset(); });
+    scrubber.addEventListener('change', () => { isScrubbing = false; });
+
+    // Free WebM Export
+    let recorder = null, chunks = [], isRec = false, autoRec = false;
+    function startRec(isAuto) {
+      if (!window.MediaRecorder || !canvas.captureStream) {
+        alert('Chrome 또는 Edge에서 녹화할 수 있습니다.');
+        return;
+      }
+      autoRec = isAuto;
+      if (isAuto) { currentTime = 0; sfx.reset(); setPlaying(true); }
+      const vStream = canvas.captureStream(60);
+      const tracks = [...vStream.getVideoTracks()];
+      if (sfx.on && sfx.dest) tracks.push(...sfx.dest.stream.getAudioTracks());
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      chunks = [];
+      recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 12_000_000 });
+      recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = mode === 'all5' ? 'shorts-addition-5ways.webm' : `shorts-addition-${mode}.webm`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        isRec = false; autoRec = false;
+        btnRec.textContent = '● 수동 녹화';
+        recStatusEl.textContent = '저장 완료!';
+        setTimeout(() => { if (!isRec) recStatusEl.textContent = '대기'; }, 3000);
+      };
+      recorder.start(200);
+      isRec = true;
+      btnRec.textContent = '■ 녹화 중지';
+      recStatusEl.textContent = '녹화중...';
+    }
+    btnRec.addEventListener('click', () => { if (isRec && recorder) recorder.stop(); else startRec(false); });
+    btnAutoRec.addEventListener('click', () => { if (!isRec) startRec(true); });
+
+    updatePreviewText();
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      const dur = getDuration();
+
+      if (isPlaying && !isScrubbing) {
+        currentTime += dt;
+        if (currentTime >= dur) {
+          if (autoRec && isRec && recorder && recorder.state !== 'inactive') recorder.stop();
+          currentTime = currentTime % dur;
+          sfx.reset();
+        }
+        if (mode === 'all5') {
+          [2.0, 6.2, 12.2, 18.2, 24.2, 28.5].forEach((ct, i) => sfx.tickAt(`all_${i}`, currentTime, ct));
+        } else {
+          [2.0, 5.5, 9.5].forEach((ct, i) => sfx.tickAt(`s_${i}`, currentTime, ct));
+        }
+      }
+
+      renderFrame(currentTime);
+      if (!isScrubbing) scrubber.value = currentTime.toFixed(2);
+      timecodeEl.textContent = `${currentTime.toFixed(1).padStart(4, '0')}s / ${dur.toFixed(1)}s`;
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

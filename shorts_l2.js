@@ -362,6 +362,7 @@ function fitMath() {
     if (w > avail && avail > 100) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * avail / w * 0.97) + "px";
   });
   stageEl.querySelectorAll(".l2c").forEach(el => { el.style.fontSize = ""; if (el.offsetWidth > 880) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * 880 / el.offsetWidth) + "px"; });
+  if (window.PortalShortsLayoutFix) window.PortalShortsLayoutFix(stageEl);
 }
 function listBoard(sc, k) {
   const its = sc.parts.map(p => ({ tag: p.tag || "", cap: p.cap })), upto = k >= 0 ? k + 1 : its.length;
@@ -411,6 +412,11 @@ function say1(text, voice, rate, pitch) {
 }
 async function speak(text) {
   if (!$("l2sVoiceOn").checked || !window.speechSynthesis || !text) return true;
+  const __rate = +($("l2sRate") && $("l2sRate").value) || 1;
+  if (window.PortalNeuralTTS && window.PortalNeuralTTS.has(text)) {
+    const __ok = await window.PortalNeuralTTS.speak(text, __rate, setState);
+    if (__ok) return true;
+  }
   await voicesReady();
   try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) { /* 무시 */ }
   await sleep(90);
@@ -438,7 +444,7 @@ async function playFrom(si, pi) {
   }
   if (my === runId) { stop(); render(0, 0, false); }
 }
-function stop() { runId++; playing = false; const b = $("l2sPlay"); if (b) b.textContent = "▶ 재생"; if (window.speechSynthesis) speechSynthesis.cancel(); }
+function stop() { if (window.PortalNeuralTTS) window.PortalNeuralTTS.stop(); runId++; playing = false; const b = $("l2sPlay"); if (b) b.textContent = "▶ 재생"; if (window.speechSynthesis) speechSynthesis.cancel(); }
 function step(d) {
   const was = playing; stop(); let { s, p } = cur; p += d;
   if (p < 0) { s = Math.max(0, s - 1); p = SCENES[s].parts.length - 1; } else if (p >= SCENES[s].parts.length) { s = Math.min(SCENES.length - 1, s + 1); p = 0; }
@@ -467,7 +473,7 @@ function init() {
         <div class="l2s-state" id="l2sState"></div><div class="l2s-note" id="l2sTime"></div>
         <div class="l2s-list" id="l2sList">${SCENES.map((s, i) => `<div class="l2s-sc" data-i="${i}">${i + 1}. ${s.head || s.title}</div>`).join("")}</div>
         <div class="l2s-row" id="l2sLinks"><span class="l2s-note" style="margin:0">이어서 볼 강의</span><button class="l2s-btn" type="button" data-lec="9">제9강 열기</button><button class="l2s-btn" type="button" data-lec="1">제1강 열기</button></div>
-        <p class="l2s-note">★ 표시는 더 자연스러운 목소리입니다. Edge 브라우저에서 열면 ‘Natural’ 한국어 목소리가 나오며, 이 목소리는 글이 Microsoft 서버로 전송됩니다.</p>
+        <p class="l2s-note">🎙️ Microsoft Edge Neural AI 성우(인준) 음성이 기본 적용되어 있으며, 오프라인·미지원 환경에서는 아래 선택 목소리로 자동 전환됩니다.</p>
       </div></div>`;
   try { window.renderMathInElement && renderMathInElement(mount.querySelector(".l2s-note"), { delimiters: [{ left: "$", right: "$", display: false }] }); } catch (e) { /* 무시 */ }
   host = mount; frameEl = $("l2sFrame"); stageEl = $("l2sStage");

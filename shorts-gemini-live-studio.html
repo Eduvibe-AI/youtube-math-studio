@@ -1,0 +1,3617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini → 3D Reality AR Math Shorts Live Studio</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-studio: #04060d;
+      --bg-panel: #0b1020;
+      --bg-card: #11182d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #00F0FF;
+      --orange: #FF6B00;
+      --violet: #A855F7;
+      --gold: #FFD700;
+      --crimson: #FF3366;
+      --emerald: #10B981;
+      --sky: #38BDF8;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 18% 12%, #0e1630 0%, #04060d 64%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .studio-shell {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 24px;
+      max-width: 1360px;
+      width: 100%;
+    }
+
+    /* Stage Column + Top Quick Pill */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .top-quick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(11, 16, 32, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+    }
+
+    .quick-pill-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .quick-pill-btn:hover { color: #ffffff; background: rgba(148, 163, 184, 0.12); }
+
+    .quick-pill-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.24), rgba(168, 85, 247, 0.24));
+      border-color: rgba(0, 240, 255, 0.65);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+    }
+
+    /* 9:16 Vertical Shorts Stage */
+    .stage-wrapper {
+      position: relative;
+      height: min(84vh, 830px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #060913;
+      box-shadow:
+        0 0 0 1px rgba(0, 240, 255, 0.26),
+        0 24px 80px rgba(0, 0, 0, 0.88),
+        0 0 65px rgba(0, 240, 255, 0.12);
+      flex-shrink: 0;
+      user-select: none;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .stage-wrapper canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #backplate-canvas { z-index: 0; }
+    #gl-canvas { z-index: 1; pointer-events: none; }
+    #hud-canvas { z-index: 2; pointer-events: none; }
+
+    /* Interactive Probe Return Bar */
+    .probe-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      max-width: 468px;
+      background: rgba(11, 16, 32, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .probe-bar strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--cyan);
+    }
+
+    /* YouTube Shorts Safe Zone Overlay (Preview Only, excluded from WebM export) */
+    #safe-zone-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #safe-zone-overlay.visible { opacity: 1; }
+
+    .sz-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 10%;
+      background: rgba(239, 68, 68, 0.14);
+      border-bottom: 1.5px dashed rgba(248, 113, 113, 0.75);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 6px; font-size: 11px; font-weight: 700; color: #fca5a5;
+    }
+    .sz-right {
+      position: absolute; right: 0; bottom: 20%; width: 16%; height: 40%;
+      background: rgba(245, 158, 11, 0.14);
+      border-left: 1.5px dashed rgba(251, 191, 36, 0.75);
+      border-top: 1.5px dashed rgba(251, 191, 36, 0.75);
+      border-bottom: 1.5px dashed rgba(251, 191, 36, 0.75);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 10px 0;
+    }
+    .sz-icon-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.8);
+      background: rgba(245, 158, 11, 0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: #fde68a; font-weight: 700;
+    }
+    .sz-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 20%;
+      background: rgba(239, 68, 68, 0.16);
+      border-top: 1.5px dashed rgba(248, 113, 113, 0.8);
+      display: flex; flex-direction: column; justify-content: flex-start;
+      padding: 10px 16px; gap: 6px;
+    }
+    .sz-bottom-label { font-size: 11px; font-weight: 700; color: #fca5a5; }
+    .sz-bottom-bar { width: 68%; height: 10px; border-radius: 5px; background: rgba(248, 113, 113, 0.25); }
+    .sz-bottom-bar.short { width: 44%; }
+    .sz-safe-frame {
+      position: absolute; top: 10%; left: 4%; right: 16%; bottom: 20%;
+      border: 1px solid rgba(52, 211, 153, 0.55); border-radius: 10px;
+    }
+    .sz-safe-tag {
+      position: absolute; top: 6px; left: 8px; font-size: 10px; font-weight: 700;
+      color: #6ee7b7; background: rgba(6, 78, 59, 0.55); padding: 2px 6px; border-radius: 4px;
+    }
+
+    /* External Studio Control Panel */
+    .control-panel {
+      width: 500px;
+      max-width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .control-panel::-webkit-scrollbar { width: 6px; }
+    .control-panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+
+    .panel-header { display: flex; flex-direction: column; gap: 6px; }
+    .badge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+    .studio-badge {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--cyan); background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.32); padding: 3px 9px; border-radius: 999px;
+    }
+    .ratio-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+      color: var(--gold); background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.3); padding: 3px 8px; border-radius: 999px;
+    }
+    .master-badge {
+      font-size: 10.5px; font-weight: 800; color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.45);
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    .panel-title { font-size: 17px; font-weight: 900; line-height: 1.3; letter-spacing: -0.02em; }
+    .panel-subtitle { font-size: 11.5px; color: var(--text-dim); line-height: 1.45; }
+    .math-pill {
+      font-family: 'JetBrains Mono', monospace; color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.14); padding: 1px 6px; border-radius: 5px; font-size: 11px;
+    }
+
+    /* Section Cards */
+    .mode-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gemini-pipe-section {
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.1) 0%, rgba(17, 24, 45, 0.96) 100%);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+    .section-sub {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      color: var(--cyan); text-transform: none;
+    }
+
+    .gemini-textarea {
+      width: 100%;
+      min-height: 140px;
+      max-height: 210px;
+      resize: vertical;
+      background: rgba(6, 10, 22, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 10px;
+      padding: 9px 10px;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+    .gemini-textarea:focus { border-color: var(--cyan); }
+
+    .api-key-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .api-key-input {
+      flex: 1;
+      background: rgba(6, 10, 22, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 9px;
+      padding: 7px 10px;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      outline: none;
+    }
+    .api-key-input:focus { border-color: var(--violet); }
+
+    .pipe-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .pipe-btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .btn-pipe-local {
+      background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+      border-color: rgba(0, 240, 255, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 240, 255, 0.22);
+    }
+    .btn-pipe-local:hover {
+      background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+    }
+
+    .btn-pipe-gemini {
+      background: linear-gradient(135deg, #9333ea 0%, #4f46e5 100%);
+      border-color: rgba(168, 85, 247, 0.6);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.22);
+    }
+    .btn-pipe-gemini:hover {
+      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+    }
+
+    .btn-pipe-json {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+    .btn-pipe-json:hover {
+      background: rgba(16, 185, 129, 0.28);
+      color: #ffffff;
+    }
+
+    .pipe-status {
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #a5f3fc;
+      background: rgba(6, 10, 24, 0.7);
+      border: 1px solid rgba(0, 240, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 9px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pipe-status.error { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .pipe-status.loading { color: #fde68a; border-color: rgba(255, 215, 0, 0.45); }
+
+    /* Template Switcher Grid */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .tpl-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tpl-btn small { font-size: 9.5px; font-weight: 600; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+    .tpl-btn:hover { border-color: rgba(0, 240, 255, 0.45); color: #ffffff; }
+    .tpl-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.16));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+    }
+    .tpl-btn.active small { color: #a5f3fc; }
+
+    /* Segmented 3 */
+    .segmented-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1; font-family: inherit; font-size: 11px; font-weight: 700;
+      line-height: 1.25; padding: 8px 6px; border-radius: 10px; cursor: pointer;
+      transition: all 0.18s ease; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .seg-btn small { font-size: 9.5px; font-weight: 600; color: var(--text-dim); }
+    .seg-btn:hover { border-color: rgba(0, 240, 255, 0.45); color: #ffffff; background: rgba(0, 240, 255, 0.08); }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(56, 189, 248, 0.14));
+      border-color: var(--cyan); color: #ffffff; box-shadow: 0 0 14px rgba(0, 240, 255, 0.16);
+    }
+    .seg-btn.active small { color: #a5f3fc; }
+    .seg-btn.persona-btn.active {
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.22), rgba(255, 215, 0, 0.14));
+      border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 215, 0, 0.18);
+    }
+    .seg-btn.persona-btn.active small { color: #fde68a; }
+
+    /* Backplate Upload Row */
+    .backplate-row { display: flex; align-items: center; gap: 8px; }
+    .file-upload-label {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: rgba(15, 23, 42, 0.85); border: 1px dashed rgba(0, 240, 255, 0.42);
+      color: #bae6fd; font-size: 11px; font-weight: 700; padding: 8px 10px;
+      border-radius: 10px; cursor: pointer; transition: all 0.18s ease;
+    }
+    .file-upload-label:hover { background: rgba(0, 240, 255, 0.12); border-color: var(--cyan); color: #ffffff; }
+    #backplate-upload { display: none; }
+
+    .btn-mini {
+      background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #cbd5e1; font-family: inherit; font-size: 10.5px; font-weight: 700;
+      padding: 6px 9px; border-radius: 9px; cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+    }
+    .btn-mini:hover { background: rgba(148, 163, 184, 0.24); color: #ffffff; }
+
+    .backplate-status { font-size: 10.5px; color: var(--text-dim); display: flex; align-items: center; justify-content: space-between; }
+    .backplate-status span.ok { color: #6ee7b7; font-weight: 700; }
+
+    /* Timeline Block */
+    .timeline-box {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .time-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .chapter-label { font-size: 11.5px; font-weight: 700; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timecode { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #f8fafc; flex-shrink: 0; }
+    .scrubber-wrap { position: relative; padding: 3px 0; }
+
+    input[type="range"].scrubber {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 999px; background: rgba(148, 163, 184, 0.22); outline: none; cursor: pointer;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      border: 2px solid #ffffff; cursor: pointer; transition: transform 0.12s ease;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    .chapter-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .chip-btn {
+      background: rgba(148, 163, 184, 0.08); border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1; font-family: inherit; font-size: 10px; font-weight: 700;
+      padding: 6px 4px; border-radius: 8px; cursor: pointer; transition: all 0.18s ease; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chip-btn:hover { background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.4); color: #ffffff; }
+    .chip-btn.active { background: rgba(0, 240, 255, 0.18); border-color: var(--cyan); color: var(--cyan); }
+
+    /* Buttons */
+    .btn-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main);
+      font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 9px 10px;
+      border-radius: 11px; cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn:hover:not(:disabled) { background: #17213b; border-color: rgba(148, 163, 184, 0.35); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+      border-color: rgba(0, 240, 255, 0.45); color: #ffffff; box-shadow: 0 6px 20px rgba(0, 150, 255, 0.3);
+    }
+    .btn-toggle.on { background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.65); color: #e9d5ff; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Export / Record Section */
+    .export-box {
+      background: linear-gradient(180deg, rgba(255, 107, 0, 0.08) 0%, rgba(17, 24, 45, 0.9) 100%);
+      border: 1px solid rgba(255, 107, 0, 0.32); border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .export-head { display: flex; align-items: center; justify-content: space-between; }
+    .export-title { font-size: 12px; font-weight: 800; color: #fed7aa; }
+    .rec-status { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .rec-status.recording { color: #fca5a5; }
+    .rec-status.recording .rec-dot { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: blink 0.9s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .export-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-rec { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-color: rgba(248, 113, 113, 0.55); color: #ffffff; }
+    .btn-rec.active { background: #991b1b; border-color: #fca5a5; box-shadow: 0 0 18px rgba(239, 68, 68, 0.45); }
+    .btn-auto-rec { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-color: rgba(251, 146, 60, 0.55); color: #ffffff; }
+    .export-note { font-size: 10.5px; color: var(--text-dim); line-height: 1.45; }
+
+    @media (max-width: 1040px) {
+      .studio-shell { flex-direction: column; align-items: center; gap: 18px; }
+      .stage-wrapper { height: min(72vh, 720px); }
+      .control-panel { width: min(100%, 520px); max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Left Column: Top Quick Pill + 9:16 Reality AR Stage + Interactive Probe Telemetry -->
+    <div class="stage-column">
+      <div class="top-quick-pill" role="tablist" aria-label="뷰 모드 빠른 전환">
+        <button class="quick-pill-btn active" data-view-mode="REALITY_AR">🎥 리얼리티 AR</button>
+        <button class="quick-pill-btn" data-view-mode="DUAL_ANALYSIS">🧪 듀얼 분석</button>
+        <button class="quick-pill-btn" data-view-mode="PURE_3D">🌌 퓨어 3D</button>
+      </div>
+
+      <div class="stage-wrapper" id="stage-wrapper" title="클릭 또는 드래그하여 임의의 점 P(a, b)에서 접선 개수를 실시간 테스트하세요">
+        <canvas id="backplate-canvas"></canvas>
+        <canvas id="gl-canvas"></canvas>
+        <canvas id="hud-canvas"></canvas>
+
+        <!-- YouTube Shorts Safe Zone Guide (Preview Only, excluded from WebM export) -->
+        <div id="safe-zone-overlay" aria-hidden="true">
+          <div class="sz-top">TOP UI / STATUS BAR DEAD ZONE</div>
+          <div class="sz-safe-frame">
+            <div class="sz-safe-tag">SHORTS SAFE ZONE</div>
+          </div>
+          <div class="sz-right">
+            <div class="sz-icon-dot">👍</div>
+            <div class="sz-icon-dot">💬</div>
+            <div class="sz-icon-dot">↗</div>
+            <div class="sz-icon-dot">🎵</div>
+          </div>
+          <div class="sz-bottom">
+            <div class="sz-bottom-label">BOTTOM CAPTION / CHANNEL DEAD ZONE</div>
+            <div class="sz-bottom-bar"></div>
+            <div class="sz-bottom-bar short"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="probe-bar">
+        <span id="probe-status-text">📍 스테이지 클릭/드래그: <strong>P(a, b)</strong> 실시간 접선 테스트</span>
+        <button class="btn-mini" id="btn-reset-probe" style="display:none;">▶ 자동 투어 복귀</button>
+      </div>
+    </div>
+
+    <!-- Right Column: Real-Time Gemini Pipe + Broadcast AR Studio Controls -->
+    <aside class="control-panel">
+      <div class="panel-header">
+        <div class="badge-row">
+          <span class="studio-badge">Gemini → 3D AR Studio</span>
+          <span class="ratio-badge">1080×1920 · 60fps</span>
+          <span class="master-badge" id="active-engine-badge">cubic_tangent_regions</span>
+        </div>
+        <h1 class="panel-title" id="studio-title">[미적분Ⅰ] 삼차함수 접선의 개수와 영역 구분</h1>
+        <p class="panel-subtitle" id="studio-subtitle">
+          <span class="math-pill" id="pill-eq">b - f(t) = f'(t)(a - t)</span> ·
+          <span class="math-pill" id="pill-curve">f(x) = 0.5(x³ - 3x)</span> ·
+          변곡접선 <span class="math-pill" id="pill-inf">y = -1.5x</span> 기준 4영역 1·2·3 실시간 솔버
+        </p>
+      </div>
+
+      <!-- 1. Real-Time Gemini Pipe Panel -->
+      <section class="gemini-pipe-section">
+        <div class="section-label">
+          <span>⚡ 실시간 Gemini → 3D AR 파이프라인</span>
+          <span class="section-sub" id="pipe-latency-badge">LOCAL &lt;100ms / GEMINI 4</span>
+        </div>
+
+        <textarea class="gemini-textarea" id="gemini-input" spellcheck="false" aria-label="Gemini 수학 노트 입력">### 삼차함수 접선의 개수와 영역 구분 (1개 · 2개 · 3개)
+
+점 $(a, b)$에서 삼차함수 $y = f(x)$에 그은 접선의 개수는 접점의 $x$좌표를 $t$라 할 때 방정식 $b - f(t) = f'(t)(a - t)$의 실근 $t$의 개수와 같다.
+
+| 영역 / 위치 | 접선 개수 | 핵심 포인트 |
+|---|---|---|
+| 삼차함수와 변곡접선 사이 (경계 제외) | 3개 | 서로 다른 세 점에서 접함 |
+| 삼차함수 곡선 위 (변곡점 제외) | 2개 | 자기 자신 1개 + 반대편 곡선 1개 |
+| 변곡접선 위 (변곡점 제외) | 2개 | 변곡점 1개 + 곡선 위 다른 점 1개 |
+| 변곡점 자체 $(0, 0)$ | 1개 | 오직 변곡접선 $y = -1.5x$ 1개만 존재 |
+| 나머지 바깥 영역 | 1개 | 곡선 위의 한 점에서만 접함 |
+
+- 움직이는 점 $P(t, g(t))$가 곡선 $y = 0.5(x^3 - 3x)$ 또는 변곡접선 $y = -1.5x$를 통과할 때마다 접선 개수 함수 $h(t)$는 불연속($3 \leftrightarrow 2 \leftrightarrow 1$)이 된다.
+- 수능 4점·킬러에서 "접선이 2개" 조건이 보이면 대수 판별식 대신 $(a, b)$가 곡선 위 또는 변곡접선 위임을 즉시 체크한다.</textarea>
+
+        <div class="api-key-row">
+          <input type="password" class="api-key-input" id="gemini-api-key" placeholder="GEMINI_API_KEY (선택 · 실시간 Gemini 4 API 호출용, localStorage 저장)" autocomplete="off" />
+          <button class="btn-mini" id="btn-toggle-key" title="API 키 보기/숨기기">👁</button>
+        </div>
+
+        <div class="pipe-btn-grid">
+          <button class="btn btn-pipe-local" id="btn-pipe-local">⚡ 로컬 즉시 파이프 생성 (API 키 불필요)</button>
+          <button class="btn btn-pipe-gemini" id="btn-pipe-gemini">🤖 실시간 Gemini 4 API 호출 (gemini-4-hydrogen)</button>
+          <button class="btn btn-pipe-json pipe-btn-full" id="btn-save-json">📥 파이프라인 JSON 저장 (&lt;slug&gt;_spec.json · build_youtube_short.py 호환)</button>
+        </div>
+
+        <div class="pipe-status" id="pipe-status">
+          <span>✅ 기본 3D 유닛 로드됨: 삼차함수 접선의 개수와 영역 구분</span>
+        </div>
+      </section>
+
+      <!-- 2. Multi-Template 3D Engine Switcher -->
+      <div class="mode-section">
+        <div class="section-label">
+          <span>🧊 3D 수학 엔진 템플릿 스위처 (6종 내장)</span>
+          <span class="section-sub" id="template-badge">1/6</span>
+        </div>
+        <div class="template-grid" id="template-grid">
+          <button class="tpl-btn active" data-template="cubic_tangent_regions">
+            <span>1. 삼차함수 접선 개수 & 4영역</span>
+            <small>cubic_tangent_regions · 실시간 솔버</small>
+          </button>
+          <button class="tpl-btn" data-template="cubic_ratio">
+            <span>2. 3차함수 1:√3 비율 & 극값차</span>
+            <small>cubic_ratio · Δy=|a|/2·(β-α)³</small>
+          </button>
+          <button class="tpl-btn" data-template="quartic_ratio">
+            <span>3. 4차함수 3:1 & 1:√2 비율</span>
+            <small>quartic_ratio · 삼중근·W대칭</small>
+          </button>
+          <button class="tpl-btn" data-template="integral_area">
+            <span>4. 정적분 1/6 · 1/12 넓이 공식</span>
+            <small>integral_area · 3D 넓이 리본</small>
+          </button>
+          <button class="tpl-btn" data-template="mirror_shortest">
+            <span>5. 대칭이동 최단거리 거울 반사</span>
+            <small>mirror_shortest · 반사광선</small>
+          </button>
+          <button class="tpl-btn" data-template="am_gm">
+            <span>6. 산술·기하평균 3D 반원 증명</span>
+            <small>am_gm · (a+b)/2 ≥ √(ab)</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. View Modes & Studio Backplate -->
+      <div class="mode-section">
+        <div class="section-label">
+          <span>📺 리얼리티 뷰 모드</span>
+          <span class="section-sub" id="view-mode-badge">REALITY_AR</span>
+        </div>
+        <div class="segmented-3">
+          <button class="seg-btn view-mode-btn active" data-view-mode="REALITY_AR">
+            <span>🎥 리얼리티 AR</span>
+            <small>투명 알파 글래스</small>
+          </button>
+          <button class="seg-btn view-mode-btn" data-view-mode="DUAL_ANALYSIS">
+            <span>🧪 듀얼 분석</span>
+            <small>전영역+수식 오버레이</small>
+          </button>
+          <button class="seg-btn view-mode-btn" data-view-mode="PURE_3D">
+            <span>🌌 퓨어 3D</span>
+            <small>네온 블룸 사이버</small>
+          </button>
+        </div>
+
+        <div class="backplate-row">
+          <label class="file-upload-label" for="backplate-upload">
+            <span>📸 강사 스튜디오 배경 업로드</span>
+          </label>
+          <input type="file" id="backplate-upload" accept="image/*" />
+          <button class="btn-mini" id="btn-reset-backplate">기본 스튜디오</button>
+        </div>
+        <div class="backplate-status">
+          <span>백플레이트 상태</span>
+          <span class="ok" id="backplate-status-text">시네마 라이트보드 내장 렌더러 활성 (CORS 안전)</span>
+        </div>
+      </div>
+
+      <!-- 4. Difficulty Persona Modes -->
+      <div class="mode-section">
+        <div class="section-label">
+          <span>🎓 난이도 페르소나 모드 (실시간 전환)</span>
+          <span class="section-sub" id="persona-badge">LV3 · 일타 3초 컷</span>
+        </div>
+        <div class="segmented-3">
+          <button class="seg-btn persona-btn" data-persona="LV1">
+            <span>Lv.1 개념</span>
+            <small>직관 · 원리</small>
+          </button>
+          <button class="seg-btn persona-btn" data-persona="LV2">
+            <span>Lv.2 4점 실전</span>
+            <small>수능 실전</small>
+          </button>
+          <button class="seg-btn persona-btn active" data-persona="LV3">
+            <span>Lv.3 일타 3초컷</span>
+            <small>치트키 스캔</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. 32.0s Timeline & Playback -->
+      <div class="timeline-box">
+        <div class="time-header">
+          <span class="chapter-label" id="chapter-label">01 · 방정식 & 경계선</span>
+          <span class="timecode" id="timecode">00.0s / 32.0s</span>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" class="scrubber" id="scrubber" min="0" max="32" step="0.02" value="0" />
+        </div>
+        <div class="chapter-chips" id="chapter-chips">
+          <button class="chip-btn active" data-seek="0">0s 도입</button>
+          <button class="chip-btn" data-seek="4">4s 4영역</button>
+          <button class="chip-btn" data-seek="10">10s 3개영역</button>
+          <button class="chip-btn" data-seek="16.5">16.5s 2개경계</button>
+          <button class="chip-btn" data-seek="22.5">22.5s h(t)점프</button>
+          <button class="chip-btn" data-seek="28.5">28.5s 루프</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-play">⏸ 일시정지</button>
+        <button class="btn" id="btn-restart">↺ 처음부터</button>
+        <button class="btn btn-toggle on" id="btn-loop">🔁 루프 ON</button>
+      </div>
+
+      <div class="toggle-grid">
+        <button class="btn btn-toggle" id="btn-sound">🔇 사운드 OFF</button>
+        <button class="btn btn-toggle" id="btn-safezone">📐 Safe Zone</button>
+      </div>
+
+      <!-- 6. 1080x1920 WebM Export -->
+      <div class="export-box">
+        <div class="export-head">
+          <span class="export-title">🎬 WebM 마스터 내보내기 (1080×1920)</span>
+          <span class="rec-status" id="rec-status">
+            <span class="rec-dot"></span>
+            <span id="rec-timer">대기</span>
+          </span>
+        </div>
+        <div class="export-btns">
+          <button class="btn btn-rec" id="btn-rec">● 녹화 시작</button>
+          <button class="btn btn-auto-rec" id="btn-auto-rec">⚡ 32초 자동녹화</button>
+        </div>
+        <p class="export-note">
+          스튜디오 백플레이트 + 투명 알파 3D 홀로그램 + HUD/h(t) 그래프/자막을 실시간 합성해 <strong>shorts-gemini-live-studio.webm</strong>으로 저장합니다.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+    import { EffectComposer } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. CONSTANTS, MATH HELPERS & ANALYTICAL CUBIC TANGENT SOLVER
+    // =========================================================================
+    const DURATION = 32.0;
+    const SQRT3 = Math.sqrt(3);
+    const SQRT2 = Math.sqrt(2);
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const clamp01 = (v) => clamp(v, 0, 1);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const easeInOutCubic = (t) => {
+      const c = clamp01(t);
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    };
+    const easeOutBack = (t) => {
+      const c = clamp01(t);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    };
+    const windowFade = (t, start, end, fadeIn = 0.35, fadeOut = 0.35) => {
+      if (t < start || t > end) return 0;
+      return smoothstep(start, start + fadeIn, t) * (1 - smoothstep(end - fadeOut, end, t));
+    };
+
+    // Hero Cubic for `cubic_tangent_regions`: f(x) = 0.5*(x^3 - 3x), f'(x) = 1.5*(x^2 - 1), inf tangent y = -1.5x
+    const fTR = (x) => 0.5 * (x * x * x - 3 * x);
+    const dfTR = (x) => 1.5 * (x * x - 1);
+    const infTanY = (x) => -1.5 * x;
+
+    /**
+     * Exact Analytical Solver for tangents from P(a, b) to f(x) = 0.5*(x^3 - 3x):
+     *   b - f(t) = f'(t)(a - t)  <=>  t^3 - 1.5*a*t^2 + (1.5*a + b) = 0
+     * Returns { count: 1|2|3, roots: number[], zone: string, zoneColor: string }
+     */
+    function solveTangents(a, b, snapEps = 0.045) {
+      const g0 = 1.5 * a + b;        // signed offset from inflection tangent y = -1.5x
+      const ga = b - fTR(a);         // signed offset from curve y = f(x)
+
+      // 1) Inflection point itself (0, 0)
+      if (Math.hypot(a, b) < snapEps * 1.4) {
+        return {
+          count: 1,
+          roots: [0],
+          zone: '변곡점 자체 (0, 0)',
+          zoneColor: '#A855F7',
+        };
+      }
+
+      // 2) On inflection tangent y = -1.5x (excluding (0,0)) => double root at t=0, simple at t=1.5a
+      if (Math.abs(g0) < snapEps) {
+        const roots = [0, 1.5 * a].sort((u, v) => u - v);
+        return {
+          count: 2,
+          roots,
+          zone: '변곡접선 위 (경계 · 2개)',
+          zoneColor: '#FFD700',
+        };
+      }
+
+      // 3) On cubic curve y = f(x) (excluding (0,0)) => double root at t=a, simple at t=-0.5a
+      if (Math.abs(ga) < snapEps) {
+        const roots = [-0.5 * a, a].sort((u, v) => u - v);
+        return {
+          count: 2,
+          roots,
+          zone: '삼차함수 곡선 위 (경계 · 2개)',
+          zoneColor: '#FF6B00',
+        };
+      }
+
+      // 4) Special vertical axis a ≈ 0 (off-curve, off-inflection tangent)
+      if (Math.abs(a) < 1e-4) {
+        return {
+          count: 1,
+          roots: [-Math.cbrt(b)],
+          zone: b > 0 ? '바깥 영역 (상단 · 1개)' : '바깥 영역 (하단 · 1개)',
+          zoneColor: b > 0 ? '#38BDF8' : '#FF6B00',
+        };
+      }
+
+      // 5) General depressed cubic t = u - p/3, p = -1.5a, q = 1.5a + b
+      const p = -1.5 * a;
+      const q = g0;
+      const A = -(p * p) / 3;
+      const B = (2 * p * p * p) / 27 + q;
+      const disc = (B * B) / 4 + (A * A * A) / 27;
+
+      if (disc < 0) {
+        // 3 distinct real roots (P strictly between curve & inflection tangent)
+        const r = 2 * Math.sqrt(-A / 3);
+        const denom = 2 * Math.sqrt(-Math.pow(A / 3, 3));
+        const cosArg = clamp(-B / denom, -1, 1);
+        const theta = Math.acos(cosArg);
+        const roots = [0, 1, 2]
+          .map((k) => r * Math.cos((theta + 2 * Math.PI * k) / 3) - p / 3)
+          .sort((u, v) => u - v);
+
+        const isLeft = a < 0;
+        return {
+          count: 3,
+          roots,
+          zone: isLeft ? '좌측 3개 영역 (곡선↔변곡접선)' : '우측 3개 영역 (곡선↔변곡접선)',
+          zoneColor: isLeft ? '#A855F7' : '#00F0FF',
+        };
+      }
+
+      // 1 real root (outer regions)
+      const sqrtD = Math.sqrt(Math.max(0, disc));
+      const u = Math.cbrt(-B / 2 + sqrtD) + Math.cbrt(-B / 2 - sqrtD);
+      const root = u - p / 3;
+      const isUpper = b > Math.max(fTR(a), infTanY(a));
+      return {
+        count: 1,
+        roots: [root],
+        zone: isUpper ? '바깥 1개 영역 (상단 Sky)' : '바깥 1개 영역 (하단 Amber)',
+        zoneColor: isUpper ? '#38BDF8' : '#FF6B00',
+      };
+    }
+
+    // Horizontal scan line g(x) = 0.88 used in Beat 4 (24.5-28.5s) to demonstrate h(t) jump discontinuities
+    const SCAN_LINE_Y = 0.88;
+    function getTourProbe(t) {
+      // Smooth 5-row showcase tour across 32s
+      if (t < 4.0) {
+        const u = easeInOutCubic(t / 4.0);
+        return { a: lerp(-1.25, -0.95, u), b: lerp(1.05, 0.72, u), scanActive: false };
+      }
+      if (t < 10.0) {
+        const u = easeInOutCubic((t - 4.0) / 6.0);
+        return { a: lerp(-0.95, 1.15, u), b: lerp(0.72, -0.75, u), scanActive: false };
+      }
+      if (t < 16.5) {
+        const u = (t - 10.0) / 6.5;
+        if (u < 0.5) {
+          const s = easeInOutCubic(u * 2);
+          return { a: lerp(1.15, 1.35, s), b: lerp(-0.75, -0.45, s), scanActive: false };
+        }
+        const s = easeInOutCubic((u - 0.5) * 2);
+        return { a: lerp(1.35, -1.25, s), b: lerp(-0.45, 0.95, s), scanActive: false };
+      }
+      if (t < 19.5) {
+        // Row 2: Snap onto cubic curve y = f(x) -> 2 tangents
+        const u = easeInOutCubic((t - 16.5) / 3.0);
+        const ax = lerp(-1.45, -1.05, u);
+        return { a: ax, b: fTR(ax), scanActive: false, forcedLabel: '곡선 위 (변곡점 제외) · 2개' };
+      }
+      if (t < 22.5) {
+        // Row 3: Snap onto inflection tangent y = -1.5x -> 2 tangents
+        const u = easeInOutCubic((t - 19.5) / 3.0);
+        const ax = lerp(0.75, 1.35, u);
+        return { a: ax, b: infTanY(ax), scanActive: false, forcedLabel: '변곡접선 위 (변곡점 제외) · 2개' };
+      }
+      if (t < 24.5) {
+        // Row 4: Inflection point (0, 0) -> 1 tangent, then move to scan start
+        const u = (t - 22.5) / 2.0;
+        if (u < 0.55) return { a: 0, b: 0, scanActive: false, forcedLabel: '변곡점 자체 (0,0) · 1개' };
+        const s = easeInOutCubic((u - 0.55) / 0.45);
+        return { a: lerp(0, -1.75, s), b: lerp(0, SCAN_LINE_Y, s), scanActive: true };
+      }
+      if (t < 28.5) {
+        // Row 5 + h(t) Discontinuity scan across y = 0.88 (crosses 3 -> 2 -> 1 -> 2 -> 3 -> 2 -> 1 -> 2 -> 3!)
+        const u = easeInOutCubic((t - 24.5) / 4.0);
+        const ax = lerp(-1.75, 2.04, u);
+        return { a: ax, b: SCAN_LINE_Y, scanActive: true };
+      }
+      const u = easeInOutCubic((t - 28.5) / 3.5);
+      return { a: lerp(2.04, -1.25, u), b: lerp(SCAN_LINE_Y, 1.05, u), scanActive: false };
+    }
+
+    // =========================================================================
+    // 2. BUILT-IN 6 TEMPLATES & DEFAULT SPEC (CUBIC_TANGENT_REGIONS)
+    // =========================================================================
+    const TEMPLATE_PRESETS = {
+      cubic_tangent_regions: {
+        episode_id: 'cubic-tangent-regions',
+        title: '[미적분Ⅰ] 삼차함수 접선의 개수와 영역 구분 (1개 · 2개 · 3개)',
+        subject: '미적분Ⅰ',
+        template: 'cubic_tangent_regions',
+        core_equation: "b - f(t) = f'(t)(a - t)",
+        curve_expression: 'f(x) = 0.5*(x^3 - 3x)',
+        inflection_point: [0, 0],
+        inflection_tangent: 'y = -1.5x',
+        duration: 32.0,
+        region_rules: [
+          { zone: '삼차함수와 변곡접선 사이 (경계 제외)', count: 3, detail: '서로 다른 세 점에서 접함' },
+          { zone: '삼차함수 곡선 위 (변곡점 제외)', count: 2, detail: '자기자신 1개 + 반대편 곡선 1개' },
+          { zone: '변곡접선 위 (변곡점 제외)', count: 2, detail: '변곡점 1개 + 곡선 위 다른 점 1개' },
+          { zone: '변곡점 자체 (0, 0)', count: 1, detail: '오직 변곡접선 1개만 존재' },
+          { zone: '나머지 바깥 영역', count: 1, detail: '곡선 위의 한 점에서만 접함' },
+        ],
+        personas: {
+          LV1: {
+            hud1: "b - f(t) = f'(t)(a - t)  ⇒  실근 t의 개수 = 접선 개수",
+            hud2: '경계선 2개: 곡선 y=0.5(x³-3x) & 변곡접선 y=-1.5x',
+            beats: [
+              { start: 0.0, end: 4.0, top: '점 (a, b)에서 그은 접선 몇 개?', main: '실근 t의 개수가 곧 접선 개수!', tip: '💡 개념 01 · b-f(t)=f\'(t)(a-t) 식 세우기부터 시작!', accent: '#00F0FF', crossOutText: '무작정 판별식 전개' },
+              { start: 4.0, end: 10.0, top: '변곡점 (0,0)과 변곡접선 y=-1.5x', main: '평면이 4개 영역(3개·1개)으로 분할!', tip: '💡 개념 02 · 곡선과 변곡접선 두 경계선이 평면을 가른다!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '곡선과 변곡접선 사이 안쪽 영역', main: '무려 3개의 접선이 동시에 접함!', tip: '💡 개념 03 · 사이 영역에서는 곡선 세 곳과 접한다!', accent: '#10B981' },
+              { start: 16.5, end: 22.5, top: '곡선 위 · 변곡접선 위 경계선', main: '경계 위에서는 접선이 딱 2개!', tip: '💡 개념 04 · 경계 위에 서면 3개 중 2개가 겹쳐 2개!', accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: '변곡점·바깥은 1개 + h(t) 점프!', main: '경계 통과 순간 h(t) 불연속 (3↔2↔1)', tip: '💡 개념 05 · 경계 교점이 곧 h(t) 불연속점!', accent: '#FFD700' },
+              { start: 28.5, end: 32.0, top: '3개 · 2개 · 1개 영역 지도 완성', main: '3D AR로 완벽하게 기억하자!', tip: '💡 개념 06 · 변곡접선 하나면 접선 개수 완전 정복!', accent: '#00F0FF' },
+            ],
+          },
+          LV2: {
+            hud1: "b - f(t) = f'(t)(a-t)  |  경계: y=f(x), y=-1.5x",
+            hud2: '접선 2개 조건 ⇒ (a,b)는 곡선 위 OR 변곡접선 위!',
+            beats: [
+              { start: 0.0, end: 4.0, top: '접선이 2개일 조건? 대수 전개 금지!', main: '경계선 두 개만 보면 3초 컷!', tip: '📘 실전 01 · 접선 2개 ⇒ 곡선 또는 변곡접선 위!', accent: '#00F0FF', crossOutText: 't³-1.5at²+1.5a+b=0 판별식' },
+              { start: 4.0, end: 10.0, top: "f''(x)=0 변곡접선 y = -1.5x 작도", main: '곡선 + 변곡접선 = 4영역 분할!', tip: '📘 실전 02 · 변곡점 (0,0) 접선으로 평면 분할 완료!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '곡선과 변곡접선 사이 영역 (경계 제외)', main: '서로 다른 세 점에서 접한다 → 3개!', tip: '📘 실전 03 · 사이 영역은 언제나 서로 다른 3접선!', accent: '#10B981' },
+              { start: 16.5, end: 22.5, top: '곡선 위(자기자신+1) · 변곡접선 위(변곡+1)', main: '경계 위는 무조건 접선 2개!', tip: '📘 실전 04 · 변곡점 (0,0)만 제외하고 경계는 전부 2개!', accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: 'P(t, g(t))가 곡선·변곡접선 통과 시', main: '개수 함수 h(t) 즉시 불연속 점프!', tip: '📘 실전 05 · 불연속점 = g(t)와 경계선의 교점!', accent: '#FFD700' },
+              { start: 28.5, end: 32.0, top: '수능 4점 접선 개수 문항 돌파', main: '영역 지도로 10초 만에 클리어!', tip: '📘 실전 06 · 3·2·1 지도를 시험지 위에 바로 그려라!', accent: '#00F0FF' },
+            ],
+          },
+          LV3: {
+            hud1: "b-f(t)=f'(t)(a-t) 실근 ⇔ (a,b) 4영역 판독",
+            hud2: '2개 ⇒ 곡선∪변곡접선\\{I} | h(t) 불연속 ⇒ 경계 교차',
+            beats: [
+              { start: 0.0, end: 4.0, top: 't에 대한 3차방정식 판별식 쓰면 망함', main: '변곡접선 하나로 접선 개수 1초 스캔!', tip: "🔥 일타 01 · b-f(t)=f'(t)(a-t) 풀지 말고 위치로 찍어라!", accent: '#FF3366', crossOutText: '3차방정식 판별식' },
+              { start: 4.0, end: 10.0, top: '변곡점 x=-b/3a 접선 = 유일 경계선', main: '3개·1개·2개 평면 4분할 즉시 완료!', tip: '🔥 일타 02 · 곡선과 변곡접선이 만드는 4개 영역 스캔!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '곡선↔변곡접선 끼인 영역 (경계 제외)', main: '실근 3개 = 접선 3개 레이저 풀가동!', tip: '🔥 일타 03 · 사이 영역은 무조건 서로 다른 3접점!', accent: '#00F0FF' },
+              { start: 16.5, end: 22.5, top: '접선 2개 조건 = 계산 0줄 치트키', main: '곡선 위 OR 변곡접선 위 (변곡점 제외)!', tip: "🔥 일타 04 · '접선 2개' 보이면 (a,b)를 경계식에 대입!", accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: '움직이는 점 P(t, g(t))의 불연속점?', main: '곡선·변곡접선 통과 순간 h(t) 점프!', tip: '🔥 일타 05 · h(t) 불연속 ⇔ g(t)가 곡선·변곡접선 관통!', accent: '#FFD700' },
+              { start: 28.5, end: 32.0, top: '수능 킬러 h(t) 불연속 1초 컷', main: '처음부터 3·2·1 다시 스캔!', tip: '🔥 일타 06 · 경계선 2개만 그리면 킬러 3초 컷!', accent: '#00F0FF' },
+            ],
+          },
+        },
+        narration_segments: [
+          { start: 0.0, text: '삼차함수 접선 개수, 방정식 세워 풀면 시간 다 갑니다.' },
+          { start: 4.0, text: '곡선과 변곡접선 딱 두 경계선으로 평면을 네 조각 내세요.' },
+          { start: 10.0, text: '곡선과 변곡접선 사이 영역에서는 접선이 무조건 세 개 그어집니다.' },
+          { start: 16.5, text: '접선이 두 개라는 조건이 나오면, 점은 반드시 곡선 위 아니면 변곡접선 위!' },
+          { start: 22.5, text: '변곡점과 바깥 영역은 한 개, 경계를 지날 때마다 함수 h 티가 불연속이 됩니다.' },
+          { start: 28.5, text: '삼, 이, 일 영역 지도. 지금 바로 스캔하세요!' },
+        ],
+      },
+
+      cubic_ratio: {
+        episode_id: 'cubic-ratio-master',
+        title: '[미적분Ⅰ] 3차함수 1:√3 비율관계 & 극값차 Δy=4',
+        subject: '미적분Ⅰ',
+        template: 'cubic_ratio',
+        core_equation: 'Δy = |a|/2 · (β - α)³ = 4',
+        curve_expression: 'f(x) = x^3 - 3x',
+        inflection_point: [0, 0],
+        inflection_tangent: 'y = -3x',
+        duration: 32.0,
+        region_rules: [
+          { zone: '변곡점 (0, 0)', count: 1, detail: '180° 점대칭 중심' },
+          { zone: '극대(-1, 2) · 극소(1, -2)', count: 2, detail: '비율 블록 길이 1' },
+          { zone: 'x절편 (±√3, 0)', count: 2, detail: '비율 블록 길이 √3 ≈ 1.732' },
+        ],
+        personas: {
+          LV1: {
+            hud1: 'f(x) = x³ - 3x  |  변곡점 (0,0) 점대칭',
+            hud2: '극값 거리 1 : 절편 거리 √3  &  극값차 Δy = 4',
+            beats: [
+              { start: 0.0, end: 4.0, top: '3차함수 그래프의 황금 비율', main: '미분 없이 모양부터 3초 만에 읽자!', tip: '💡 개념 01 · 변곡점 대칭과 1:√3만 기억!', accent: '#00F0FF', crossOutText: "f'(x)=0 직접 전개" },
+              { start: 4.0, end: 10.0, top: '모든 3차함수의 중심 = 변곡점', main: '180° 돌리면 극대·극소 완벽 대칭!', tip: '💡 개념 02 · (-1,2)와 (1,-2)는 (0,0) 대칭!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '중심에서 극값 1 vs x절편 √3', main: '비율 블록 1 : √3 (1 : 1.732)', tip: '💡 개념 03 · 극값 x=1이면 절편은 바로 √3!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '극대 y=2 와 극소 y=-2 사이', main: '극값 높이차 Δy = 4 에너지 기둥!', tip: '💡 개념 04 · Δy = |a|/2 · (β-α)³ = 4!', accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: '대칭 + 1:√3 + Δy=4 3연속 콤보', main: '실근 개수 문제도 그래프 높이로 끝!', tip: '💡 개념 05 · -2 < k < 2 이면 실근 3개!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '3차함수 비율관계 마스터', main: '32초 시퀀스 무한 루프!', tip: '💡 개념 06 · 비율 블록을 머릿속에 각인!', accent: '#00F0FF' },
+            ],
+          },
+          LV2: {
+            hud1: '1 : √3 비율  &  Δy = |a|/2 · (β-α)³ = 4',
+            hud2: '-2 < k < 2 ⇒ f(x)=k 실근 3개 (정수 k: -1,0,1)',
+            beats: [
+              { start: 0.0, end: 4.0, top: '수능 4점 단골 함정 돌파', main: "f'(x)=0 직접 풀면 시간 초과!", tip: '📘 실전 01 · 공식 3콤보로 바로 숫자 대입!', accent: '#00F0FF', crossOutText: "f'(x)=0 계산" },
+              { start: 4.0, end: 10.0, top: '실전 콤보 ① 변곡점 (0, 0)', main: '두 극값의 중점 = 변곡점 (0,0)!', tip: '📘 실전 02 · 대칭성으로 미지수 절반 삭제!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '실전 콤보 ② 근·극값 1 : √3', main: '접선과 교점 거리 1 : 2 : √3 자동 확장!', tip: '📘 실전 03 · x=±1, ±√3 좌표 즉시 추출!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '실전 콤보 ③ 극값차 Δy = 4', main: '-2 < k < 2 정수 k는 -1, 0, 1 → 3개!', tip: '📘 실전 04 · 극값차로 방정식 실근 개수 1초 컷!', accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: '수능 4점 3연속 킬러 콤보', main: '도함수 0회로 좌표·높이 모두 확정!', tip: '📘 실전 05 · β-α=2 일 때 Δy=4|a| 공식 체화!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '실전 감각 32초 루프', main: '패턴 각인 완료!', tip: '📘 실전 06 · 다음 3차함수 킬러도 3초 컷!', accent: '#00F0FF' },
+            ],
+          },
+          LV3: {
+            hud1: "f'(x) ZERO!  |a| = 2·Δy / (β-α)³ = 1 역산",
+            hud2: '대칭(0,0) + 1:√3 + Δy = |a|/2·(β-α)³ = 4',
+            beats: [
+              { start: 0.0, end: 4.0, top: '대치동 일타 킬러 3연속 콤보', main: "f'(x) 쓰는 순간 3분 날아간다!", tip: '🔥 일타 01 · 미분 버리고 3초 역산 루틴 가동!', accent: '#FF3366', crossOutText: "f'(x) = 0" },
+              { start: 4.0, end: 10.0, top: '콤보 ① 0초 스캔: 변곡점 (0, 0)', main: '180° 점대칭으로 극대·극소 한 방에!', tip: '🔥 일타 02 · 중심 잡히면 부호만 반전!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '콤보 ② 스냅: 1 : √3', main: '극값 1 찍는 순간 근 √3 자동 잠금!', tip: '🔥 일타 03 · 계수 안 봐도 x=±√3 추출!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '콤보 ③ 역산: Δy = |a|/2 · (β-α)³', main: 'β-α=2, Δy=4 ⇒ |a| = 1 즉시 역산!', tip: '🔥 일타 04 · 간격 2, 높이차 4 보면 a=1 확정!', accent: '#00F0FF' },
+              { start: 22.5, end: 28.5, top: '3연속 킬러 콤보 올클리어', main: '미분 0회 · 3초 컷!', tip: '🔥 일타 05 · 3차함수 비율 치트키 완전 체화!', accent: '#FFD700' },
+              { start: 28.5, end: 32.0, top: 'AR 시퀀스 리셋', main: '3초 컷 콤보 무한 루프!', tip: '🔥 일타 06 · 3차함수 킬러 즉시 종료!', accent: '#00F0FF' },
+            ],
+          },
+        },
+        narration_segments: [
+          { start: 0.0, text: '삼차함수 문제, 미분부터 전개하면 시간 다 날아갑니다.' },
+          { start: 4.0, text: '변곡점 영 콤마 영 기준 백팔십 도 점대칭부터 잡으세요.' },
+          { start: 10.0, text: '변곡점에서 극값까지 일 대 루트 삼 비율 블록이 바로 튀어나옵니다.' },
+          { start: 16.5, text: '극값의 높이 차 델타 와이는 이 분의 에이 베타 빼기 알파 세제곱, 정확히 사!' },
+          { start: 22.5, text: '대칭, 일 대 루트 삼, 극값 차 공식 삼연속 콤보로 미분 없이 끝내세요.' },
+          { start: 28.5, text: '대치동 일타 삼초 컷 루틴, 반복해서 각인하세요!' },
+        ],
+      },
+
+      quartic_ratio: {
+        episode_id: 'quartic-ratio-master',
+        title: '[미적분Ⅰ] 4차함수 3:1 & 1:√2 비율관계 마스터',
+        subject: '미적분Ⅰ',
+        template: 'quartic_ratio',
+        core_equation: '접점↔극값 : 극값↔교점 = 3 : 1  |  W대칭 1 : √2',
+        curve_expression: 'f(x) = 0.14*(x+1.5)^3*(x-2.5) + 1.2',
+        inflection_point: [-1.5, 1.2],
+        inflection_tangent: 'y = 1.2',
+        duration: 32.0,
+        region_rules: [
+          { zone: '삼중근 접점 x=-1.5 ↔ 극소 x=1.5', count: 3, detail: '거리 비율 3 (폭 3.0)' },
+          { zone: '극소 x=1.5 ↔ 네 번째 교점 x=2.5', count: 1, detail: '거리 비율 1 (폭 1.0)' },
+          { zone: 'W-대칭 극대 x=0 ↔ 극소 x=±√2', count: 2, detail: 'W형 4차함수 1 : √2 비율' },
+        ],
+        personas: {
+          LV1: {
+            hud1: '4차함수 삼중근 접선 비율  ⇒  3 : 1',
+            hud2: '좌우 대칭 W형 4차함수 비율  ⇒  1 : √2',
+            beats: [
+              { start: 0.0, end: 4.0, top: '4차함수도 비율로 3초 만에 푼다!', main: '삼중근이 보이면 무조건 3 : 1!', tip: '💡 개념 01 · 3차(2:1)의 4차 버전은 3:1!', accent: '#00F0FF', crossOutText: '4차 방정식 전개' },
+              { start: 4.0, end: 10.0, top: '삼중근 접점 (-1.5) 과 극소 (1.5)', main: '접점↔극소 거리 3 : 극소↔교점 거리 1', tip: '💡 개념 02 · 차수가 4차니까 비율도 3:1!', accent: '#FF6B00' },
+              { start: 10.0, end: 16.5, top: '네 번째 교점 x = 2.5 자동 결정', main: '3 : 1 블록으로 x좌표 미분 없이 확정!', tip: '💡 개념 03 · 3칸 가고 1칸 더 가면 교점!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '선대칭 W형 4차함수 등장!', main: '극대(0) ↔ 극소(1) ↔ 교점(√2) = 1 : √2', tip: '💡 개념 04 · W형 대칭은 1 : √2 황금비!', accent: '#A855F7' },
+              { start: 22.5, end: 28.5, top: '4차함수 2대 비율 완벽 정리', main: '삼중근 3:1 · W대칭 1:√2 동시 비교!', tip: '💡 개념 05 · 모양만 보고 두 공식 즉시 매칭!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '4차함수 비율관계 루프 완료', main: '3:1 과 1:√2 머릿속에 잠금!', tip: '💡 개념 06 · 4차함수 킬러 3초 컷!', accent: '#00F0FF' },
+            ],
+          },
+          LV2: {
+            hud1: "3:1 비율 ⇒ f(x)-k = a(x-α)³(x-β)  |  극값 x=(α+3β)/4",
+            hud2: 'W대칭 ⇒ Δy = |a|·d⁴ (극대-극소 높이차)',
+            beats: [
+              { start: 0.0, end: 4.0, top: '수능 4점 4차함수 그래프 추론', main: '인수정리 + 3:1 비율이면 전개 제로!', tip: '📘 실전 01 · 삼중근 조건 나오면 3:1 즉시 적용!', accent: '#00F0FF', crossOutText: "f'(x)=4ax³+... 전개" },
+              { start: 4.0, end: 10.0, top: '내분점 공식: 극값은 α와 β의 3:1 내분', main: 'α=-1.5, β=2.5 ⇒ 극소 x = 1.5!', tip: '📘 실전 02 · 3:1 내분점 하나로 극값 위치 확정!', accent: '#FF6B00' },
+              { start: 10.0, end: 16.5, top: '접선 y=k 와의 교점 비율', main: '3 : 1 블록으로 나머지 한 근 즉시 산출!', tip: '📘 실전 03 · 3:1 길이 비로 나머지 교점 도출!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: 'W형 우함수 f(x)=a(x²-d²)² + c', main: '1 : √2 비율 & 높이차 Δy = |a|·d⁴!', tip: '📘 실전 04 · 극값 높이차로 최고차항 계수 역산!', accent: '#A855F7' },
+              { start: 22.5, end: 28.5, top: '3:1 & 1:√2 실전 마스터', main: '4차 미분 계산량 90% 삭제!', tip: '📘 실전 05 · 비율 두 개면 4차 추론 끝!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '4차함수 32초 실전 루프', main: '3:1 과 1:√2 다시 스캔!', tip: '📘 실전 06 · 시험장 1초 적용 훈련!', accent: '#00F0FF' },
+            ],
+          },
+          LV3: {
+            hud1: '4차 삼중근 = 3:1  |  극소 높이차 = 27|a|·(3:1폭)⁴/256',
+            hud2: '4차 W대칭 = 1:√2  |  극대·극소차 = |a|·d⁴',
+            beats: [
+              { start: 0.0, end: 4.0, top: '4차 킬러 3차 도함수 풀면 시간 오바', main: '3:1 & 1:√2 스냅으로 3초 컷!', tip: '🔥 일타 01 · 도함수 쓰지 말고 비율 블록 꽂아라!', accent: '#FF3366', crossOutText: "f'(x)=0 인수분해" },
+              { start: 4.0, end: 10.0, top: '일타 스캔 ① 삼중근 3:1', main: '접점 -1.5, 극소 1.5 → 교점 2.5 바로 찍힘!', tip: '🔥 일타 02 · 3칸 대 1칸, 눈으로 바로 읽는다!', accent: '#FF6B00' },
+              { start: 10.0, end: 16.5, top: '일타 스캔 ② 4차 극값차 역산', main: '거리 3:1 폭과 높이차로 최고차항 a 역산!', tip: '🔥 일타 03 · 3:1 + 높이차면 식 완성!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '일타 스캔 ③ W대칭 1:√2', main: '극소 ±1 이면 극대 접선 교점 ±√2!', tip: '🔥 일타 04 · W형 대칭은 1:√2 자동 잠금!', accent: '#A855F7' },
+              { start: 22.5, end: 28.5, top: '4차함수 비율 치트키 올클리어', main: '미분 0회 · 3초 컷 완성!', tip: '🔥 일타 05 · 3:1과 1:√2 동시 각인!', accent: '#00F0FF' },
+              { start: 28.5, end: 32.0, top: '4차함수 AR 루프 리셋', main: '3:1 · 1:√2 무한 반복!', tip: '🔥 일타 06 · 4차 킬러 3초 만에 종료!', accent: '#00F0FF' },
+            ],
+          },
+        },
+        narration_segments: [
+          { start: 0.0, text: '사차함수 비율관계, 삼차방정식 풀지 말고 삼 대 일부터 보세요.' },
+          { start: 4.0, text: '삼중근 접점에서 극소까지 삼, 극소에서 교점까지 일입니다.' },
+          { start: 10.0, text: '세 칸 가고 한 칸 더 가면 네 번째 교점이 바로 찍히죠.' },
+          { start: 16.5, text: '더블유자 선대칭 사차함수는 일 대 루트 이 비율로 자동 잠깁니다.' },
+          { start: 22.5, text: '삼 대 일과 일 대 루트 이, 이 두 가지면 사차함수 추론 끝!' },
+          { start: 28.5, text: '지금 바로 눈으로 스캔하세요!' },
+        ],
+      },
+
+      integral_area: {
+        episode_id: 'integral-area-formula',
+        title: '[미적분Ⅰ] 정적분 1/6 · 1/12 넓이 치트키 공식',
+        subject: '미적분Ⅰ',
+        template: 'integral_area',
+        core_equation: 'S = |a|/6 · (β - α)³  |  접선-3차 S = |a|/12 · (β - α)⁴',
+        curve_expression: 'f(x) = 0.7*(x^2 - 2.25)',
+        inflection_point: [0, -1.575],
+        inflection_tangent: 'y = 0',
+        duration: 32.0,
+        region_rules: [
+          { zone: '이차함수·직선 둘러싸인 넓이', count: 6, detail: 'S = |a|/6 · (β - α)³' },
+          { zone: '삼차함수·접선 둘러싸인 넓이', count: 12, detail: 'S = |a|/12 · (β - α)⁴' },
+        ],
+        personas: {
+          LV1: {
+            hud1: '2차 곡선 넓이 S = |a|/6 · (β - α)³',
+            hud2: '3차 곡선+접선 넓이 S = |a|/12 · (β - α)⁴',
+            beats: [
+              { start: 0.0, end: 4.0, top: '정적분 계산 다 하면 손목 나간다!', main: '교점 차 (β-α)만 알면 넓이 1초 컷!', tip: '💡 개념 01 · 부정적분 대입 없이 공식 하나로!', accent: '#00F0FF', crossOutText: '∫(ax²+bx+c)dx 대입' },
+              { start: 4.0, end: 10.0, top: '2차 곡선과 직선 사이 리본 넓이', main: 'S = |a|/6 · (β - α)³', tip: '💡 개념 02 · 두 근 α, β의 차만 세제곱해서 /6!', accent: '#10B981' },
+              { start: 10.0, end: 16.5, top: '직선이 기울어져 있어도 상관없다!', main: '차 함수 f(x)-g(x) 계수 |a|는 불변!', tip: '💡 개념 03 · 직선 기울기와 무관하게 공식 동일!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '3차함수와 접선 사이 넓이는?', main: '차수 +1 ⇒ S = |a|/12 · (β - α)⁴!', tip: '💡 개념 04 · 3차 접선은 분모 12, 지수 4제곱!', accent: '#A855F7' },
+              { start: 22.5, end: 28.5, top: '1/6 (2차) · 1/12 (3차접선) 완벽 대비', main: '적분 시간 5분 → 3초 단축!', tip: '💡 개념 05 · 6분의 1, 12분의 1 쌍둥이 공식!', accent: '#00F0FF' },
+              { start: 28.5, end: 32.0, top: '정적분 넓이 공식 3D 완성', main: '교점 차 (β-α)만 즉시 스캔!', tip: '💡 개념 06 · 적분 계산 실수 원천 차단!', accent: '#00F0FF' },
+            ],
+          },
+          LV2: {
+            hud1: '2차: |a|/6·(β-α)³  |  3차접선: |a|/12·(β-α)⁴',
+            hud2: '4차 이중접선: |a|/30·(β-α)⁵  (분모: 6 → 12 → 30)',
+            beats: [
+              { start: 0.0, end: 4.0, top: '수능 4점 정적분 넓이 킬러', main: '구간 대입 계산하면 100% 시간 부족!', tip: '📘 실전 01 · 교점 알파·베타 찾자마자 공식 발사!', accent: '#00F0FF', crossOutText: '[F(β) - F(α)] 통분' },
+              { start: 4.0, end: 10.0, top: '실전 ① 포물선 & 할선 넓이', main: 'β-α = 3 ⇒ 넓이 S = |a|/6 · 27!', tip: '📘 실전 02 · 직선의 일차항·상수항은 전부 소거!', accent: '#10B981' },
+              { start: 10.0, end: 16.5, top: '두 이차함수 사이 넓이는?', main: '최고차 계수 |a - a\'| / 6 · (β - α)³!', tip: '📘 실전 03 · 두 포물선이면 최고차 계수 차!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '실전 ② 삼차함수와 접선 넓이', main: '접점·교점 차 (β-α)⁴ / 12 × |a|!', tip: '📘 실전 04 · 중근 조건 확인 후 1/12 적용!', accent: '#A855F7' },
+              { start: 22.5, end: 28.5, top: '보너스 4차 이중접선 넓이', main: '분모 6(2차) · 12(3차) · 30(4차) 계보!', tip: '📘 실전 05 · 6, 12, 30 세 숫자만 기억!', accent: '#00F0FF' },
+              { start: 28.5, end: 32.0, top: '넓이 공식 32초 루프', main: '계산 제로 실전 정복!', tip: '📘 실전 06 · 교점 간격만 재면 끝!', accent: '#00F0FF' },
+            ],
+          },
+          LV3: {
+            hud1: '2차=6 · 3차접=12 · 4차이중접=30 (분모 3총사)',
+            hud2: '정적분 기호 ∫ 적기 전에 (β-α) 길이부터 재라!',
+            beats: [
+              { start: 0.0, end: 4.0, top: '정적분 인테그랄 쓰는 순간 패배', main: '교점 간격 (β-α)만 재면 넓이 1초 컷!', tip: '🔥 일타 01 · 부정적분 구하는 순간 시험 끝남!', accent: '#FF3366', crossOutText: '∫ f(x)-g(x) dx' },
+              { start: 4.0, end: 10.0, top: '리본 ① 2차 6분의 1 공식', main: '|a|/6 · (β - α)³ 즉시 출력!', tip: '🔥 일타 02 · 직선 기울어져도 폭만 같으면 넓이 동일!', accent: '#10B981' },
+              { start: 10.0, end: 16.5, top: '넓이 이등분 문제 응용', main: '절반 넓이 ⇔ (1/2)¹/³ 배 축소 스캔!', tip: '🔥 일타 03 · 넓이 비 = 길이 세제곱 비!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '리본 ② 3차 접선 12분의 1', main: '|a|/12 · (β - α)⁴ 바로 꽂아라!', tip: '🔥 일타 04 · 3차 접선 넓이도 적분 0줄!', accent: '#A855F7' },
+              { start: 22.5, end: 28.5, top: '6 · 12 · 30 일타 넓이 마스터', main: '적분 0줄 · 3초 컷!', tip: '🔥 일타 05 · 분모 6, 12, 30 완전 체화!', accent: '#00F0FF' },
+              { start: 28.5, end: 32.0, top: '정적분 AR 리본 루프', main: '넓이 공식 무한 스캔!', tip: '🔥 일타 06 · 정적분 킬러 3초 종료!', accent: '#00F0FF' },
+            ],
+          },
+        },
+        narration_segments: [
+          { start: 0.0, text: '정적분 넓이, 부정적분 다 구해서 대입하면 시간 다 갑니다.' },
+          { start: 4.0, text: '이차함수와 직선 넓이는 육분의 에이 베타 빼기 알파 세제곱!' },
+          { start: 10.0, text: '직선이 아무리 기울어져도 두 교점의 엑스 거리만 같으면 넓이는 같습니다.' },
+          { start: 16.5, text: '삼차함수와 접선 사이는 십이분의 에이 베타 빼기 알파 네제곱!' },
+          { start: 22.5, text: '육, 십이, 삼십 세 숫자만 기억하면 적분 계산 영 줄로 끝납니다.' },
+          { start: 28.5, text: '교점 간격부터 바로 스캔하세요!' },
+        ],
+      },
+
+      mirror_shortest: {
+        episode_id: 'mirror-shortest-path',
+        title: '[공통수학] 대칭이동 최단거리 3D 거울 반사',
+        subject: '공통수학',
+        template: 'mirror_shortest',
+        core_equation: 'AP + PB = A\'P + PB ≥ A\'B (직선일 때 최단)',
+        curve_expression: 'A(-1.4, 1.5), B(1.5, 0.7), Mirror: y = 0',
+        inflection_point: [0, 0],
+        inflection_tangent: 'y = 0',
+        duration: 32.0,
+        region_rules: [
+          { zone: '임의의 점 P(x, 0)', count: 2, detail: '꺾인 경로 AP + PB > A\'B' },
+          { zone: '최적 반사점 P*(0.48, 0)', count: 1, detail: 'A\'-P*-B 일직선 최단거리' },
+        ],
+        personas: {
+          LV1: {
+            hud1: "AP + PB  =  A'P + PB  ≥  A'B",
+            hud2: "거울(x축)에 A를 대칭이동 A'(-1.4, -1.5) 시킨 후 직선 연결!",
+            beats: [
+              { start: 0.0, end: 4.0, top: '튕겨 가는 최단거리, 어떻게 구할까?', main: '꺾인 선은 대칭으로 일직선 펴기!', tip: '💡 개념 01 · 두 점 사이 최단거리는 무조건 직선!', accent: '#00F0FF', crossOutText: '√(x+1.4)²+... 미분' },
+              { start: 4.0, end: 10.0, top: '거울(x축) 반대편으로 A 대칭이동', main: "A(-1.4, 1.5) → A'(-1.4, -1.5)", tip: '💡 개념 02 · 대칭 덕분에 AP 길이 = A\'P 길이!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: 'P가 움직여도 삼각부등식 성립', main: "A'P + PB ≥ A'B (삼각형 두 변의 합)", tip: '💡 개념 03 · 꺾여 있으면 무조건 직선보다 길다!', accent: '#FF6B00' },
+              { start: 16.5, end: 22.5, top: "P가 직선 A'B 위에 놓이는 순간!", main: "꺾임 ZERO! 최단거리 A'B 스냅!", tip: '💡 개념 04 · 입사각 = 반사각 거울 반사 원리!', accent: '#FFD700' },
+              { start: 22.5, end: 28.5, top: 'x축 반사 + y=x 대칭 확장 가능', main: '두 번 튕기면 두 번 대칭해 일직선!', tip: '💡 개념 05 · 경계 수만큼 대칭이동 후 직선!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '대칭이동 최단거리 3D 완성', main: '반사 광선 일직선 루프!', tip: '💡 개념 06 · 꺾이면 펴라, 이것이 핵심!', accent: '#00F0FF' },
+            ],
+          },
+          LV2: {
+            hud1: "min(AP+PB) = A'B = √((x₂-x₁)² + (y₂+y₁)²)",
+            hud2: "최적점 P*는 직선 A'B와 거울 축의 교점",
+            beats: [
+              { start: 0.0, end: 4.0, top: '수능·내신 최단거리 단골 출제', main: '무리함수 더해서 최솟값 구하면 오답!', tip: '📘 실전 01 · 루트+루트 꼴 보이면 기하적 대칭!', accent: '#00F0FF', crossOutText: '루트 식 제곱 전개' },
+              { start: 4.0, end: 10.0, top: '움직이는 점 P의 자취(거울) 파악', main: 'P가 움직이는 직선 기준으로 한 점 대칭!', tip: '📘 실전 02 · P가 x축 위면 y부호 반전!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '동점 P 이동에 따른 길이 변화', main: "꺾인 경로 vs 직선 A'B 차이 확인!", tip: '📘 실전 03 · 등호 성립 조건 = 세 점 일직선!', accent: '#FF6B00' },
+              { start: 16.5, end: 22.5, top: "최적 반사점 P* 좌표도 즉시 산출", main: "A'B 직선방정식 x절편 = P*!", tip: '📘 실전 04 · 내분비 y₁ : y₂ 로 P* 1초 컷!', accent: '#FFD700' },
+              { start: 22.5, end: 28.5, top: 'AP + PQ + QB (2중 반사)까지 동일', main: '양쪽 점을 각각 거울에 대칭 후 직선!', tip: '📘 실전 05 · 3중 반사도 원리는 100% 동일!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '최단거리 거울 반사 루프', main: '대칭 후 일직선 각인!', tip: '📘 실전 06 · 루트 합 보면 점부터 찍어라!', accent: '#00F0FF' },
+            ],
+          },
+          LV3: {
+            hud1: '√((x-x₁)²+y₁²) + √((x-x₂)²+y₂²) ⇒ 1초 대칭 직선거리',
+            hud2: '최적점 P* = x₁, x₂의 y₁ : y₂ 내분점',
+            beats: [
+              { start: 0.0, end: 4.0, top: '루트 + 루트 최솟값? 계산 금지!', main: '거울 대칭 레이저로 3초 컷!', tip: '🔥 일타 01 · 식 보자마자 좌표평면에 점 두 개!', accent: '#FF3366', crossOutText: '이중 무리식 미분' },
+              { start: 4.0, end: 10.0, top: 'y₁, y₂ 부호 반대로 꺾어 펴라', main: '가로 Δx, 세로 (y₁+y₂) 피타고라스!', tip: '🔥 일타 02 · 최솟값 = √(Δx² + (y₁+y₂)²)!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '입사각 = 반사각 에너지 정렬', main: 'P가 P*에 닿는 순간 골드 빔 점화!', tip: '🔥 일타 03 · 꺾임이 사라지는 유일한 점 P*!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '최적점 P* 좌표 암산 치트키', main: '두 점의 y좌표 비 y₁ : y₂ 내분점!', tip: '🔥 일타 04 · 직선 식 안 세워도 내분으로 P* 끝!', accent: '#00F0FF' },
+              { start: 22.5, end: 28.5, top: '대칭이동 최단거리 마스터', main: '대수 계산 ZERO · 3초 컷!', tip: '🔥 일타 05 · 모든 반사 최단거리 직선화!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: 'AR 거울 반사 시퀀스 리셋', main: '최단거리 광선 무한 루프!', tip: '🔥 일타 06 · 루트 합 킬러 3초 종료!', accent: '#00F0FF' },
+            ],
+          },
+        },
+        narration_segments: [
+          { start: 0.0, text: '꺾여서 가는 최단거리 문제, 루트 식 세우면 계산 지옥입니다.' },
+          { start: 4.0, text: '점 에이를 거울 축 반대편으로 대칭이동해 에이 프라임을 찍으세요.' },
+          { start: 10.0, text: '피가 아무리 움직여도 꺾여 있으면 직선보다 무조건 깁니다.' },
+          { start: 16.5, text: '에이 프라임과 비를 일직선으로 꽂는 순간, 최단거리 광선이 완성됩니다.' },
+          { start: 22.5, text: '이중 반사도 양쪽을 대칭시켜 직선 하나로 끝내세요.' },
+          { start: 28.5, text: '대칭 후 일직선, 삼초 컷 공식입니다!' },
+        ],
+      },
+
+      am_gm: {
+        episode_id: 'am-gm-semicircle-proof',
+        title: '[공통수학] 산술·기하평균 3D 반원 기하 증명',
+        subject: '공통수학',
+        template: 'am_gm',
+        core_equation: '(a + b) / 2 ≥ √(ab)   (단, 등호는 a = b)',
+        curve_expression: 'R = (a + b) / 2,  h = √(ab)',
+        inflection_point: [0, 0],
+        inflection_tangent: 'y = R',
+        duration: 32.0,
+        region_rules: [
+          { zone: '반지름 R = (a+b)/2 (산술평균)', count: 1, detail: '빗변 = 산술평균 (일정)' },
+          { zone: '수선 높이 h = √(ab) (기하평균)', count: 1, detail: '직각삼각형 닮음비 h² = ab' },
+        ],
+        personas: {
+          LV1: {
+            hud1: '산술평균 (a+b)/2  ≥  기하평균 √(ab)',
+            hud2: '반원 지름 = a+b ⇒ 반지름 R = (a+b)/2 ≥ 수선 높이 √(ab)',
+            beats: [
+              { start: 0.0, end: 4.0, top: '왜 산술평균이 기하평균보다 클까?', main: '반원 하나 그리면 1초 만에 직관 증명!', tip: '💡 개념 01 · 반지름이 높이보다 항상 길거나 같다!', accent: '#00F0FF', crossOutText: '(√a - √b)² ≥ 0 암기' },
+              { start: 4.0, end: 10.0, top: '지름 a + b 반원의 반지름 R', main: '반원의 반지름 R = (a + b) / 2 (산술평균)', tip: '💡 개념 02 · 중심에서 원 위 어디를 이어도 길이 R!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '지름 분할점의 수선 높이 h', main: '직각삼각형 닮음 ⇒ h² = ab ⇒ h = √(ab)!', tip: '💡 개념 03 · 반원 원주각은 언제나 90°!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '빗변 R vs 높이 h 대결!', main: '빗변 (a+b)/2 ≥ 높이 √(ab) 절대 성립!', tip: '💡 개념 04 · 직각삼각형에서 빗변이 가장 길다!', accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: 'a = b 로 중앙에 모이는 순간!', main: '높이 h = 반지름 R → 등호 성립!', tip: '💡 개념 05 · 두 수가 같을 때 최댓값/최솟값!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '산술·기하 3D 반원 증명 완료', main: '반원 속 빗변 ≥ 높이 기억하자!', tip: '💡 개념 06 · 절대부등식 원리 완벽 이해!', accent: '#00F0FF' },
+            ],
+          },
+          LV2: {
+            hud1: '(a+b)/2 ≥ √(ab) ≥ 2ab/(a+b)  (산술 ≥ 기하 ≥ 조화)',
+            hud2: 'a > 0, b > 0  |  최소·최대 ⇔ 등호 조건 a = b 체크 필수!',
+            beats: [
+              { start: 0.0, end: 4.0, top: '수능·내신 최솟값 단골 산술기하', main: '양수 조건 + 곱 일정 ⇒ 산술기하 발사!', tip: '📘 실전 01 · 등호 조건 a=b 빠뜨리면 100% 감점!', accent: '#00F0FF', crossOutText: '무작정 최솟값 대입' },
+              { start: 4.0, end: 10.0, top: '산술평균 R = (a+b)/2 고정 시', main: '넓이 최대는 직각삼각형 높이 최대일 때!', tip: '📘 실전 02 · 합 일정 ⇒ 곱(넓이) 최대는 a=b!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '직각삼각형 닮음 h = √(ab)', main: '수선의 발에서 2ab/(a+b) 조화평균까지!', tip: '📘 실전 03 · 반원 하나에 산술·기하·조화 다 있다!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '역수 꼴 x + 4/x (x>0) 적용', main: '곱이 상수로 약분되면 바로 2√(ab)!', tip: '📘 실전 04 · 분모 맞추기 변형 패턴 주의!', accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: 'a = b 중앙 정렬 골드 스냅', main: '등호 성립 순간 반지름 = 높이 일치!', tip: '📘 실전 05 · 최솟값 구한 후 x값 존재 여부 검산!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '산술·기하 32초 실전 루프', main: '합일정/곱일정 패턴 각인!', tip: '📘 실전 06 · 절대부등식 4점 완벽 방어!', accent: '#00F0FF' },
+            ],
+          },
+          LV3: {
+            hud1: '양수 + 역수합 ⇒ 즉시 2√(곱) | 등호 a=b 동시검증',
+            hud2: '반원 빗변(산술) ≥ 수선(기하) ≥ 사영(조화)',
+            beats: [
+              { start: 0.0, end: 4.0, top: '산술기하 판별식 쓰면 시간 낭비', main: '반원 지름 스캔으로 1초 판단!', tip: '🔥 일타 01 · 양수·역수 보이면 바로 2√ab 꽂아라!', accent: '#FF3366', crossOutText: '이차방정식 판별식' },
+              { start: 4.0, end: 10.0, top: '합=일정 ⇔ 반원 크기 고정', main: '높이 √(ab) 가장 높은 곳은 무조건 정중앙!', tip: '🔥 일타 02 · 정중앙 a=b 일 때 곱이 최대!', accent: '#A855F7' },
+              { start: 10.0, end: 16.5, top: '곱=일정 ⇔ 높이 √(ab) 고정', main: '가장 작은 반원은 중심이 수선과 겹칠 때!', tip: '🔥 일타 03 · a=b 일 때 합이 최소!', accent: '#FFD700' },
+              { start: 16.5, end: 22.5, top: '주의! 두 산술기하 연달아 쓸 때', main: '두 등호 조건 동시에 만족하는지 1초 체크!', tip: '🔥 일타 04 · 등호 조건 불일치 함정 무조건 피하라!', accent: '#FF6B00' },
+              { start: 22.5, end: 28.5, top: 'a=b 골드 피크 완성', main: '산술 = 기하 완벽 합체!', tip: '🔥 일타 05 · 기하 직관으로 산술기하 3초 컷!', accent: '#10B981' },
+              { start: 28.5, end: 32.0, top: '산술·기하 AR 루프 리셋', main: '반원 증명 무한 루프!', tip: '🔥 일타 06 · 절대부등식 킬러 3초 종료!', accent: '#00F0FF' },
+            ],
+          },
+        },
+        narration_segments: [
+          { start: 0.0, text: '산술평균이 기하평균보다 왜 크거나 같은지 반원 하나로 보여드립니다.' },
+          { start: 4.0, text: '지름이 에이 더하기 비인 반원의 반지름이 바로 산술평균!' },
+          { start: 10.0, text: '에이와 비 경계에서 올린 수선의 높이가 직각삼각형 닮음으로 루트 에이비입니다.' },
+          { start: 16.5, text: '직각삼각형의 빗변인 반지름은 높이보다 항상 크거나 같죠.' },
+          { start: 22.5, text: '에이와 비가 같아져 정중앙에 모이는 순간, 등호가 성립합니다.' },
+          { start: 28.5, text: '반원 빗변 대 높이, 절대 잊지 마세요!' },
+        ],
+      },
+    };
+
+    // Deep clone helper for active spec
+    let activeSpec = JSON.parse(JSON.stringify(TEMPLATE_PRESETS.cubic_tangent_regions));
+    let currentTemplate = activeSpec.template;
+    let currentViewMode = 'REALITY_AR';
+    let currentPersona = 'LV3';
+
+    // Interactive probe state for cubic_tangent_regions
+    const interactiveProbe = {
+      active: false,
+      a: -1.1,
+      b: 0.75,
+      lastCount: -1,
+    };
+
+    // =========================================================================
+    // 3. LOCAL INSTANT MARKDOWN / MATH PARSER (<100ms, ZERO API KEY)
+    // =========================================================================
+    function cleanLatexForHUD(text) {
+      return (text || '')
+        .replace(/\$\$/g, '')
+        .replace(/\$/g, '')
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+        .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+        .replace(/\\sqrt/g, '√')
+        .replace(/\\leftrightarrow/g, '↔')
+        .replace(/\\rightarrow|\\to/g, '→')
+        .replace(/\\Rightarrow/g, '⇒')
+        .replace(/\\Leftrightarrow/g, '⇔')
+        .replace(/\\ge|\\geq/g, '≥')
+        .replace(/\\le|\\leq/g, '≤')
+        .replace(/\\neq/g, '≠')
+        .replace(/\\cdot/g, '·')
+        .replace(/\\times/g, '×')
+        .replace(/\\pm/g, '±')
+        .replace(/\^3/g, '³')
+        .replace(/\^2/g, '²')
+        .replace(/\^4/g, '⁴')
+        .replace(/\^5/g, '⁵')
+        .replace(/\\\{|\\}/g, '')
+        .replace(/\*\*/g, '')
+        .replace(/`/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function detectTemplateFromText(rawText) {
+      const t = rawText.toLowerCase();
+      const scores = {
+        cubic_tangent_regions: 0,
+        cubic_ratio: 0,
+        quartic_ratio: 0,
+        integral_area: 0,
+        mirror_shortest: 0,
+        am_gm: 0,
+      };
+      if (/접선|변곡접선|영역|불연속|h\(t\)|b\s*-\s*f\(t\)/.test(t)) scores.cubic_tangent_regions += 6;
+      if (/삼차|3차/.test(t)) scores.cubic_tangent_regions += 2;
+      if (/1\s*:\s*√?3|1:루트3|극값\s*차|Δy|델타/.test(t)) scores.cubic_ratio += 6;
+      if (/점대칭|변곡점/.test(t) && !/접선의\s*개수|영역\s*구분|h\(t\)/.test(t)) scores.cubic_ratio += 3;
+      if (/4차|사차|3\s*:\s*1|1\s*:\s*√?2|삼중근|w형/.test(t)) scores.quartic_ratio += 6;
+      if (/정적분|넓이|1\/6|1\/12|6분의|12분의|∫/.test(t)) scores.integral_area += 6;
+      if (/대칭이동|최단거리|거울|반사|입사각/.test(t)) scores.mirror_shortest += 6;
+      if (/산술|기하평균|조화평균|반원|√\(ab\)|a\s*=\s*b/.test(t)) scores.am_gm += 6;
+
+      let best = 'cubic_tangent_regions';
+      let bestScore = -1;
+      for (const [k, v] of Object.entries(scores)) {
+        if (v > bestScore) {
+          bestScore = v;
+          best = k;
+        }
+      }
+      return bestScore > 0 ? best : 'cubic_tangent_regions';
+    }
+
+    function slugifyKoreanOrAscii(title, fallback) {
+      const ascii = cleanLatexForHUD(title)
+        .toLowerCase()
+        .replace(/[^a-z0-9가-힣]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 42);
+      return ascii || fallback;
+    }
+
+    function parseLocalGeminiMarkdown(rawText) {
+      const t0 = performance.now();
+      const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+      // 1. Title extraction
+      let title = '실시간 3D 수학 AR 쇼츠';
+      for (const line of lines) {
+        if (/^#{1,4}\s+/.test(line)) {
+          title = cleanLatexForHUD(line.replace(/^#{1,4}\s+/, ''));
+          break;
+        }
+      }
+      if (title === '실시간 3D 수학 AR 쇼츠' && lines.length > 0) {
+        title = cleanLatexForHUD(lines[0]).slice(0, 48);
+      }
+
+      // 2. Extract $...$ math formulas
+      const formulas = [];
+      const mathRegex = /\$\$([^$]+)\$\$|\$([^$\n]+)\$/g;
+      let m;
+      while ((m = mathRegex.exec(rawText)) !== null) {
+        const cleaned = cleanLatexForHUD(m[1] || m[2]);
+        if (cleaned.length >= 3 && !formulas.includes(cleaned)) {
+          formulas.push(cleaned);
+        }
+      }
+
+      // 3. Extract markdown table rows & bullet points
+      const tableRows = [];
+      const bullets = [];
+      for (const line of lines) {
+        if (line.startsWith('|') && !/^\|\s*[-:]+/.test(line)) {
+          const cols = line.split('|').map((c) => cleanLatexForHUD(c)).filter(Boolean);
+          if (cols.length >= 2 && !/영역|위치|구분|조건|항목/.test(cols[0])) {
+            tableRows.push(cols);
+          }
+        } else if (/^[-*•]\s+|^\d+[.)]\s+/.test(line)) {
+          const txt = cleanLatexForHUD(line.replace(/^[-*•]\s+|^\d+[.)]\s+/, ''));
+          if (txt.length >= 6) bullets.push(txt);
+        }
+      }
+
+      // 4. Auto-select template & clone base preset
+      const templateId = detectTemplateFromText(rawText);
+      const base = JSON.parse(JSON.stringify(TEMPLATE_PRESETS[templateId]));
+
+      // 5. Populate parsed metadata & dynamic 6-beat scripts
+      const coreEq = formulas.find((f) => f.includes('=') || f.includes('≥')) || base.core_equation;
+      const curveEq = formulas.find((f) => /f\(x\)|y\s*=/.test(f) && f !== coreEq) || base.curve_expression;
+
+      const parsedRules = tableRows.map((cols) => {
+        const countMatch = (cols[1] || '').match(/\d+/);
+        return {
+          zone: cols[0] || '',
+          count: countMatch ? parseInt(countMatch[0], 10) : 1,
+          detail: cols[2] || cols[1] || '',
+        };
+      });
+
+      const spec = {
+        ...base,
+        episode_id: slugifyKoreanOrAscii(title, base.episode_id),
+        title,
+        template: templateId,
+        core_equation: coreEq,
+        curve_expression: curveEq,
+        region_rules: parsedRules.length > 0 ? parsedRules : base.region_rules,
+      };
+
+      // Inject parsed table rows / bullets / formulas into the 3 personas if user pasted custom content
+      const snippets = [
+        ...tableRows.map((cols) => ({
+          top: (cols[0] || '').slice(0, 26),
+          main: `${cols[1] ? cols[1] + ' · ' : ''}${cols[2] || ''}`.trim().slice(0, 28),
+          tip: cleanLatexForHUD(`${cols[0]} ⇒ ${cols[1]} (${cols[2] || ''})`).slice(0, 44),
+        })),
+        ...bullets.map((b) => ({
+          top: title.slice(0, 24),
+          main: b.slice(0, 28),
+          tip: b.slice(0, 44),
+        })),
+      ];
+
+      if (snippets.length > 0) {
+        const hudSummary2 = parsedRules.length > 0
+          ? parsedRules.slice(0, 3).map((r) => `${r.zone.split('(')[0].trim()}:${r.count}개`).join(' | ')
+          : base.personas.LV2.hud2;
+
+        ['LV1', 'LV2', 'LV3'].forEach((lvl) => {
+          const p = spec.personas[lvl];
+          p.hud1 = `${coreEq}${curveEq && curveEq !== coreEq ? '  |  ' + curveEq : ''}`.slice(0, 58);
+          if (parsedRules.length > 0) {
+            p.hud2 = hudSummary2.slice(0, 60);
+          }
+          const prefix = lvl === 'LV1' ? '💡 개념' : lvl === 'LV2' ? '📘 실전' : '🔥 일타';
+          // Blend parsed snippets cleanly into beats 1..4 while preserving beat timing & visual arc
+          for (let i = 1; i <= 4; i++) {
+            const snip = snippets[(i - 1) % snippets.length];
+            if (snip && snip.main) {
+              p.beats[i].top = snip.top || p.beats[i].top;
+              if (lvl === 'LV1') {
+                p.beats[i].main = snip.main;
+                p.beats[i].tip = `${prefix} 0${i + 1} · ${snip.tip}`;
+              } else if (lvl === 'LV2' && i <= tableRows.length) {
+                p.beats[i].main = snip.main;
+                p.beats[i].tip = `${prefix} 0${i + 1} · ${snip.tip}`;
+              } else if (lvl === 'LV3' && bullets[i - 1]) {
+                p.beats[i].tip = `${prefix} 0${i + 1} · ${bullets[(i - 1) % bullets.length].slice(0, 42)}`;
+              }
+            }
+          }
+        });
+
+        spec.narration_segments = spec.personas.LV2.beats.map((b) => ({
+          start: b.start,
+          text: `${b.top}. ${b.main}`,
+        }));
+      }
+
+      const elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+      return { spec, elapsedMs, formulaCount: formulas.length, rowCount: tableRows.length };
+    }
+
+    // =========================================================================
+    // 4. GEMINI 4 INTERACTIONS API CLIENT (gemini-4-hydrogen, May 2026+ schema)
+    // =========================================================================
+    const GEMINI_SPEC_SCHEMA = {
+      type: 'object',
+      properties: {
+        episode_id: { type: 'string' },
+        title: { type: 'string' },
+        subject: { type: 'string' },
+        template: {
+          type: 'string',
+          enum: [
+            'cubic_tangent_regions',
+            'cubic_ratio',
+            'quartic_ratio',
+            'integral_area',
+            'mirror_shortest',
+            'am_gm',
+          ],
+        },
+        core_equation: { type: 'string' },
+        curve_expression: { type: 'string' },
+        inflection_tangent: { type: 'string' },
+        duration: { type: 'number' },
+        region_rules: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              zone: { type: 'string' },
+              count: { type: 'integer' },
+              detail: { type: 'string' },
+            },
+            required: ['zone', 'count', 'detail'],
+          },
+        },
+        personas: {
+          type: 'object',
+          properties: {
+            LV1: { $ref: '#/$defs/persona' },
+            LV2: { $ref: '#/$defs/persona' },
+            LV3: { $ref: '#/$defs/persona' },
+          },
+          required: ['LV1', 'LV2', 'LV3'],
+        },
+        narration_segments: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              start: { type: 'number' },
+              text: { type: 'string' },
+            },
+            required: ['start', 'text'],
+          },
+        },
+      },
+      required: ['episode_id', 'title', 'subject', 'template', 'core_equation', 'curve_expression', 'personas', 'narration_segments'],
+      $defs: {
+        persona: {
+          type: 'object',
+          properties: {
+            hud1: { type: 'string' },
+            hud2: { type: 'string' },
+            beats: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  start: { type: 'number' },
+                  end: { type: 'number' },
+                  top: { type: 'string' },
+                  main: { type: 'string' },
+                  tip: { type: 'string' },
+                  accent: { type: 'string' },
+                  crossOutText: { type: 'string' },
+                },
+                required: ['start', 'end', 'top', 'main', 'tip', 'accent'],
+              },
+            },
+          },
+          required: ['hud1', 'hud2', 'beats'],
+        },
+      },
+    };
+
+    async function callGemini4InteractionsAPI(apiKey, rawNotes) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1/interactions?key=${encodeURIComponent(apiKey)}`;
+      const promptText = [
+        '당신은 대한민국 대치동 일타 수학 강사이자 3D AR 유튜브 쇼츠 감독입니다.',
+        '아래 수학 노트/주제를 분석하여 정확히 32.0초(6개 비트: 0-4, 4-10, 10-16.5, 16.5-22.5, 22.5-28.5, 28.5-32.0)짜리',
+        '3단계 난이도(LV1 고2 개념직관, LV2 수능 4점 실전, LV3 대치동 일타 3초컷) JSON 스펙을 생성하세요.',
+        'LaTeX $ 기호는 제거하고 유니코드 수학기호(x³, √3, Δy, ⇒, ↔)를 사용해 Canvas HUD에 바로 그릴 수 있게 작성하세요.',
+        'template 필드는 내용에 가장 잘 맞는 6개 중 하나를 고르세요: cubic_tangent_regions, cubic_ratio, quartic_ratio, integral_area, mirror_shortest, am_gm.',
+        '',
+        '[입력 수학 노트]',
+        rawNotes,
+      ].join('\n');
+
+      const body = {
+        model: 'gemini-4-hydrogen',
+        input: promptText,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: GEMINI_SPEC_SCHEMA,
+        },
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180) || res.statusText}`);
+      }
+
+      const data = await res.json();
+      let rawJsonStr = '';
+      if (Array.isArray(data.outputs)) {
+        const textOut = data.outputs.find((o) => o && typeof o.text === 'string');
+        if (textOut) rawJsonStr = textOut.text;
+      } else if (typeof data.output === 'string') {
+        rawJsonStr = data.output;
+      } else if (data.outputs && typeof data.outputs.text === 'string') {
+        rawJsonStr = data.outputs.text;
+      }
+
+      if (!rawJsonStr) {
+        throw new Error('Gemini 4 응답에서 JSON 텍스트 출력을 찾지 못했습니다.');
+      }
+
+      const parsed = JSON.parse(rawJsonStr);
+      // Normalize & merge with preset defaults for safety
+      const tpl = TEMPLATE_PRESETS[parsed.template] ? parsed.template : detectTemplateFromText(rawNotes);
+      const base = JSON.parse(JSON.stringify(TEMPLATE_PRESETS[tpl]));
+      const merged = {
+        ...base,
+        ...parsed,
+        template: tpl,
+        duration: 32.0,
+      };
+      ['LV1', 'LV2', 'LV3'].forEach((lvl) => {
+        if (!merged.personas?.[lvl]?.beats?.length) {
+          merged.personas[lvl] = base.personas[lvl];
+        } else {
+          // Ensure beat 0 has crossOutText for the animated red X intro
+          if (!merged.personas[lvl].beats[0].crossOutText) {
+            merged.personas[lvl].beats[0].crossOutText = base.personas[lvl].beats[0].crossOutText || '복잡한 대수 계산';
+          }
+        }
+      });
+      return merged;
+    }
+
+    // =========================================================================
+    // 5. DOM REFERENCES & STUDIO UI STATE
+    // =========================================================================
+    const stageEl = document.getElementById('stage-wrapper');
+    const backplateCanvas = document.getElementById('backplate-canvas');
+    const backplateCtx = backplateCanvas.getContext('2d');
+    const glCanvas = document.getElementById('gl-canvas');
+    const hudCanvas = document.getElementById('hud-canvas');
+    const hudCtx = hudCanvas.getContext('2d');
+    const safeZoneEl = document.getElementById('safe-zone-overlay');
+
+    const studioTitleEl = document.getElementById('studio-title');
+    const pillEqEl = document.getElementById('pill-eq');
+    const pillCurveEl = document.getElementById('pill-curve');
+    const pillInfEl = document.getElementById('pill-inf');
+    const activeEngineBadgeEl = document.getElementById('active-engine-badge');
+    const templateBadgeEl = document.getElementById('template-badge');
+
+    const geminiInputEl = document.getElementById('gemini-input');
+    const geminiApiKeyEl = document.getElementById('gemini-api-key');
+    const btnToggleKey = document.getElementById('btn-toggle-key');
+    const btnPipeLocal = document.getElementById('btn-pipe-local');
+    const btnPipeGemini = document.getElementById('btn-pipe-gemini');
+    const btnSaveJson = document.getElementById('btn-save-json');
+    const pipeStatusEl = document.getElementById('pipe-status');
+
+    const probeStatusTextEl = document.getElementById('probe-status-text');
+    const btnResetProbe = document.getElementById('btn-reset-probe');
+
+    const btnPlay = document.getElementById('btn-play');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnLoop = document.getElementById('btn-loop');
+    const btnSound = document.getElementById('btn-sound');
+    const btnSafezone = document.getElementById('btn-safezone');
+    const btnRec = document.getElementById('btn-rec');
+    const btnAutoRec = document.getElementById('btn-auto-rec');
+    const scrubber = document.getElementById('scrubber');
+    const timecodeEl = document.getElementById('timecode');
+    const chapterLabelEl = document.getElementById('chapter-label');
+    const recStatusEl = document.getElementById('rec-status');
+    const recTimerEl = document.getElementById('rec-timer');
+    const viewModeBadgeEl = document.getElementById('view-mode-badge');
+    const personaBadgeEl = document.getElementById('persona-badge');
+    const backplateStatusEl = document.getElementById('backplate-status-text');
+    const backplateUploadInput = document.getElementById('backplate-upload');
+    const btnResetBackplate = document.getElementById('btn-reset-backplate');
+
+    const tplBtns = Array.from(document.querySelectorAll('[data-template]'));
+    const viewModeBtns = Array.from(document.querySelectorAll('[data-view-mode]'));
+    const personaBtns = Array.from(document.querySelectorAll('[data-persona]'));
+    const chipBtns = Array.from(document.querySelectorAll('.chip-btn'));
+
+    // Restore GEMINI_API_KEY from localStorage
+    const API_KEY_STORAGE = 'gemini_ar_studio_api_key';
+    try {
+      const savedKey = localStorage.getItem(API_KEY_STORAGE);
+      if (savedKey) geminiApiKeyEl.value = savedKey;
+    } catch (_e) {}
+
+    geminiApiKeyEl.addEventListener('input', () => {
+      try {
+        localStorage.setItem(API_KEY_STORAGE, geminiApiKeyEl.value.trim());
+      } catch (_e) {}
+    });
+
+    btnToggleKey.addEventListener('click', () => {
+      geminiApiKeyEl.type = geminiApiKeyEl.type === 'password' ? 'text' : 'password';
+    });
+
+    // Offscreen Full-HD 9:16 composite canvas for clean 1080x1920 WebM export
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = 1080;
+    exportCanvas.height = 1920;
+    const exportCtx = exportCanvas.getContext('2d');
+
+    // =========================================================================
+    // 6. CORS-SAFE BACKPLATE LOADER
+    // =========================================================================
+    const backplateState = {
+      customImage: null,
+      assetImage: null,
+      assetSafeForExport: false,
+    };
+
+    function testImageExportSafety(img) {
+      try {
+        const testC = document.createElement('canvas');
+        testC.width = 2; testC.height = 2;
+        testC.getContext('2d').drawImage(img, 0, 0, 2, 2);
+        testC.toDataURL('image/png');
+        return true;
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    (function tryLoadDefaultStudioPhoto() {
+      const candidates = ['./assets/reality-instructor-studio.jpg', './assets/reality-instructor-studio.png'];
+      let idx = 0;
+      function attemptNext() {
+        if (idx >= candidates.length) return;
+        const img = new Image();
+        img.onload = () => {
+          const safe = testImageExportSafety(img);
+          backplateState.assetImage = img;
+          backplateState.assetSafeForExport = safe;
+          if (!backplateState.customImage) {
+            backplateStatusEl.textContent = safe
+              ? '외부 스튜디오 사진 로드 완료 (export 안전)'
+              : '스튜디오 사진 미리보기 활성 (export시 내장 스튜디오 대체)';
+          }
+        };
+        img.onerror = () => { idx++; attemptNext(); };
+        img.src = candidates[idx];
+      }
+      attemptNext();
+    })();
+
+    backplateUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          backplateState.customImage = img;
+          backplateStatusEl.textContent = `업로드 이미지 활성: ${file.name} (100% export 안전)`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    btnResetBackplate.addEventListener('click', () => {
+      backplateState.customImage = null;
+      backplateUploadInput.value = '';
+      backplateStatusEl.textContent = backplateState.assetImage
+        ? '외부 스튜디오 사진 복원됨'
+        : '시네마 라이트보드 내장 렌더러 활성 (CORS 안전)';
+    });
+
+    // =========================================================================
+    // 7. WEB AUDIO ENGINE + TANGENT COUNT-SWITCH CHIMES
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.destNode = null;
+        this.enabled = false;
+        this.triggered = new Set();
+        this.sfxPulse = 0;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.4;
+        this.masterGain.connect(this.ctx.destination);
+        if (this.ctx.createMediaStreamDestination) {
+          this.destNode = this.ctx.createMediaStreamDestination();
+          this.masterGain.connect(this.destNode);
+        }
+      }
+
+      setEnabled(on) {
+        this.enabled = on;
+        if (on) {
+          this.init();
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          this.glassTap(880, 0.16);
+        }
+      }
+
+      resetTriggers() { this.triggered.clear(); }
+      pulseEnergy(amount = 0.85) { this.sfxPulse = Math.min(1.0, Math.max(this.sfxPulse, amount)); }
+      decayEnergy(dt) { this.sfxPulse = Math.max(0, this.sfxPulse - dt * 1.9); }
+
+      glassTap(freq = 1174.66, vol = 0.22) {
+        this.pulseEnergy(0.75);
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+
+      countSwitchChime(count) {
+        this.pulseEnergy(0.92);
+        if (!this.enabled || !this.ctx) return;
+        const chords = {
+          1: [523.25],
+          2: [659.25, 987.77],
+          3: [587.33, 880.0, 1318.51],
+        };
+        const freqs = chords[count] || [523.25];
+        const now = this.ctx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const st = now + idx * 0.04;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, st);
+          gain.gain.setValueAtTime(0.001, st);
+          gain.gain.linearRampToValueAtTime(0.14, st + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0008, st + 0.34);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(st);
+          osc.stop(st + 0.36);
+        });
+      }
+
+      arBootSweep() {
+        this.pulseEnergy(0.95);
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(540, now + 0.55);
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1500;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.8);
+      }
+
+      dmaj9Chord() {
+        this.pulseEnergy(1.0);
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [293.66, 369.99, 440.0, 554.37, 659.25].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const start = now + idx * 0.045;
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0008, start);
+          gain.gain.linearRampToValueAtTime(0.12, start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0006, start + 1.35);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(start);
+          osc.stop(start + 1.4);
+        });
+      }
+
+      processTimeline(t, prevT) {
+        const cues = [
+          { id: 'b0', time: 0.0, fn: () => this.arBootSweep() },
+          { id: 'b1', time: 4.0, fn: () => this.glassTap(987.77, 0.22) },
+          { id: 'b2', time: 10.0, fn: () => this.countSwitchChime(3) },
+          { id: 'b3', time: 16.5, fn: () => this.countSwitchChime(2) },
+          { id: 'b4', time: 22.5, fn: () => this.countSwitchChime(1) },
+          { id: 'b5', time: 28.5, fn: () => this.dmaj9Chord() },
+        ];
+        for (const cue of cues) {
+          if (!this.triggered.has(cue.id) && prevT <= cue.time && t >= cue.time) {
+            this.triggered.add(cue.id);
+            cue.fn();
+          }
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 8. THREE.JS SCENE, RENDERER & BLOOM COMPOSER (PURE_3D ONLY)
+    // =========================================================================
+    const scene = new THREE.Scene();
+    const cosmicBgColor = new THREE.Color(0x060913);
+    const cosmicFog = new THREE.FogExp2(0x060913, 0.042);
+
+    const camera = new THREE.PerspectiveCamera(45, 9 / 16, 0.1, 100);
+    camera.position.set(1.4, -0.45, 9.0);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    let composer = null;
+    let bloomPass = null;
+    let bloomReady = false;
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(540, 960), 0.7, 0.46, 0.24);
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+      bloomReady = true;
+    } catch (_err) {
+      bloomReady = false;
+    }
+
+    // Studio Lighting
+    scene.add(new THREE.AmbientLight(0x9cb8ea, 0.9));
+    scene.add(new THREE.HemisphereLight(0x38bdf8, 0x1e1b4b, 0.95));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+    keyLight.position.set(4, 6, 7);
+    scene.add(keyLight);
+
+    const cyanPoint = new THREE.PointLight(0x00f0ff, 2.3, 16);
+    cyanPoint.position.set(2.4, 1.5, 3.0);
+    const violetPoint = new THREE.PointLight(0xa855f7, 2.0, 14);
+    violetPoint.position.set(-1.5, 0.5, 2.4);
+    scene.add(cyanPoint, violetPoint);
+
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // Coordinate grid & axes
+    const xyGrid = new THREE.GridHelper(12, 24, 0x2563eb, 0x0f1c33);
+    xyGrid.rotation.x = Math.PI / 2;
+    xyGrid.position.z = -0.14;
+    xyGrid.material.transparent = true;
+    xyGrid.material.opacity = 0.2;
+    worldGroup.add(xyGrid);
+
+    const floorGrid = new THREE.GridHelper(24, 32, 0x1d4ed8, 0x0b152b);
+    floorGrid.position.y = -3.6;
+    floorGrid.material.transparent = true;
+    floorGrid.material.opacity = 0.14;
+    worldGroup.add(floorGrid);
+
+    function makeAxisLine(p1, p2, color, opacity = 0.72) {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+    }
+    worldGroup.add(
+      makeAxisLine(new THREE.Vector3(-4.0, 0, -0.02), new THREE.Vector3(4.0, 0, -0.02), 0x64748b, 0.75),
+      makeAxisLine(new THREE.Vector3(0, -4.2, -0.02), new THREE.Vector3(0, 4.2, -0.02), 0x64748b, 0.75)
+    );
+
+    // Floating AR Spark Particles
+    const pCount = 280;
+    const pPos = new Float32Array(pCount * 3);
+    const pCol = new Float32Array(pCount * 3);
+    const pPal = [new THREE.Color(0x00f0ff), new THREE.Color(0xa855f7), new THREE.Color(0xffd700), new THREE.Color(0x38bdf8)];
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 14;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 13;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 9 - 2;
+      const c = pPal[i % pPal.length];
+      pCol[i * 3] = c.r; pCol[i * 3 + 1] = c.g; pCol[i * 3 + 2] = c.b;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.11, transparent: true, opacity: 0.55, vertexColors: true,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    // Shared 3D geometry helpers
+    function makeTubeCurve(pts, radius, color, emissiveIntensity = 2.0, sheathColor = null) {
+      const grp = new THREE.Group();
+      const spline = new THREE.CatmullRomCurve3(pts);
+      const mat = new THREE.MeshStandardMaterial({
+        color, emissive: color, emissiveIntensity, roughness: 0.15, metalness: 0.15,
+      });
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(spline, 180, radius, 14, false), mat));
+      if (sheathColor !== null) {
+        grp.add(new THREE.Mesh(
+          new THREE.TubeGeometry(spline, 180, radius * 2.1, 14, false),
+          new THREE.MeshBasicMaterial({
+            color: sheathColor, transparent: true, opacity: 0.22,
+            blending: THREE.AdditiveBlending, depthWrite: false,
+          })
+        ));
+      }
+      grp.userData = { spline, mat };
+      return grp;
+    }
+
+    function makeGlowingNode(pos, radius, colorHex) {
+      const g = new THREE.Group();
+      g.position.copy(pos);
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 24, 24),
+        new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 2.5, roughness: 0.12 })
+      );
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(radius * 2.0, radius * 0.16, 12, 48),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      g.add(sphere, halo);
+      g.userData = { sphere, halo };
+      return g;
+    }
+
+    function makeGlassBlock(signedWidth, height, depth, colorHex, edgeHex) {
+      const g = new THREE.Group();
+      const absW = Math.abs(signedWidth);
+      const dir = signedWidth >= 0 ? 1 : -1;
+      const box = new THREE.BoxGeometry(absW, height, depth);
+      box.translate((dir * absW) / 2, 0, 0);
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: colorHex, emissive: colorHex, emissiveIntensity: 0.45,
+        roughness: 0.14, metalness: 0.08, clearcoat: 1.0,
+        transparent: true, opacity: 0.34, depthWrite: false,
+      });
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(box),
+        new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: 0.94 })
+      );
+      g.add(new THREE.Mesh(box, glassMat), edges);
+      g.userData = { glassMat, edgesMat: edges.material };
+      return g;
+    }
+
+    function makeDynamicLaser(colorHex, radius = 0.022) {
+      const geo = new THREE.CylinderGeometry(radius, radius, 1, 12);
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex, transparent: true, opacity: 0.92,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      const glowMat = new THREE.MeshBasicMaterial({
+        color: colorHex, transparent: true, opacity: 0.32,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const glow = new THREE.Mesh(new THREE.CylinderGeometry(radius * 2.6, radius * 2.6, 1, 12), glowMat);
+      const grp = new THREE.Group();
+      grp.add(mesh, glow);
+      grp.userData = { mat, glowMat };
+      return grp;
+    }
+
+    const UP_AXIS = new THREE.Vector3(0, 1, 0);
+    const tmpDir = new THREE.Vector3();
+    function alignLaserBetween(laserGrp, p1, p2) {
+      tmpDir.subVectors(p2, p1);
+      const len = tmpDir.length();
+      if (len < 1e-4) {
+        laserGrp.visible = false;
+        return;
+      }
+      laserGrp.visible = true;
+      laserGrp.position.copy(p1).addScaledVector(tmpDir, 0.5);
+      laserGrp.scale.set(1, len, 1);
+      laserGrp.quaternion.setFromUnitVectors(UP_AXIS, tmpDir.normalize());
+    }
+
+    // =========================================================================
+    // 9. SIX MODULAR 3D MATH ENGINES
+    // =========================================================================
+    const engineGroups = {};
+    Object.keys(TEMPLATE_PRESETS).forEach((k) => {
+      engineGroups[k] = new THREE.Group();
+      engineGroups[k].visible = k === currentTemplate;
+      worldGroup.add(engineGroups[k]);
+    });
+
+    // --- ENGINE 1 (DEFAULT): cubic_tangent_regions (4 Shards + Live 1/2/3 Tangents) ---
+    const trState = {};
+    (function buildTangentRegionsEngine() {
+      const grp = engineGroups.cubic_tangent_regions;
+      const X_LIM = 2.08;
+      const Y_LIM = 3.2;
+
+      function createRegionShard(xStart, xEnd, lowerFn, upperFn, colorHex, edgeHex, zPos) {
+        const shape = new THREE.Shape();
+        const steps = 64;
+        for (let i = 0; i <= steps; i++) {
+          const x = lerp(xStart, xEnd, i / steps);
+          const y = clamp(lowerFn(x), -Y_LIM, Y_LIM);
+          if (i === 0) shape.moveTo(x, y);
+          else shape.lineTo(x, y);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const x = lerp(xStart, xEnd, i / steps);
+          const y = clamp(upperFn(x), -Y_LIM, Y_LIM);
+          shape.lineTo(x, y);
+        }
+        shape.closePath();
+
+        const geo = new THREE.ShapeGeometry(shape);
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: colorHex, emissive: colorHex, emissiveIntensity: 0.36,
+          roughness: 0.16, metalness: 0.05, transparent: true, opacity: 0.25,
+          side: THREE.DoubleSide, depthWrite: false,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.z = zPos;
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(geo),
+          new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: 0.5 })
+        );
+        edges.position.z = zPos + 0.004;
+        const g = new THREE.Group();
+        g.add(mesh, edges);
+        g.userData = { mat, edgesMat: edges.material, baseZ: zPos };
+        return g;
+      }
+
+      // 4 Translucent 3D Territory Shards matching the Gemini diagram
+      trState.shardLeft3 = createRegionShard(-X_LIM, 0, fTR, infTanY, 0xa855f7, 0xd8b4fe, -0.05);
+      trState.shardRight3 = createRegionShard(0, X_LIM, infTanY, fTR, 0x00f0ff, 0x67e8f9, -0.05);
+      trState.shardUpper1 = createRegionShard(-X_LIM, X_LIM, (x) => Math.max(fTR(x), infTanY(x)), () => Y_LIM, 0x38bdf8, 0x7dd3fc, -0.09);
+      trState.shardLower1 = createRegionShard(-X_LIM, X_LIM, () => -Y_LIM, (x) => Math.min(fTR(x), infTanY(x)), 0xff6b00, 0xfdba74, -0.09);
+      grp.add(trState.shardLeft3, trState.shardRight3, trState.shardUpper1, trState.shardLower1);
+
+      // Boundary 1: Hero Cubic f(x) = 0.5*(x^3 - 3x)
+      const cPts = [];
+      for (let i = 0; i <= 140; i++) {
+        const x = lerp(-2.15, 2.15, i / 140);
+        cPts.push(new THREE.Vector3(x, fTR(x), 0.02));
+      }
+      trState.cubicTube = makeTubeCurve(cPts, 0.044, 0x00f0ff, 2.2, 0x38bdf8);
+      grp.add(trState.cubicTube);
+
+      // Boundary 2: Inflection Tangent y = -1.5x
+      const tPts = [
+        new THREE.Vector3(-2.12, infTanY(-2.12), 0.02),
+        new THREE.Vector3(0, 0, 0.02),
+        new THREE.Vector3(2.12, infTanY(2.12), 0.02),
+      ];
+      trState.infTangentTube = makeTubeCurve(tPts, 0.03, 0xffd700, 1.9, 0xfef08a);
+      grp.add(trState.infTangentTube);
+
+      // Inflection Point I(0, 0)
+      trState.infNode = makeGlowingNode(new THREE.Vector3(0, 0, 0.05), 0.11, 0xa855f7);
+      grp.add(trState.infNode);
+
+      // Horizontal Scan Line y = 0.88 for Beat 4 h(t) demo
+      trState.scanLine = makeAxisLine(
+        new THREE.Vector3(-2.1, SCAN_LINE_Y, 0.03),
+        new THREE.Vector3(2.1, SCAN_LINE_Y, 0.03),
+        0xffd700,
+        0.0
+      );
+      grp.add(trState.scanLine);
+
+      // Moving Probe P(a, b) + up to 3 dynamic tangent lasers & contact spheres
+      trState.probeNode = makeGlowingNode(new THREE.Vector3(-1.1, 0.7, 0.08), 0.115, 0xffffff);
+      grp.add(trState.probeNode);
+
+      trState.tangentLasers = [
+        makeDynamicLaser(0xff3366, 0.02),
+        makeDynamicLaser(0x10b981, 0.02),
+        makeDynamicLaser(0xffd700, 0.02),
+      ];
+      trState.contactNodes = [
+        makeGlowingNode(new THREE.Vector3(), 0.082, 0xff3366),
+        makeGlowingNode(new THREE.Vector3(), 0.082, 0x10b981),
+        makeGlowingNode(new THREE.Vector3(), 0.082, 0xffd700),
+      ];
+      trState.tangentLasers.forEach((l) => grp.add(l));
+      trState.contactNodes.forEach((n) => grp.add(n));
+      trState.liveSolve = solveTangents(-1.1, 0.7);
+      trState.liveProbe = { a: -1.1, b: 0.7, scanActive: false };
+    })();
+
+    // --- ENGINE 2: cubic_ratio (1:√3 + Δy=4) ---
+    const crState = {};
+    (function buildCubicRatioEngine() {
+      const grp = engineGroups.cubic_ratio;
+      const fCR = (x) => x * x * x - 3 * x;
+      const pts = [];
+      for (let i = 0; i <= 140; i++) {
+        const x = lerp(-2.18, 2.18, i / 140);
+        pts.push(new THREE.Vector3(x, fCR(x), 0));
+      }
+      crState.curve = makeTubeCurve(pts, 0.045, 0x00f0ff, 2.2, 0x38bdf8);
+      crState.infNode = makeGlowingNode(new THREE.Vector3(0, 0, 0.02), 0.12, 0xa855f7);
+      crState.maxNode = makeGlowingNode(new THREE.Vector3(-1, 2, 0.02), 0.11, 0xff6b00);
+      crState.minNode = makeGlowingNode(new THREE.Vector3(1, -2, 0.02), 0.11, 0xff6b00);
+      crState.rootL = makeGlowingNode(new THREE.Vector3(-SQRT3, 0, 0.02), 0.1, 0xffd700);
+      crState.rootR = makeGlowingNode(new THREE.Vector3(SQRT3, 0, 0.02), 0.1, 0xffd700);
+
+      crState.block1 = makeGlassBlock(1.0, 0.42, 0.34, 0xff6b00, 0xffb366);
+      crState.block1.position.set(0, 0.4, 0);
+      crState.blockS3 = makeGlassBlock(SQRT3, 0.42, 0.34, 0xffd700, 0xfff099);
+      crState.blockS3.position.set(0, 1.02, 0);
+
+      const slabGeo = new THREE.BoxGeometry(2.0, 4.0, 0.12);
+      crState.slab = new THREE.Mesh(slabGeo, new THREE.MeshPhysicalMaterial({
+        color: 0x00f0ff, emissive: 0xffd700, emissiveIntensity: 0.25, transparent: true, opacity: 0.14, depthWrite: false,
+      }));
+      crState.slab.position.set(0, 0, -0.15);
+      crState.pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.055, 4.0, 18),
+        new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 2.2 })
+      );
+      crState.pillar.position.set(1.35, 0, 0.1);
+      grp.add(crState.curve, crState.infNode, crState.maxNode, crState.minNode, crState.rootL, crState.rootR, crState.block1, crState.blockS3, crState.slab, crState.pillar);
+    })();
+
+    // --- ENGINE 3: quartic_ratio (3:1 & 1:√2) ---
+    const qrState = {};
+    (function buildQuarticRatioEngine() {
+      const grp = engineGroups.quartic_ratio;
+      const f31 = (x) => 0.11 * Math.pow(x + 1.5, 3) * (x - 2.5) + 1.1;
+      const fW = (x) => 0.55 * Math.pow(x * x - 1.5, 2) - 1.1;
+      const p31 = [], pW = [];
+      for (let i = 0; i <= 140; i++) {
+        const x = lerp(-2.35, 2.75, i / 140);
+        p31.push(new THREE.Vector3(x, clamp(f31(x), -3.2, 3.2), 0));
+        const xw = lerp(-1.95, 1.95, i / 140);
+        pW.push(new THREE.Vector3(xw, clamp(fW(xw), -3.2, 3.2), 0));
+      }
+      qrState.curve31 = makeTubeCurve(p31, 0.042, 0x00f0ff, 2.1, 0x38bdf8);
+      qrState.curveW = makeTubeCurve(pW, 0.042, 0xa855f7, 2.1, 0xd8b4fe);
+      qrState.tan31 = makeAxisLine(new THREE.Vector3(-2.4, 1.1, 0.01), new THREE.Vector3(2.8, 1.1, 0.01), 0xffd700, 0.85);
+      qrState.block3 = makeGlassBlock(3.0, 0.4, 0.3, 0xff6b00, 0xffb366);
+      qrState.block3.position.set(-1.5, -0.5, 0);
+      qrState.block1 = makeGlassBlock(1.0, 0.4, 0.3, 0xffd700, 0xfff099);
+      qrState.block1.position.set(1.5, -0.5, 0);
+      qrState.tripleNode = makeGlowingNode(new THREE.Vector3(-1.5, 1.1, 0.03), 0.11, 0xffd700);
+      qrState.minNode = makeGlowingNode(new THREE.Vector3(1.5, f31(1.5), 0.03), 0.11, 0xff6b00);
+      qrState.fourthNode = makeGlowingNode(new THREE.Vector3(2.5, 1.1, 0.03), 0.11, 0x10b981);
+      grp.add(qrState.curve31, qrState.curveW, qrState.tan31, qrState.block3, qrState.block1, qrState.tripleNode, qrState.minNode, qrState.fourthNode);
+    })();
+
+    // --- ENGINE 4: integral_area (1/6 & 1/12 Ribbon) ---
+    const iaState = {};
+    (function buildIntegralAreaEngine() {
+      const grp = engineGroups.integral_area;
+      const fQuad = (x) => 0.72 * (x * x - 2.25);
+      const gLine = (x) => 0.35 * x + 0.15;
+      // Intersection of 0.72(x^2-2.25) = 0.35x+0.15 => 0.72x^2 - 0.35x - 1.77 = 0
+      const disc = 0.35 * 0.35 + 4 * 0.72 * 1.77;
+      const alpha = (0.35 - Math.sqrt(disc)) / (2 * 0.72);
+      const beta = (0.35 + Math.sqrt(disc)) / (2 * 0.72);
+
+      const qPts = [], lPts = [];
+      for (let i = 0; i <= 120; i++) {
+        const x = lerp(-2.15, 2.25, i / 120);
+        qPts.push(new THREE.Vector3(x, fQuad(x), 0.01));
+      }
+      lPts.push(new THREE.Vector3(-2.15, gLine(-2.15), 0.01), new THREE.Vector3(2.25, gLine(2.25), 0.01));
+      iaState.quadCurve = makeTubeCurve(qPts, 0.044, 0x00f0ff, 2.1, 0x38bdf8);
+      iaState.secantLine = makeTubeCurve(lPts, 0.028, 0xffd700, 1.8, 0xfef08a);
+
+      // 3D Extruded Area Ribbon between alpha and beta
+      const areaShape = new THREE.Shape();
+      for (let i = 0; i <= 60; i++) {
+        const x = lerp(alpha, beta, i / 60);
+        if (i === 0) areaShape.moveTo(x, fQuad(x));
+        else areaShape.lineTo(x, fQuad(x));
+      }
+      for (let i = 60; i >= 0; i--) {
+        const x = lerp(alpha, beta, i / 60);
+        areaShape.lineTo(x, gLine(x));
+      }
+      areaShape.closePath();
+      const areaGeo = new THREE.ExtrudeGeometry(areaShape, { depth: 0.22, bevelEnabled: false });
+      areaGeo.translate(0, 0, -0.11);
+      iaState.ribbonMat = new THREE.MeshPhysicalMaterial({
+        color: 0x10b981, emissive: 0x00f0ff, emissiveIntensity: 0.42,
+        transparent: true, opacity: 0.45, roughness: 0.15, depthWrite: false,
+      });
+      iaState.ribbon = new THREE.Mesh(areaGeo, iaState.ribbonMat);
+      iaState.nodeA = makeGlowingNode(new THREE.Vector3(alpha, gLine(alpha), 0.05), 0.11, 0xff6b00);
+      iaState.nodeB = makeGlowingNode(new THREE.Vector3(beta, gLine(beta), 0.05), 0.11, 0xff6b00);
+      iaState.spanBlock = makeGlassBlock(beta - alpha, 0.36, 0.28, 0xffd700, 0xfff099);
+      iaState.spanBlock.position.set(alpha, -2.25, 0);
+      grp.add(iaState.quadCurve, iaState.secantLine, iaState.ribbon, iaState.nodeA, iaState.nodeB, iaState.spanBlock);
+    })();
+
+    // --- ENGINE 5: mirror_shortest (Symmetry Reflection Beam) ---
+    const msState = {};
+    (function buildMirrorShortestEngine() {
+      const grp = engineGroups.mirror_shortest;
+      const A = new THREE.Vector3(-1.35, 1.55, 0.02);
+      const Aprime = new THREE.Vector3(-1.35, -1.55, 0.02);
+      const B = new THREE.Vector3(1.45, 0.85, 0.02);
+      // Optimal P* where y=0 on A'B
+      const tOpt = 1.55 / (1.55 + 0.85);
+      const PoptX = lerp(Aprime.x, B.x, tOpt);
+
+      // Glowing mirror plane along x-axis
+      const mirrorGeo = new THREE.BoxGeometry(4.4, 0.08, 0.9);
+      const mirrorMesh = new THREE.Mesh(mirrorGeo, new THREE.MeshPhysicalMaterial({
+        color: 0x38bdf8, emissive: 0x00f0ff, emissiveIntensity: 0.35, transparent: true, opacity: 0.38, roughness: 0.08,
+      }));
+      grp.add(mirrorMesh);
+
+      msState.A = A; msState.Aprime = Aprime; msState.B = B; msState.PoptX = PoptX;
+      msState.nodeA = makeGlowingNode(A, 0.12, 0x00f0ff);
+      msState.nodeAprime = makeGlowingNode(Aprime, 0.11, 0xa855f7);
+      msState.nodeB = makeGlowingNode(B, 0.12, 0xff6b00);
+      msState.nodeP = makeGlowingNode(new THREE.Vector3(PoptX, 0, 0.05), 0.11, 0xffd700);
+      msState.laserSym = makeDynamicLaser(0xa855f7, 0.015);
+      alignLaserBetween(msState.laserSym, A, Aprime);
+      msState.laserAP = makeDynamicLaser(0x00f0ff, 0.024);
+      msState.laserPB = makeDynamicLaser(0xff6b00, 0.024);
+      msState.laserAprimeP = makeDynamicLaser(0xffd700, 0.02);
+      grp.add(msState.nodeA, msState.nodeAprime, msState.nodeB, msState.nodeP, msState.laserSym, msState.laserAP, msState.laserPB, msState.laserAprimeP);
+    })();
+
+    // --- ENGINE 6: am_gm (3D Semicircle Proof) ---
+    const agState = {};
+    (function buildAmGmEngine() {
+      const grp = engineGroups.am_gm;
+      const R = 1.85;
+      const semiPts = [];
+      for (let i = 0; i <= 100; i++) {
+        const ang = (i / 100) * Math.PI;
+        semiPts.push(new THREE.Vector3(Math.cos(ang) * R, Math.sin(ang) * R - 0.6, 0.01));
+      }
+      agState.R = R;
+      agState.baseY = -0.6;
+      agState.semiCurve = makeTubeCurve(semiPts, 0.045, 0x00f0ff, 2.2, 0x38bdf8);
+      agState.diameterLine = makeAxisLine(new THREE.Vector3(-R, -0.6, 0), new THREE.Vector3(R, -0.6, 0), 0x94a3b8, 0.9);
+      agState.centerNode = makeGlowingNode(new THREE.Vector3(0, -0.6, 0.04), 0.1, 0xa855f7);
+      agState.topNode = makeGlowingNode(new THREE.Vector3(0, R - 0.6, 0.04), 0.11, 0xffd700);
+      agState.splitNode = makeGlowingNode(new THREE.Vector3(0, -0.6, 0.04), 0.09, 0xff6b00);
+      agState.radiusLaser = makeDynamicLaser(0xa855f7, 0.024);
+      agState.heightLaser = makeDynamicLaser(0xffd700, 0.028);
+      agState.chordL = makeDynamicLaser(0x38bdf8, 0.016);
+      agState.chordR = makeDynamicLaser(0xff6b00, 0.016);
+      agState.blockA = makeGlassBlock(R, 0.32, 0.28, 0x00f0ff, 0x67e8f9);
+      agState.blockB = makeGlassBlock(-R, 0.32, 0.28, 0xff6b00, 0xfdba74);
+      grp.add(agState.semiCurve, agState.diameterLine, agState.centerNode, agState.topNode, agState.splitNode, agState.radiusLaser, agState.heightLaser, agState.chordL, agState.chordR, agState.blockA, agState.blockB);
+    })();
+
+    // =========================================================================
+    // 10. INTERACTIVE POINTER RAYCASTING ON 9:16 STAGE (CUBIC TANGENT REGIONS)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const mathPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hitPoint = new THREE.Vector3();
+    let isPointerDown = false;
+
+    function handleStagePointer(clientX, clientY) {
+      if (currentTemplate !== 'cubic_tangent_regions') return;
+      const rect = stageEl.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      if (raycaster.ray.intersectPlane(mathPlane, hitPoint)) {
+        interactiveProbe.active = true;
+        interactiveProbe.a = clamp(hitPoint.x, -2.02, 2.02);
+        interactiveProbe.b = clamp(hitPoint.y, -2.95, 2.95);
+        btnResetProbe.style.display = 'inline-flex';
+      }
+    }
+
+    stageEl.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      stageEl.setPointerCapture(e.pointerId);
+      handleStagePointer(e.clientX, e.clientY);
+    });
+    stageEl.addEventListener('pointermove', (e) => {
+      if (isPointerDown) handleStagePointer(e.clientX, e.clientY);
+    });
+    stageEl.addEventListener('pointerup', () => { isPointerDown = false; });
+    stageEl.addEventListener('pointercancel', () => { isPointerDown = false; });
+
+    btnResetProbe.addEventListener('click', () => {
+      interactiveProbe.active = false;
+      btnResetProbe.style.display = 'none';
+      probeStatusTextEl.innerHTML = '📍 스테이지 클릭/드래그: <strong>P(a, b)</strong> 실시간 접선 테스트';
+    });
+
+    // =========================================================================
+    // 11. CAMERA CHOREOGRAPHY & SCENE TIMELINE UPDATE
+    // =========================================================================
+    const camPosVec = new THREE.Vector3();
+    const camLookVec = new THREE.Vector3();
+    let currentCamSwayX = 0;
+    let currentCamSwayY = 0;
+
+    function updateCamera(t) {
+      const phase = (t / DURATION) * Math.PI * 2;
+      const handheldMult = currentViewMode === 'PURE_3D' ? 0.35 : 1.0;
+      currentCamSwayX = (Math.sin(phase * 2) * 0.05 + Math.sin(phase * 7) * 0.012) * handheldMult;
+      currentCamSwayY = (Math.cos(phase * 3) * 0.04 + Math.cos(phase * 5) * 0.01) * handheldMult;
+
+      // Keep camera steady enough when interactively probing so dragging feels rock-solid
+      const orbitAmp = interactiveProbe.active ? 0.16 : 0.65;
+      const cx = Math.sin(phase) * orbitAmp + currentCamSwayX;
+      const cy = -0.45 + Math.cos(phase * 0.5) * 0.28 + currentCamSwayY;
+      const cz = 9.0 + Math.sin(phase * 2) * 0.18;
+
+      camPosVec.set(cx, cy, cz);
+      camLookVec.set(0, -0.45, 0);
+      camera.position.copy(camPosVec);
+      camera.lookAt(camLookVec);
+    }
+
+    function updateScene(t) {
+      updateCamera(t);
+
+      const isPure3D = currentViewMode === 'PURE_3D';
+      const isDual = currentViewMode === 'DUAL_ANALYSIS';
+      if (isPure3D) {
+        scene.background = cosmicBgColor;
+        scene.fog = cosmicFog;
+        renderer.setClearColor(0x060913, 1);
+        xyGrid.material.opacity = 0.34;
+        floorGrid.material.opacity = 0.25;
+        pMat.opacity = 0.75;
+      } else {
+        scene.background = null;
+        scene.fog = null;
+        renderer.setClearColor(0x000000, 0);
+        xyGrid.material.opacity = isDual ? 0.24 : 0.14;
+        floorGrid.material.opacity = isDual ? 0.14 : 0.07;
+        pMat.opacity = isDual ? 0.52 : 0.38;
+      }
+
+      const loopAngle = (t / DURATION) * Math.PI * 2;
+      particles.rotation.y = Math.sin(loopAngle) * 0.15;
+
+      // Toggle visible engine group
+      Object.keys(engineGroups).forEach((k) => {
+        engineGroups[k].visible = k === currentTemplate;
+      });
+
+      if (currentTemplate === 'cubic_tangent_regions') {
+        const probe = interactiveProbe.active
+          ? { a: interactiveProbe.a, b: interactiveProbe.b, scanActive: false }
+          : getTourProbe(t);
+        trState.liveProbe = probe;
+        const solve = solveTangents(probe.a, probe.b, interactiveProbe.active ? 0.065 : 0.045);
+        trState.liveSolve = solve;
+
+        if (interactiveProbe.active) {
+          probeStatusTextEl.innerHTML = `🎯 수동 테스트 <strong>P(${probe.a.toFixed(2)}, ${probe.b.toFixed(2)})</strong> → 접선 <strong>${solve.count}개</strong> (${solve.zone})`;
+        }
+
+        if (!isScrubbing && interactiveProbe.lastCount !== -1 && interactiveProbe.lastCount !== solve.count) {
+          sound.countSwitchChime(solve.count);
+        }
+        interactiveProbe.lastCount = solve.count;
+
+        // Shard reveal & active highlight
+        const shardVis = Math.max(easeOutCubic(clamp01((t - 3.6) / 1.2)), isDual ? 0.95 : 0.55);
+        const shards = [
+          { obj: trState.shardLeft3, match: solve.count === 3 && probe.a < 0 },
+          { obj: trState.shardRight3, match: solve.count === 3 && probe.a >= 0 },
+          { obj: trState.shardUpper1, match: solve.count === 1 && probe.b > Math.max(fTR(probe.a), infTanY(probe.a)) },
+          { obj: trState.shardLower1, match: solve.count === 1 && probe.b < Math.min(fTR(probe.a), infTanY(probe.a)) },
+        ];
+        shards.forEach(({ obj, match }) => {
+          obj.userData.mat.opacity = (match ? 0.42 : 0.16) * shardVis;
+          obj.userData.edgesMat.opacity = (match ? 0.95 : 0.38) * shardVis;
+          obj.position.z = match ? 0.025 : 0;
+        });
+
+        // Probe & Tangents
+        const pVec = new THREE.Vector3(probe.a, probe.b, 0.06);
+        trState.probeNode.position.copy(pVec);
+        trState.probeNode.userData.halo.rotation.z = loopAngle * 8;
+        trState.infNode.userData.halo.rotation.z = -loopAngle * 6;
+
+        // Scan line visibility during Beat 4
+        trState.scanLine.material.opacity = probe.scanActive ? 0.85 : (isDual ? 0.35 : 0);
+
+        // Position up to 3 exact tangent laser beams from P(a, b) through contact point (t_i, f(t_i))
+        for (let i = 0; i < 3; i++) {
+          const laser = trState.tangentLasers[i];
+          const cNode = trState.contactNodes[i];
+          if (i < solve.roots.length) {
+            const rt = solve.roots[i];
+            const ry = fTR(rt);
+            const cVec = new THREE.Vector3(rt, ry, 0.05);
+            cNode.visible = true;
+            cNode.position.copy(cVec);
+            cNode.userData.halo.rotation.z = loopAngle * 9;
+
+            // Extend tangent laser smoothly past both P and contact point
+            const dir = new THREE.Vector3().subVectors(cVec, pVec);
+            if (dir.length() < 0.15) {
+              // Self-tangent on curve: use exact derivative direction (1, f'(rt))
+              dir.set(1, dfTR(rt), 0).normalize();
+              alignLaserBetween(
+                laser,
+                pVec.clone().addScaledVector(dir, -1.6),
+                pVec.clone().addScaledVector(dir, 1.6)
+              );
+            } else {
+              dir.normalize();
+              const endA = pVec.clone().addScaledVector(dir, -0.55);
+              const endB = cVec.clone().addScaledVector(dir, 0.95);
+              alignLaserBetween(laser, endA, endB);
+            }
+          } else {
+            laser.visible = false;
+            cNode.visible = false;
+          }
+        }
+      } else if (currentTemplate === 'cubic_ratio') {
+        const b1 = Math.max(easeOutCubic(clamp01((t - 10.0) / 0.9)), isDual ? 0.95 : 0.45);
+        const bS3 = Math.max(easeOutCubic(clamp01((t - 12.0) / 0.9)), isDual ? 0.95 : 0.45);
+        crState.block1.scale.set(Math.max(0.01, b1), 1, 1);
+        crState.blockS3.scale.set(Math.max(0.01, bS3), 1, 1);
+        crState.infNode.userData.halo.rotation.z = loopAngle * 6;
+        crState.pillar.scale.y = Math.max(0.01, Math.max(easeOutCubic(clamp01((t - 16.5) / 1.0)), isDual ? 1 : 0.35));
+      } else if (currentTemplate === 'quartic_ratio') {
+        const showW = t >= 16.5 && t <= 27.5;
+        qrState.curveW.visible = showW || isDual;
+        qrState.curve31.visible = !showW || isDual;
+        qrState.tan31.visible = !showW || isDual;
+        qrState.block3.visible = !showW || isDual;
+        qrState.block1.visible = !showW || isDual;
+        qrState.tripleNode.visible = !showW || isDual;
+        qrState.minNode.visible = !showW || isDual;
+        qrState.fourthNode.visible = !showW || isDual;
+      } else if (currentTemplate === 'integral_area') {
+        const pulse = 0.35 + 0.18 * Math.sin(loopAngle * 8);
+        iaState.ribbonMat.opacity = pulse + (t >= 4 && t <= 22.5 ? 0.2 : 0);
+        iaState.nodeA.userData.halo.rotation.z = loopAngle * 6;
+        iaState.nodeB.userData.halo.rotation.z = -loopAngle * 6;
+      } else if (currentTemplate === 'mirror_shortest') {
+        // Sweep P from (-1.0, 0) to optimal PoptX and lock at Beat 3 (16.5s+)
+        const sweep = t < 16.5
+          ? lerp(-1.1, msState.PoptX + 0.85 * Math.sin(t * 1.4), smoothstep(0, 16.5, t))
+          : msState.PoptX;
+        const px = t >= 16.5 && t <= 28.5 ? msState.PoptX : sweep;
+        const pPosVec = new THREE.Vector3(px, 0, 0.04);
+        msState.nodeP.position.copy(pPosVec);
+        alignLaserBetween(msState.laserAP, msState.A, pPosVec);
+        alignLaserBetween(msState.laserPB, pPosVec, msState.B);
+        alignLaserBetween(msState.laserAprimeP, msState.Aprime, pPosVec);
+      } else if (currentTemplate === 'am_gm') {
+        // Sweep split point x along [-R*0.75, R*0.75], snapping to center x=0 (a=b) in Beat 4 (22.5-28.5s)
+        const R = agState.R;
+        const by = agState.baseY;
+        const rawX = Math.sin(loopAngle * 3) * (R * 0.72);
+        const sx = t >= 22.5 && t <= 28.5 ? lerp(rawX, 0, smoothstep(22.5, 24.0, t)) : rawX;
+        const h = Math.sqrt(Math.max(0.02, R * R - sx * sx));
+        const splitPos = new THREE.Vector3(sx, by, 0.04);
+        const topPos = new THREE.Vector3(sx, by + h, 0.04);
+        const centerPos = new THREE.Vector3(0, by, 0.04);
+
+        agState.splitNode.position.copy(splitPos);
+        agState.topNode.position.copy(topPos);
+        alignLaserBetween(agState.heightLaser, splitPos, topPos);
+        alignLaserBetween(agState.radiusLaser, centerPos, topPos);
+        alignLaserBetween(agState.chordL, new THREE.Vector3(-R, by, 0.03), topPos);
+        alignLaserBetween(agState.chordR, new THREE.Vector3(R, by, 0.03), topPos);
+
+        const aLen = Math.max(0.05, R + sx);
+        const bLen = Math.max(0.05, R - sx);
+        agState.blockA.position.set(-R, by - 0.36, 0);
+        agState.blockA.scale.set(aLen / R, 1, 1);
+        agState.blockB.position.set(R, by - 0.36, 0);
+        agState.blockB.scale.set(bLen / R, 1, 1);
+      }
+    }
+
+    // =========================================================================
+    // 12. BACKPLATE COMPOSITOR (REAL PHOTO + PROCEDURAL STUDIO FALLBACK)
+    // =========================================================================
+    const bokehOrbs = [
+      { bx: 0.18, by: 0.22, r: 0.18, color: '0, 240, 255', speedX: 1, speedY: 2, alpha: 0.13 },
+      { bx: 0.82, by: 0.28, r: 0.22, color: '255, 140, 50', speedX: -2, speedY: 1, alpha: 0.11 },
+      { bx: 0.26, by: 0.68, r: 0.24, color: '168, 85, 247', speedX: 2, speedY: -1, alpha: 0.10 },
+      { bx: 0.76, by: 0.80, r: 0.20, color: '0, 240, 255', speedX: -1, speedY: -2, alpha: 0.12 },
+    ];
+
+    function renderCinemaStudioBackplate(t, ctx, w, h, parallaxX, parallaxY, swayX, swayY) {
+      const phase = (t / DURATION) * Math.PI * 2;
+      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.38, w * 0.05, w * 0.5, h * 0.5, h * 0.85);
+      bgGrad.addColorStop(0, '#0f1b38');
+      bgGrad.addColorStop(0.55, '#070c1a');
+      bgGrad.addColorStop(1, '#04060d');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      for (const orb of bokehOrbs) {
+        const ox = w * orb.bx + Math.sin(phase * orb.speedX) * (w * 0.035) + parallaxX * 1.4;
+        const oy = h * orb.by + Math.cos(phase * orb.speedY) * (h * 0.022) + parallaxY * 1.4;
+        const rad = w * orb.r;
+        const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
+        g.addColorStop(0, `rgba(${orb.color}, ${orb.alpha})`);
+        g.addColorStop(1, `rgba(${orb.color}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Lightboard LED architectural frame
+      ctx.save();
+      ctx.translate(swayX * 0.6, swayY * 0.6);
+      const fmX = w * 0.045, fmY = h * 0.075;
+      const edgeGlow = ctx.createLinearGradient(0, fmY, 0, h - fmY);
+      edgeGlow.addColorStop(0, 'rgba(0, 240, 255, 0.24)');
+      edgeGlow.addColorStop(0.5, 'rgba(168, 85, 247, 0.14)');
+      edgeGlow.addColorStop(1, 'rgba(255, 107, 0, 0.2)');
+      ctx.strokeStyle = edgeGlow;
+      ctx.lineWidth = Math.max(2.5, w * 0.0045);
+      ctx.strokeRect(fmX, fmY, w - fmX * 2, h - fmY * 2);
+
+      // Stylized rim-lit instructor presence
+      const px = w * 0.78 + parallaxX * 0.8;
+      const py = h * 0.87 + Math.sin(phase * 4) * (h * 0.004) + parallaxY * 0.8;
+      ctx.translate(px, py);
+      const rim = ctx.createRadialGradient(0, -h * 0.14, w * 0.02, 0, -h * 0.12, w * 0.32);
+      rim.addColorStop(0, 'rgba(0, 240, 255, 0.16)');
+      rim.addColorStop(0.5, 'rgba(255, 140, 50, 0.08)');
+      rim.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = rim;
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.14, w * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(11, 18, 36, 0.94)';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.22, h * 0.16);
+      ctx.quadraticCurveTo(-w * 0.18, -h * 0.04, -w * 0.06, -h * 0.085);
+      ctx.lineTo(w * 0.06, -h * 0.085);
+      ctx.quadraticCurveTo(w * 0.2, -h * 0.03, w * 0.22, h * 0.16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#0c1324';
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.16, w * 0.058, h * 0.044, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderBackplate(t, ctx, w, h, isExportPass = false) {
+      if (currentViewMode === 'PURE_3D') {
+        ctx.fillStyle = '#060913';
+        ctx.fillRect(0, 0, w, h);
+        return;
+      }
+
+      const phase = (t / DURATION) * Math.PI * 2;
+      const swayX = Math.sin(phase * 5) * (w * 0.002);
+      const swayY = Math.cos(phase * 3) * (h * 0.0012);
+      const parallaxX = -currentCamSwayX * (w * 0.06);
+      const parallaxY = currentCamSwayY * (h * 0.04);
+
+      let activePhoto = null;
+      if (backplateState.customImage) activePhoto = backplateState.customImage;
+      else if (backplateState.assetImage && (!isExportPass || backplateState.assetSafeForExport)) {
+        activePhoto = backplateState.assetImage;
+      }
+
+      if (activePhoto) {
+        ctx.save();
+        ctx.fillStyle = '#060913';
+        ctx.fillRect(0, 0, w, h);
+        const breath = 1.025 + Math.sin(phase * 4) * 0.006;
+        const iw = activePhoto.naturalWidth || activePhoto.width;
+        const ih = activePhoto.naturalHeight || activePhoto.height;
+        const sc = Math.max(w / iw, h / ih) * breath;
+        const dw = iw * sc, dh = ih * sc;
+        ctx.drawImage(activePhoto, (w - dw) / 2 + swayX + parallaxX, (h - dh) / 2 + swayY + parallaxY, dw, dh);
+        ctx.fillStyle = 'rgba(6, 10, 24, 0.34)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      } else {
+        renderCinemaStudioBackplate(t, ctx, w, h, parallaxX, parallaxY, swayX, swayY);
+      }
+
+      if (currentViewMode === 'DUAL_ANALYSIS') {
+        ctx.fillStyle = 'rgba(6, 9, 19, 0.6)';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 18-deg glass specular glare streak
+      ctx.save();
+      ctx.translate(w * 0.5 + parallaxX * 1.6, h * 0.5 + parallaxY * 1.6);
+      ctx.rotate((-18 * Math.PI) / 180);
+      const gOff = Math.sin(phase * 2) * (w * 0.14);
+      const glare = ctx.createLinearGradient(-w * 0.35 + gOff, 0, w * 0.35 + gOff, 0);
+      glare.addColorStop(0, 'rgba(255,255,255,0)');
+      glare.addColorStop(0.5, 'rgba(255,255,255,0.075)');
+      glare.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glare;
+      ctx.fillRect(-w, -h, w * 2, h * 2);
+      ctx.restore();
+
+      // AR Scanline boot-up sweep (0-0.9s)
+      if (t >= 0 && t <= 0.95) {
+        const sy = (t / 0.95) * h;
+        ctx.save();
+        ctx.globalAlpha = 1 - smoothstep(0.65, 0.95, t);
+        ctx.fillStyle = '#00F0FF';
+        ctx.fillRect(0, sy, w, Math.max(2, h * 0.002));
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 13. 2D BROADCAST HUD, 3D CALLOUTS, LIVE h(t) STEP GRAPH & SUBTITLES
+    // =========================================================================
+    const tempProj = new THREE.Vector3();
+    function projectToHUD(worldVec, w, h) {
+      tempProj.copy(worldVec).project(camera);
+      return {
+        x: (tempProj.x * 0.5 + 0.5) * w,
+        y: (-tempProj.y * 0.5 + 0.5) * h,
+        visible: tempProj.z < 1.0,
+      };
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawFloatingBadge(ctx, pos, text, accent, alpha, w, scale = 1.0) {
+      if (alpha <= 0.01 || !pos.visible) return;
+      ctx.save();
+      ctx.globalAlpha = clamp01(alpha);
+      const fs = Math.round(w * 0.029 * scale);
+      ctx.font = `800 ${fs}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      const bw = ctx.measureText(text).width + fs * 1.1;
+      const bh = fs * 1.65;
+      ctx.fillStyle = 'rgba(6, 10, 24, 0.86)';
+      drawRoundedRect(ctx, pos.x - bw / 2, pos.y - bh / 2, bw, bh, bh * 0.45);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.4, w * 0.0025);
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, pos.x, pos.y + 1);
+      ctx.restore();
+    }
+
+    function drawDiscontinuityMiniGraph(ctx, w, h, probeA, probeB, activeCount) {
+      // Positioned cleanly at upper-right / bottom-left safe area above nameplate (y = 57.5%..65.5%)
+      const gx = w * 0.05;
+      const gy = h * 0.576;
+      const gw = w * 0.46;
+      const gh = h * 0.082;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 11, 26, 0.88)';
+      drawRoundedRect(ctx, gx, gy, gw, gh, w * 0.022);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.2, w * 0.0022);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+      ctx.stroke();
+
+      // Header
+      ctx.font = `800 ${Math.round(w * 0.021)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      ctx.fillStyle = '#a5f3fc';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`h(t) 불연속점 스텝 (y=${probeB.toFixed(2)})`, gx + gw * 0.06, gy + gh * 0.19);
+
+      // Plot area
+      const px0 = gx + gw * 0.12;
+      const px1 = gx + gw * 0.94;
+      const py0 = gy + gh * 0.84; // level 0 baseline
+      const yOfVal = (cnt) => py0 - ((cnt - 0.5) / 3.0) * (gh * 0.52);
+
+      // Horizontal guide ticks 1, 2, 3
+      ctx.font = `700 ${Math.round(w * 0.018)}px 'JetBrains Mono', sans-serif`;
+      ctx.textAlign = 'right';
+      [1, 2, 3].forEach((lvl) => {
+        const ly = yOfVal(lvl);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px0, ly);
+        ctx.lineTo(px1, ly);
+        ctx.stroke();
+        ctx.fillStyle = lvl === activeCount ? '#FFD700' : '#94a3b8';
+        ctx.fillText(`${lvl}`, px0 - gw * 0.02, ly);
+      });
+
+      // Sample h(t) along horizontal slice y = probeB for t in [-2.05, 2.05]
+      const SAMPLES = 130;
+      let prevC = null;
+      let prevX = px0;
+      const jumps = [];
+      ctx.lineWidth = Math.max(2, w * 0.004);
+
+      for (let i = 0; i <= SAMPLES; i++) {
+        const tVal = lerp(-2.05, 2.05, i / SAMPLES);
+        const s = solveTangents(tVal, probeB, 0.016);
+        const sx = lerp(px0, px1, i / SAMPLES);
+        const sy = yOfVal(s.count);
+        if (prevC !== null && s.count !== prevC) {
+          jumps.push({ x: sx, yOld: yOfVal(prevC), yNew: sy });
+        } else if (prevC !== null) {
+          ctx.strokeStyle = s.count === 3 ? '#00F0FF' : s.count === 2 ? '#FFD700' : '#FF6B00';
+          ctx.beginPath();
+          ctx.moveTo(prevX, sy);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        }
+        prevC = s.count;
+        prevX = sx;
+      }
+
+      // Draw open circles at jump discontinuities + solid gold dot at exact count=2 boundary value
+      const yVal2 = yOfVal(2);
+      for (const j of jumps) {
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.45)';
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(j.x, Math.min(j.yOld, j.yNew, yVal2));
+        ctx.lineTo(j.x, Math.max(j.yOld, j.yNew, yVal2));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#060b1a';
+        ctx.strokeStyle = '#FFD700';
+        ctx.lineWidth = 1.5;
+        [j.yOld, j.yNew].forEach((yy) => {
+          ctx.beginPath();
+          ctx.arc(j.x, yy, Math.max(2.2, w * 0.0045), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#FFD700';
+        ctx.beginPath();
+        ctx.arc(j.x, yVal2, Math.max(2.4, w * 0.005), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Live vertical probe cursor
+      const curU = clamp01((probeA + 2.05) / 4.1);
+      const curX = lerp(px0, px1, curU);
+      const curY = yOfVal(activeCount);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(curX, gy + gh * 0.3);
+      ctx.lineTo(curX, py0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(curX, curY, Math.max(3.5, w * 0.0075), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function getActiveBeat(personaCfg, t) {
+      const beats = personaCfg.beats;
+      for (const b of beats) {
+        if (t >= b.start && t <= b.end) return b;
+      }
+      return beats[beats.length - 1];
+    }
+
+    function renderHUD(t, targetCtx, w, h, clearFirst = true) {
+      if (clearFirst) targetCtx.clearRect(0, 0, w, h);
+
+      const persona = activeSpec.personas[currentPersona] || activeSpec.personas.LV3;
+      const activeBeat = getActiveBeat(persona, t);
+      const isReality = currentViewMode !== 'PURE_3D';
+      const isDual = currentViewMode === 'DUAL_ANALYSIS';
+
+      // Scrim gradients
+      const topGrad = targetCtx.createLinearGradient(0, 0, 0, h * 0.24);
+      topGrad.addColorStop(0, 'rgba(4, 6, 15, 0.72)');
+      topGrad.addColorStop(1, 'rgba(4, 6, 15, 0)');
+      targetCtx.fillStyle = topGrad;
+      targetCtx.fillRect(0, 0, w, h * 0.24);
+
+      const botGrad = targetCtx.createLinearGradient(0, h * 0.68, 0, h);
+      botGrad.addColorStop(0, 'rgba(4, 6, 15, 0)');
+      botGrad.addColorStop(1, 'rgba(4, 6, 15, 0.84)');
+      targetCtx.fillStyle = botGrad;
+      targetCtx.fillRect(0, h * 0.68, w, h * 0.32);
+
+      // Camera Telemetry HUD
+      if (isReality) {
+        targetCtx.save();
+        const telY = h * 0.048;
+        const recPulse = 0.5 + 0.5 * Math.sin((t / DURATION) * Math.PI * 32);
+        targetCtx.fillStyle = 'rgba(8, 12, 26, 0.72)';
+        drawRoundedRect(targetCtx, w * 0.05, telY, w * 0.18, h * 0.028, h * 0.014);
+        targetCtx.fill();
+        targetCtx.strokeStyle = 'rgba(239, 68, 68, 0.5)';
+        targetCtx.lineWidth = Math.max(1, w * 0.0018);
+        targetCtx.stroke();
+        targetCtx.fillStyle = `rgba(239, 68, 68, ${0.45 + 0.55 * recPulse})`;
+        targetCtx.beginPath();
+        targetCtx.arc(w * 0.088, telY + h * 0.014, w * 0.011, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.font = `800 ${Math.round(w * 0.024)}px 'JetBrains Mono', sans-serif`;
+        targetCtx.fillStyle = '#fca5a5';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('REC', w * 0.112, telY + h * 0.0145);
+
+        targetCtx.fillStyle = 'rgba(8, 12, 26, 0.72)';
+        drawRoundedRect(targetCtx, w * 0.50, telY, w * 0.45, h * 0.028, h * 0.014);
+        targetCtx.fill();
+        targetCtx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+        targetCtx.stroke();
+        targetCtx.font = `700 ${Math.round(w * 0.021)}px 'JetBrains Mono', sans-serif`;
+        targetCtx.fillStyle = '#67e8f9';
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText(`GEMINI AR · ${currentTemplate.toUpperCase()}`, w * 0.725, telY + h * 0.0145, w * 0.41);
+        targetCtx.restore();
+      }
+
+      // Top Problem / Formula Card (y = 10.2%)
+      targetCtx.save();
+      const cardW = w * 0.88;
+      const cardH = h * 0.086;
+      const cardX = (w - cardW) / 2;
+      const cardY = h * 0.102;
+      targetCtx.fillStyle = 'rgba(8, 14, 32, 0.85)';
+      drawRoundedRect(targetCtx, cardX, cardY, cardW, cardH, w * 0.032);
+      targetCtx.fill();
+      targetCtx.lineWidth = Math.max(1.4, w * 0.0028);
+      targetCtx.strokeStyle = 'rgba(0, 240, 255, 0.48)';
+      targetCtx.stroke();
+
+      const lvlLabel = currentPersona === 'LV1' ? 'Lv.1 개념 직관' : currentPersona === 'LV2' ? 'Lv.2 수능 4점 실전' : 'Lv.3 대치동 일타 3초컷';
+      targetCtx.font = `800 ${Math.round(w * 0.023)}px 'Pretendard', sans-serif`;
+      targetCtx.fillStyle = '#FFD700';
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(`${lvlLabel} · ${activeSpec.title.slice(0, 28)}`, w / 2, cardY + cardH * 0.21, cardW * 0.92);
+
+      targetCtx.font = `800 ${Math.round(w * 0.028)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      targetCtx.fillStyle = '#00F0FF';
+      targetCtx.fillText(persona.hud1, w / 2, cardY + cardH * 0.51, cardW * 0.93);
+
+      targetCtx.font = `700 ${Math.round(w * 0.0235)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      targetCtx.fillStyle = '#e2e8f0';
+      targetCtx.fillText(persona.hud2, w / 2, cardY + cardH * 0.79, cardW * 0.93);
+      targetCtx.restore();
+
+      // Beat 0 Red Neon X Cross-Out (0.45-3.5s)
+      const crossText = persona.beats[0]?.crossOutText;
+      const crossAlpha = windowFade(t, 0.45, 3.6, 0.25, 0.35);
+      if (crossAlpha > 0.01 && crossText) {
+        targetCtx.save();
+        targetCtx.globalAlpha = crossAlpha;
+        const cw = w * 0.64, ch = h * 0.062, cx = (w - cw) / 2, cy = h * 0.206;
+        targetCtx.fillStyle = 'rgba(18, 8, 22, 0.88)';
+        drawRoundedRect(targetCtx, cx, cy, cw, ch, w * 0.026);
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.5, w * 0.0028);
+        targetCtx.strokeStyle = '#FF3366';
+        targetCtx.stroke();
+        targetCtx.font = `800 ${Math.round(w * 0.032)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#cbd5e1';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(crossText, w / 2, cy + ch * 0.5, cw * 0.88);
+
+        const slash = easeOutCubic(clamp01((t - 0.9) / 0.45));
+        if (slash > 0.01) {
+          targetCtx.strokeStyle = '#FF3366';
+          targetCtx.lineWidth = Math.max(3, w * 0.0065);
+          targetCtx.lineCap = 'round';
+          const px = w * 0.06, py = h * 0.01;
+          const p1 = clamp01(slash * 2);
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + px, cy + py);
+          targetCtx.lineTo(lerp(cx + px, cx + cw - px, p1), lerp(cy + py, cy + ch - py, p1));
+          targetCtx.stroke();
+          const p2 = clamp01((slash - 0.5) * 2);
+          if (p2 > 0) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx + cw - px, cy + py);
+            targetCtx.lineTo(lerp(cx + cw - px, cx + px, p2), lerp(cy + py, cy + ch - py, p2));
+            targetCtx.stroke();
+          }
+        }
+        targetCtx.restore();
+      }
+
+      // Tip Callout Pill (t > 3.6s)
+      const tipAlpha = windowFade(t, activeBeat.start + 0.15, activeBeat.end - 0.15, 0.28, 0.28);
+      if (tipAlpha > 0.01 && t > 3.6) {
+        targetCtx.save();
+        targetCtx.globalAlpha = tipAlpha;
+        const tw = w * 0.84, th = h * 0.052, tx = (w - tw) / 2, ty = h * 0.202;
+        targetCtx.fillStyle = 'rgba(10, 16, 36, 0.86)';
+        drawRoundedRect(targetCtx, tx, ty, tw, th, th / 2);
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.4, w * 0.0025);
+        targetCtx.strokeStyle = activeBeat.accent || '#00F0FF';
+        targetCtx.stroke();
+        targetCtx.font = `800 ${Math.round(w * 0.0255)}px 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#FFD700';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(activeBeat.tip, w / 2, ty + th * 0.52, tw * 0.92);
+        targetCtx.restore();
+      }
+
+      // Template-Specific 3D Projected Badges + Live h(t) Discontinuity Mini-Graph
+      if (currentTemplate === 'cubic_tangent_regions' && trState.liveSolve) {
+        const solve = trState.liveSolve;
+        const probe = trState.liveProbe;
+
+        // Live P(a,b) badge & Tangent Count Pill (top-right inside safe area)
+        drawFloatingBadge(
+          targetCtx,
+          projectToHUD(new THREE.Vector3(probe.a, probe.b + 0.34, 0.08), w, h),
+          `P(${probe.a.toFixed(1)}, ${probe.b.toFixed(1)}) · ${solve.count}개`,
+          solve.zoneColor,
+          0.95,
+          w,
+          0.95
+        );
+
+        // Inflection point & Region Labels (positioned strictly inside their exact mathematical regions & safe zone)
+        const regAlpha = Math.max(windowFade(t, 4.0, 29.0, 0.5, 0.5), isDual ? 0.92 : 0.65);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(0, -0.35, 0.05), w, h), '변곡점 I(0,0) · 1개', '#A855F7', regAlpha, w, 0.85);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(-1.35, 1.25, 0), w, h), '3개 영역', '#D8B4FE', regAlpha * 0.9, w, 0.82);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(1.55, -0.75, 0), w, h), '3개 영역', '#00F0FF', regAlpha * 0.9, w, 0.82);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(0.95, 1.15, 0), w, h), '1개 영역', '#38BDF8', regAlpha * 0.85, w, 0.80);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(-1.15, -0.35, 0), w, h), '1개 영역', '#FF6B00', regAlpha * 0.85, w, 0.80);
+
+        // Live h(t) Discontinuity Step Graph (always visible in DUAL_ANALYSIS or Beat 4+, or when dragging!)
+        if (isDual || interactiveProbe.active || t >= 22.0 || t < 3.6) {
+          drawDiscontinuityMiniGraph(targetCtx, w, h, probe.a, probe.b, solve.count);
+        }
+
+        // Right-side Tangent Count Indicator Pill (above bottom zone, left of Shorts icons)
+        targetCtx.save();
+        const cw = w * 0.30, ch = h * 0.055, cx = w * 0.53, cy = h * 0.59;
+        targetCtx.fillStyle = 'rgba(8, 13, 28, 0.88)';
+        drawRoundedRect(targetCtx, cx, cy, cw, ch, w * 0.024);
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.5, w * 0.0028);
+        targetCtx.strokeStyle = solve.zoneColor;
+        targetCtx.stroke();
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.font = `800 ${Math.round(w * 0.021)}px 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#94a3b8';
+        targetCtx.fillText('실시간 접선 개수', cx + cw / 2, cy + ch * 0.30);
+        targetCtx.font = `900 ${Math.round(w * 0.036)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = solve.zoneColor;
+        targetCtx.fillText(`${solve.count}개`, cx + cw / 2, cy + ch * 0.70);
+        targetCtx.restore();
+      } else if (currentTemplate === 'cubic_ratio') {
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(0, -0.4, 0), w, h), '변곡점 (0,0)', '#A855F7', 0.92, w, 0.9);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(0.5, 0.4, 0.2), w, h), '1', '#FF6B00', 0.95, w, 1.0);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(SQRT3 / 2, 1.02, 0.2), w, h), '√3', '#FFD700', 0.95, w, 1.0);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(1.5, 0, 0.2), w, h), 'Δy = 4', '#00F0FF', 0.92, w, 0.92);
+      } else if (currentTemplate === 'quartic_ratio') {
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(0, -0.5, 0.2), w, h), '3 : 1 비율', '#FFD700', 0.92, w, 0.95);
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(-1.5, 1.45, 0), w, h), '삼중근 접점', '#FF6B00', 0.88, w, 0.85);
+      } else if (currentTemplate === 'integral_area') {
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(0, -0.55, 0.2), w, h), 'S = |a|/6·(β-α)³', '#10B981', 0.95, w, 0.95);
+      } else if (currentTemplate === 'mirror_shortest') {
+        drawFloatingBadge(targetCtx, projectToHUD(msState.A.clone().add(new THREE.Vector3(0, 0.3, 0)), w, h), 'A', '#00F0FF', 0.95, w, 0.95);
+        drawFloatingBadge(targetCtx, projectToHUD(msState.Aprime.clone().add(new THREE.Vector3(0, -0.32, 0)), w, h), "A' (대칭)", '#A855F7', 0.95, w, 0.9);
+        drawFloatingBadge(targetCtx, projectToHUD(msState.B.clone().add(new THREE.Vector3(0, 0.3, 0)), w, h), 'B', '#FF6B00', 0.95, w, 0.95);
+      } else if (currentTemplate === 'am_gm') {
+        drawFloatingBadge(targetCtx, projectToHUD(new THREE.Vector3(0, agState.baseY + 0.6, 0.1), w, h), 'h = √(ab) ≤ R', '#FFD700', 0.95, w, 0.95);
+      }
+
+      // Broadcast Nameplate + 24-Bar Waveform (y = 66.8%)
+      if (isReality) {
+        targetCtx.save();
+        const npX = w * 0.05, npY = h * 0.668, npW = w * 0.46, npH = h * 0.035;
+        targetCtx.fillStyle = 'rgba(8, 13, 28, 0.82)';
+        drawRoundedRect(targetCtx, npX, npY, npW, npH, npH * 0.45);
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.2, w * 0.002);
+        targetCtx.strokeStyle = 'rgba(0, 240, 255, 0.42)';
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#10B981';
+        targetCtx.beginPath();
+        targetCtx.arc(npX + w * 0.025, npY + npH * 0.5, w * 0.008, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.font = `700 ${Math.round(w * 0.023)}px 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#e2e8f0';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('일타 AI 강사 · Gemini AR Live', npX + w * 0.044, npY + npH * 0.52);
+
+        const waveStartX = w * 0.54, waveW = w * 0.28, barCount = 24, gap = waveW / barCount;
+        const baseWaveY = npY + npH * 0.5;
+        const energy = Math.min(1.0, 0.24 + 0.48 + sound.sfxPulse * 0.55);
+        for (let i = 0; i < barCount; i++) {
+          const phase = t * 9.5 + i * 0.55;
+          const amp = (0.3 + 0.7 * Math.abs(Math.sin(phase) * Math.cos(phase * 0.43 + i))) * energy;
+          const barH = Math.max(h * 0.004, h * 0.026 * amp);
+          targetCtx.fillStyle = i % 3 === 0 ? '#FFD700' : '#00F0FF';
+          drawRoundedRect(targetCtx, waveStartX + i * gap, baseWaveY - barH / 2, gap * 0.58, barH, gap * 0.28);
+          targetCtx.fill();
+        }
+        targetCtx.restore();
+      }
+
+      // Synced Kinetic Korean Subtitles (y = 73.2%, safely inside Shorts Safe Zone)
+      const subAlpha = windowFade(t, activeBeat.start + 0.06, activeBeat.end - 0.06, 0.2, 0.2);
+      if (subAlpha > 0.01) {
+        const popT = easeOutBack(clamp01((t - activeBeat.start) / 0.28));
+        const slideY = (1 - popT) * (h * 0.014);
+        targetCtx.save();
+        targetCtx.globalAlpha = subAlpha;
+        const centerY = h * 0.732 + slideY;
+
+        targetCtx.font = `700 ${Math.round(w * 0.034)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.shadowColor = 'rgba(0,0,0,0.9)';
+        targetCtx.shadowBlur = 10;
+        targetCtx.fillStyle = '#e2e8f0';
+        targetCtx.fillText(activeBeat.top, w / 2, centerY - h * 0.021, w * 0.88);
+
+        const mainFS = Math.round(w * 0.049);
+        targetCtx.font = `900 ${mainFS}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+        const mW = targetCtx.measureText(activeBeat.main).width;
+        const boxW = Math.min(w * 0.88, mW + w * 0.09);
+        const boxH = mainFS + h * 0.024;
+        const accent = activeBeat.accent || '#00F0FF';
+
+        targetCtx.shadowColor = accent;
+        targetCtx.shadowBlur = 18;
+        targetCtx.fillStyle = 'rgba(6, 10, 24, 0.88)';
+        drawRoundedRect(targetCtx, (w - boxW) / 2, centerY - boxH / 2 + h * 0.026, boxW, boxH, boxH * 0.34);
+        targetCtx.fill();
+
+        targetCtx.shadowBlur = 0;
+        targetCtx.lineWidth = Math.max(2, w * 0.0036);
+        targetCtx.strokeStyle = accent;
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.fillText(activeBeat.main, w / 2, centerY + h * 0.028, boxW * 0.92);
+        targetCtx.restore();
+      }
+
+      // Progress Hairline
+      targetCtx.fillStyle = 'rgba(255,255,255,0.14)';
+      targetCtx.fillRect(0, h - 4, w, 4);
+      targetCtx.fillStyle = '#00F0FF';
+      targetCtx.fillRect(0, h - 4, w * (t / DURATION), 4);
+    }
+
+    // =========================================================================
+    // 14. LOAD SPEC & SWITCH TEMPLATE / VIEW / PERSONA HELPERS
+    // =========================================================================
+    const TEMPLATE_ORDER = Object.keys(TEMPLATE_PRESETS);
+
+    function applyStudioSpec(spec) {
+      activeSpec = spec;
+      currentTemplate = TEMPLATE_PRESETS[spec.template] ? spec.template : 'cubic_tangent_regions';
+      interactiveProbe.active = false;
+      interactiveProbe.lastCount = -1;
+      btnResetProbe.style.display = 'none';
+      probeStatusTextEl.innerHTML = currentTemplate === 'cubic_tangent_regions'
+        ? '📍 스테이지 클릭/드래그: <strong>P(a, b)</strong> 실시간 접선 테스트'
+        : `🧊 활성 3D 엔진: <strong>${currentTemplate}</strong>`;
+
+      studioTitleEl.textContent = spec.title;
+      pillEqEl.textContent = spec.core_equation || '';
+      pillCurveEl.textContent = spec.curve_expression || '';
+      pillInfEl.textContent = spec.inflection_tangent || 'y = -1.5x';
+      activeEngineBadgeEl.textContent = currentTemplate;
+
+      const idx = TEMPLATE_ORDER.indexOf(currentTemplate);
+      templateBadgeEl.textContent = `${idx + 1}/6`;
+      tplBtns.forEach((b) => b.classList.toggle('active', b.dataset.template === currentTemplate));
+
+      // Update chapter chips from LV3 beats
+      const beats = (spec.personas.LV3 || spec.personas.LV2).beats;
+      chipBtns.forEach((btn, i) => {
+        if (beats[i]) {
+          btn.dataset.seek = String(beats[i].start);
+          btn.textContent = `${beats[i].start}s ${beats[i].top.slice(0, 6)}`;
+        }
+      });
+
+      currentTime = 0;
+      sound.resetTriggers();
+      updateUIControls(0);
+    }
+
+    tplBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tpl = btn.dataset.template;
+        if (!TEMPLATE_PRESETS[tpl]) return;
+        const presetCopy = JSON.parse(JSON.stringify(TEMPLATE_PRESETS[tpl]));
+        applyStudioSpec(presetCopy);
+        pipeStatusEl.className = 'pipe-status';
+        pipeStatusEl.innerHTML = `<span>🧊 3D 템플릿 전환됨: ${tpl}</span>`;
+      });
+    });
+
+    // Button 1: Local Instant Pipe (<100ms)
+    btnPipeLocal.addEventListener('click', () => {
+      const raw = geminiInputEl.value.trim();
+      if (!raw) return;
+      const { spec, elapsedMs, formulaCount, rowCount } = parseLocalGeminiMarkdown(raw);
+      applyStudioSpec(spec);
+      pipeStatusEl.className = 'pipe-status';
+      pipeStatusEl.innerHTML = `<span>⚡ ${elapsedMs}ms 로컬 파싱 완료 · 엔진: <strong>${spec.template}</strong> (수식 ${formulaCount}개, 표 ${rowCount}행)</span>`;
+      sound.glassTap(1318.51, 0.18);
+    });
+
+    // Button 2: Live Gemini 4 Interactions API (gemini-4-hydrogen)
+    btnPipeGemini.addEventListener('click', async () => {
+      const apiKey = geminiApiKeyEl.value.trim();
+      const raw = geminiInputEl.value.trim();
+      if (!apiKey) {
+        pipeStatusEl.className = 'pipe-status error';
+        pipeStatusEl.innerHTML = '<span>⚠ GEMINI_API_KEY를 입력하거나 API 키 불필요 로컬 파이프 버튼을 사용하세요.</span>';
+        geminiApiKeyEl.focus();
+        return;
+      }
+      if (!raw) return;
+
+      btnPipeGemini.disabled = true;
+      pipeStatusEl.className = 'pipe-status loading';
+      pipeStatusEl.innerHTML = '<span>⏳ Gemini 4 (gemini-4-hydrogen) Interactions API 호출 중...</span>';
+
+      try {
+        const t0 = performance.now();
+        const spec = await callGemini4InteractionsAPI(apiKey, raw);
+        const ms = Math.round(performance.now() - t0);
+        applyStudioSpec(spec);
+        pipeStatusEl.className = 'pipe-status';
+        pipeStatusEl.innerHTML = `<span>🤖 Gemini 4 생성 완료 (${ms}ms) · 엔진: <strong>${spec.template}</strong></span>`;
+        sound.dmaj9Chord();
+      } catch (err) {
+        pipeStatusEl.className = 'pipe-status error';
+        pipeStatusEl.innerHTML = `<span>❌ Gemini 4 오류: ${err.message}</span>`;
+      } finally {
+        btnPipeGemini.disabled = false;
+      }
+    });
+
+    // Button 3: Download <slug>_spec.json compatible with build_youtube_short.py
+    btnSaveJson.addEventListener('click', () => {
+      const slug = (activeSpec.episode_id || currentTemplate).replace(/[^a-z0-9가-힣_-]+/gi, '_');
+      const jsonStr = JSON.stringify(activeSpec, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}_spec.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      pipeStatusEl.className = 'pipe-status';
+      pipeStatusEl.innerHTML = `<span>📥 저장됨: <strong>${slug}_spec.json</strong></span>`;
+    });
+
+    // =========================================================================
+    // 15. RESIZE, TIMELINE CONTROLS & 1080×1920 WEBM EXPORT
+    // =========================================================================
+    function handleResize() {
+      const rect = stageEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(180, Math.round(rect.width));
+      const h = Math.max(320, Math.round(rect.height));
+
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      if (composer) { composer.setPixelRatio(dpr); composer.setSize(w, h); }
+      if (bloomPass) bloomPass.setSize(w, h);
+
+      backplateCanvas.width = Math.round(w * dpr);
+      backplateCanvas.height = Math.round(h * dpr);
+      hudCanvas.width = Math.round(w * dpr);
+      hudCanvas.height = Math.round(h * dpr);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    let currentTime = 0.0;
+    let isPlaying = true;
+    let isLooping = true;
+    let isScrubbing = false;
+    let lastTimestamp = performance.now();
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      viewModeBadgeEl.textContent = mode;
+      viewModeBtns.forEach((b) => b.classList.toggle('active', b.dataset.viewMode === mode));
+    }
+    function setPersonaMode(persona) {
+      currentPersona = persona;
+      personaBadgeEl.textContent = persona === 'LV1' ? 'LV1 · 개념 직관' : persona === 'LV2' ? 'LV2 · 수능 4점' : 'LV3 · 일타 3초 컷';
+      personaBtns.forEach((b) => b.classList.toggle('active', b.dataset.persona === persona));
+    }
+
+    viewModeBtns.forEach((b) => b.addEventListener('click', () => setViewMode(b.dataset.viewMode)));
+    personaBtns.forEach((b) => b.addEventListener('click', () => setPersonaMode(b.dataset.persona)));
+
+    function updateUIControls(t) {
+      if (!isScrubbing) scrubber.value = t.toFixed(2);
+      timecodeEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / 32.0s`;
+
+      const beats = (activeSpec.personas[currentPersona] || activeSpec.personas.LV3).beats;
+      let activeIdx = 0;
+      for (let i = 0; i < beats.length; i++) {
+        if (t >= beats[i].start) activeIdx = i;
+      }
+      if (beats[activeIdx]) {
+        chapterLabelEl.textContent = `0${activeIdx + 1} · ${beats[activeIdx].top}`;
+      }
+      chipBtns.forEach((b, idx) => b.classList.toggle('active', idx === activeIdx));
+    }
+
+    function setPlaying(play) {
+      isPlaying = play;
+      btnPlay.textContent = isPlaying ? '⏸ 일시정지' : '▶ 재생';
+    }
+
+    btnPlay.addEventListener('click', () => setPlaying(!isPlaying));
+    btnRestart.addEventListener('click', () => {
+      interactiveProbe.active = false;
+      btnResetProbe.style.display = 'none';
+      currentTime = 0;
+      sound.resetTriggers();
+      setPlaying(true);
+    });
+    btnLoop.addEventListener('click', () => {
+      isLooping = !isLooping;
+      btnLoop.classList.toggle('on', isLooping);
+      btnLoop.textContent = isLooping ? '🔁 루프 ON' : '🔁 루프 OFF';
+    });
+    btnSound.addEventListener('click', () => {
+      const next = !sound.enabled;
+      sound.setEnabled(next);
+      btnSound.classList.toggle('on', next);
+      btnSound.textContent = next ? '🔊 사운드 ON' : '🔇 사운드 OFF';
+    });
+    btnSafezone.addEventListener('click', () => {
+      const next = !safeZoneEl.classList.contains('visible');
+      safeZoneEl.classList.toggle('visible', next);
+      btnSafezone.classList.toggle('on', next);
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      isScrubbing = true;
+      currentTime = parseFloat(e.target.value);
+      sound.resetTriggers();
+      updateUIControls(currentTime);
+    });
+    scrubber.addEventListener('change', () => { isScrubbing = false; });
+
+    chipBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        currentTime = parseFloat(b.dataset.seek || '0');
+        sound.resetTriggers();
+        updateUIControls(currentTime);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target.tagName;
+      if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
+        e.preventDefault();
+        setPlaying(!isPlaying);
+      }
+    });
+
+    // WebM Export
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let autoRecordMode = false;
+    let recStartWall = 0;
+
+    function pickSupportedMimeType() {
+      const list = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+      return list.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+    }
+
+    function startRecording(auto32s = false) {
+      if (!window.MediaRecorder || !exportCanvas.captureStream) {
+        alert('이 브라우저는 MediaRecorder WebM 녹화를 지원하지 않습니다.');
+        return;
+      }
+      autoRecordMode = auto32s;
+      if (auto32s) {
+        interactiveProbe.active = false;
+        btnResetProbe.style.display = 'none';
+        currentTime = 0;
+        sound.resetTriggers();
+        setPlaying(true);
+      }
+      const streamTracks = [...exportCanvas.captureStream(60).getVideoTracks()];
+      if (sound.enabled && sound.destNode && sound.destNode.stream) {
+        streamTracks.push(...sound.destNode.stream.getAudioTracks());
+      }
+      const mimeType = pickSupportedMimeType();
+      recordedChunks = [];
+      try {
+        mediaRecorder = new MediaRecorder(
+          new MediaStream(streamTracks),
+          mimeType ? { mimeType, videoBitsPerSecond: 14_000_000 } : { videoBitsPerSecond: 14_000_000 }
+        );
+      } catch (err) {
+        alert('녹화 초기화 실패: ' + err.message);
+        return;
+      }
+
+      mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'shorts-gemini-live-studio.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        isRecording = false;
+        autoRecordMode = false;
+        recStatusEl.classList.remove('recording');
+        recTimerEl.textContent = '저장 완료!';
+        btnRec.classList.remove('active');
+        btnRec.textContent = '● 녹화 시작';
+        btnAutoRec.disabled = false;
+        setTimeout(() => { if (!isRecording) recTimerEl.textContent = '대기'; }, 3000);
+      };
+
+      mediaRecorder.start(200);
+      isRecording = true;
+      recStartWall = performance.now();
+      recStatusEl.classList.add('recording');
+      btnRec.classList.add('active');
+      btnRec.textContent = '■ 녹화 중지';
+      btnAutoRec.disabled = true;
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && isRecording && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    btnRec.addEventListener('click', () => (isRecording ? stopRecording() : startRecording(false)));
+    btnAutoRec.addEventListener('click', () => { if (!isRecording) startRecording(true); });
+
+    // =========================================================================
+    // 16. MAIN 60FPS RENDER & COMPOSITE LOOP
+    // =========================================================================
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+      sound.decayEnergy(dt);
+
+      let prevT = currentTime;
+      if (isPlaying && !isScrubbing) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          if (autoRecordMode && isRecording) {
+            currentTime = DURATION;
+            stopRecording();
+          }
+          if (isLooping) {
+            currentTime = currentTime % DURATION;
+            prevT = 0;
+            sound.resetTriggers();
+          } else {
+            currentTime = DURATION;
+            setPlaying(false);
+          }
+        }
+        sound.processTimeline(currentTime, prevT);
+      }
+
+      updateScene(currentTime);
+      renderBackplate(currentTime, backplateCtx, backplateCanvas.width, backplateCanvas.height, false);
+
+      if (currentViewMode === 'PURE_3D' && bloomReady && composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+
+      renderHUD(currentTime, hudCtx, hudCanvas.width, hudCanvas.height, true);
+
+      if (isRecording) {
+        exportCtx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
+        renderBackplate(currentTime, exportCtx, exportCanvas.width, exportCanvas.height, true);
+        exportCtx.drawImage(glCanvas, 0, 0, exportCanvas.width, exportCanvas.height);
+        renderHUD(currentTime, exportCtx, exportCanvas.width, exportCanvas.height, false);
+
+        const elapsed = (now - recStartWall) / 1000;
+        recTimerEl.textContent = autoRecordMode
+          ? `REC ${currentTime.toFixed(1)}s / 32s`
+          : `REC ${elapsed.toFixed(1)}s`;
+      }
+
+      updateUIControls(currentTime);
+    }
+
+    applyStudioSpec(activeSpec);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

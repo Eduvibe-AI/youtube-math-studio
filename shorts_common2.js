@@ -1239,6 +1239,7 @@ function createPlayer(cfg) {
       el.style.fontSize = "";
       if (el.offsetWidth > 860) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * 860 / el.offsetWidth) + "px";
     });
+    if (window.PortalShortsLayoutFix) window.PortalShortsLayoutFix(stageEl);
   }
   function listBoard(sc, k) {
     const its = sc.parts.map(p => ({ tag: p.tag || "", cap: p.cap })), upto = k >= 0 ? k + 1 : its.length;
@@ -1305,6 +1306,11 @@ function createPlayer(cfg) {
   }
   async function speak(text) {
     if (!qid("VoiceOn") || !qid("VoiceOn").checked || !window.speechSynthesis || !text) return true;
+    const __rate = +(qid("Rate") && qid("Rate").value) || 1;
+    if (window.PortalNeuralTTS && window.PortalNeuralTTS.has(text)) {
+      const __ok = await window.PortalNeuralTTS.speak(text, __rate, setState);
+      if (__ok) return true;
+    }
     await voicesReady();
     try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) { /* 무시 */ }
     await sleep(90);
@@ -1336,6 +1342,7 @@ function createPlayer(cfg) {
     if (my === runId) { stop(); render(0, 0, false); }
   }
   function stop() {
+    if (window.PortalNeuralTTS) window.PortalNeuralTTS.stop();
     runId++; playing = false;
     const b = qid("Play"); if (b) b.textContent = "재생";
     if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
@@ -1384,7 +1391,7 @@ function createPlayer(cfg) {
             <span class="l2s-note" style="margin:0">이어서 볼 강의</span>
             ${cfg.nextLinks.map(lk => `<button class="l2s-btn" type="button" data-lec="${lk.lec}">${lk.label}</button>`).join("")}
           </div>
-          <p class="l2s-note">★ 표시는 더 자연스러운 목소리입니다. Edge 브라우저에서 열면 ‘Natural’ 한국어 목소리가 나오며, 이 목소리는 글이 Microsoft 서버로 전송됩니다. (역사 연도·인물 서술은 공개 전 출처 확인이 필요합니다.)</p>
+          <p class="l2s-note">🎙️ Microsoft Edge Neural AI 성우(인준) 음성이 기본 적용되어 있으며, 오프라인·미지원 환경에서는 아래 선택 목소리로 자동 전환됩니다. (역사 연도·인물 서술은 공개 전 출처 확인이 필요합니다.)</p>
         </div>
       </div>`;
     try {

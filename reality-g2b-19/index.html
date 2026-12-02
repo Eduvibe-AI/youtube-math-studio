@@ -696,7 +696,89 @@ function drawInstructorPlate(x, y, w, h, t) {
   ctx.restore();
 }
 
-// Explicit Parametric Renderer for ALL 12 vis.kind schemas!
+// Canvas Text Auto-Fit & Auto-Wrap Helpers (0 overflow guarantee across all 17 vis.kind + subtitles)
+function wrapTextLines(str, maxW, px, weight, family) {
+  ctx.font = `${weight} ${px}px ${family}`;
+  const rawParagraphs = String(str || "").split(/\r?\n/);
+  const lines = [];
+  for (const para of rawParagraphs) {
+    const words = para.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) continue;
+    let cur = "";
+    for (const w of words) {
+      const cand = cur ? cur + " " + w : w;
+      if (ctx.measureText(cand).width <= maxW) {
+        cur = cand;
+      } else {
+        if (cur) lines.push(cur);
+        if (ctx.measureText(w).width <= maxW) {
+          cur = w;
+        } else {
+          let part = "";
+          for (const ch of w) {
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else {
+              if (part) lines.push(part);
+              part = ch;
+            }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines;
+}
+
+function drawFitLine(text, x, y, maxW, maxPx, minPx, weight = "900", family = "'Malgun Gothic', sans-serif") {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if (!s) return;
+  let px = maxPx;
+  while (px > minPx) {
+    ctx.font = `${weight} ${px}px ${family}`;
+    if (ctx.measureText(s).width <= maxW) break;
+    px--;
+  }
+  ctx.font = `${weight} ${px}px ${family}`;
+  ctx.fillText(s, x, y, maxW);
+}
+
+function drawWrappedBoxText(text, cx, cy, maxW, maxH, maxPx, minPx, maxLines = 3, weight = "900", family = "'Malgun Gothic', sans-serif") {
+  const s = String(text || "").trim();
+  if (!s) return;
+  let bestPx = minPx;
+  let bestLines = wrapTextLines(s, maxW, minPx, weight, family);
+  for (let px = maxPx; px >= minPx; px--) {
+    const ls = wrapTextLines(s, maxW, px, weight, family);
+    const lh = px * 1.28;
+    const fits = ls.length <= maxLines && (ls.length * lh) <= maxH && ls.every(l => {
+      ctx.font = `${weight} ${px}px ${family}`;
+      return ctx.measureText(l).width <= maxW;
+    });
+    if (fits) {
+      bestPx = px;
+      bestLines = ls;
+      break;
+    }
+  }
+  if (bestLines.length > maxLines) {
+    const merged = bestLines.slice(0, maxLines);
+    merged[maxLines - 1] = bestLines.slice(maxLines - 1).join(" ");
+    bestLines = merged;
+  }
+  const lh = Math.min(bestPx * 1.28, maxH / Math.max(1, bestLines.length));
+  const startY = cy - ((bestLines.length - 1) * lh) / 2;
+  ctx.save();
+  ctx.font = `${weight} ${bestPx}px ${family}`;
+  ctx.textBaseline = "middle";
+  bestLines.forEach((line, i) => {
+    ctx.fillText(line, cx, startY + i * lh, maxW);
+  });
+  ctx.restore();
+}
+
+// Explicit Parametric Renderer for ALL 17 vis.kind schemas!
 function drawVisScene(vis, prog, t, boxY, boxH) {
   const cy = boxY + boxH * 0.47;
   const accent = curLv().accent;
@@ -707,114 +789,121 @@ function drawVisScene(vis, prog, t, boxY, boxH) {
 
   if (k === "hero") {
     ctx.fillStyle = "rgba(8, 22, 40, 0.88)"; ctx.strokeStyle = accent; ctx.lineWidth = 4.5;
-    roundRect(ctx, 84, cy - 120, 552, 236, 26, true, true);
+    roundRect(ctx, 74, cy - 120, 572, 236, 26, true, true);
     ctx.fillStyle = accent;
-    const sz = (vis.main || "").length > 7 ? 52 : ((vis.main || "").length > 4 ? 68 : 88);
-    ctx.font = `900 ${sz}px 'Malgun Gothic', serif`;
-    ctx.fillText(vis.main || curEp().title, W / 2, cy + 4);
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "900 26px 'Malgun Gothic', sans-serif";
-    ctx.fillText(vis.sub || "", W / 2, cy + 74);
+    const sz = (vis.main || "").length > 7 ? 50 : ((vis.main || "").length > 4 ? 66 : 84);
+    drawWrappedBoxText(vis.main || curEp().title, W / 2, cy - 30, 524, 108, sz, 24, 2, "900", "'Malgun Gothic', serif");
+    ctx.fillStyle = "#e2e8f0";
+    drawWrappedBoxText(vis.sub || "", W / 2, cy + 64, 524, 72, 24, 15, 2, "900", "'Malgun Gothic', sans-serif");
   } else if (k === "hanja_pair") {
     ctx.fillStyle = "rgba(8, 24, 42, 0.88)"; ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 3.5;
     roundRect(ctx, 74, cy - 125, 255, 200, 22, true, true);
     ctx.strokeStyle = "#ffd166";
     roundRect(ctx, 391, cy - 125, 255, 200, 22, true, true);
     ctx.fillStyle = "#67e8f9";
-    ctx.font = `900 ${(vis.lChar || "").length > 3 ? 46 : 78}px 'Malgun Gothic', serif`;
-    ctx.fillText(vis.lChar || "", 201, cy - 22);
+    drawFitLine(vis.lChar || "", 201, cy - 26, 228, (vis.lChar || "").length > 3 ? 44 : 74, 22, "900", "'Malgun Gothic', serif");
     ctx.fillStyle = "#ffd166";
-    ctx.font = `900 ${(vis.rChar || "").length > 3 ? 42 : 78}px 'Malgun Gothic', serif`;
-    ctx.fillText(vis.rChar || "", 518, cy - 22);
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "800 22px sans-serif";
-    ctx.fillText(vis.lDesc || "", 201, cy + 44);
-    ctx.fillText(vis.rDesc || "", 518, cy + 44);
+    drawFitLine(vis.rChar || "", 518, cy - 26, 228, (vis.rChar || "").length > 3 ? 40 : 74, 22, "900", "'Malgun Gothic', serif");
+    ctx.fillStyle = "#e2e8f0";
+    drawWrappedBoxText(vis.lDesc || "", 201, cy + 36, 228, 62, 21, 13, 2, "800", "sans-serif");
+    drawWrappedBoxText(vis.rDesc || "", 518, cy + 36, 228, 62, 21, 13, 2, "800", "sans-serif");
     if (vis.foot) {
-      ctx.fillStyle = "rgba(16,185,129,0.9)"; roundRect(ctx, 100, cy + 94, 520, 62, 16, true, false);
-      ctx.fillStyle = "#022c22"; ctx.font = "900 24px sans-serif"; ctx.fillText(vis.foot, W / 2, cy + 134);
+      ctx.fillStyle = "rgba(16,185,129,0.9)"; roundRect(ctx, 90, cy + 94, 540, 62, 16, true, false);
+      ctx.fillStyle = "#022c22";
+      drawWrappedBoxText(vis.foot, W / 2, cy + 125, 512, 52, 22, 14, 2, "900", "sans-serif");
     }
   } else if (k === "reject_pass") {
     ctx.fillStyle = "rgba(42, 10, 22, 0.9)"; ctx.strokeStyle = "#ff2e63"; ctx.lineWidth = 3.5;
-    roundRect(ctx, 74, cy - 135, 572, 120, 20, true, true);
-    ctx.fillStyle = "#ff4d79"; ctx.font = "900 26px sans-serif"; ctx.fillText("❌ " + (vis.bad || ""), W / 2, cy - 82);
-    ctx.fillStyle = "#fecdd3"; ctx.font = "800 21px sans-serif"; ctx.fillText(vis.badNote || "", W / 2, cy - 38);
+    roundRect(ctx, 64, cy - 135, 592, 122, 20, true, true);
+    ctx.fillStyle = "#ff4d79"; drawFitLine("❌ " + (vis.bad || ""), W / 2, cy - 88, 556, 25, 14, "900", "sans-serif");
+    ctx.fillStyle = "#fecdd3"; drawWrappedBoxText(vis.badNote || "", W / 2, cy - 42, 556, 52, 20, 13, 2, "800", "sans-serif");
 
     ctx.fillStyle = "rgba(6, 36, 26, 0.92)"; ctx.strokeStyle = "#34d399";
-    roundRect(ctx, 74, cy + 8, 572, 128, 20, true, true);
-    ctx.fillStyle = "#34d399"; ctx.font = "900 27px sans-serif"; ctx.fillText("⭕ " + (vis.good || ""), W / 2, cy + 62);
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 21px sans-serif"; ctx.fillText(vis.goodNote || "", W / 2, cy + 106);
+    roundRect(ctx, 64, cy + 8, 592, 128, 20, true, true);
+    ctx.fillStyle = "#34d399"; drawFitLine("⭕ " + (vis.good || ""), W / 2, cy + 54, 556, 25, 14, "900", "sans-serif");
+    ctx.fillStyle = "#ffffff"; drawWrappedBoxText(vis.goodNote || "", W / 2, cy + 102, 556, 52, 20, 13, 2, "800", "sans-serif");
   } else if (k === "orbit_set") {
     ctx.strokeStyle = accent; ctx.lineWidth = 4.5; ctx.fillStyle = "rgba(6, 24, 34, 0.80)";
-    ctx.beginPath(); ctx.ellipse(W / 2, cy - 36, 210, 125, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffd166"; ctx.font = "900 26px sans-serif";
-    ctx.fillText(vis.title || "", W / 2, cy - 115);
+    ctx.beginPath(); ctx.ellipse(W / 2, cy - 36, 218, 124, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    drawFitLine(vis.title || "", W / 2, cy - 115, 360, 24, 15, "900", "sans-serif");
     const items = vis.items || [];
     if (items.length === 0) {
-      ctx.fillStyle = accent; ctx.font = "900 100px sans-serif"; ctx.fillText("∅", W / 2, cy - 4);
+      ctx.fillStyle = accent; ctx.font = "900 96px sans-serif"; ctx.fillText("∅", W / 2, cy - 4);
     } else {
       items.forEach((it, idx) => {
         const ang = (idx / items.length) * Math.PI * 2 + t * 0.7;
-        const px = W / 2 + Math.cos(ang) * 112, py = cy - 28 + Math.sin(ang) * 52;
-        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(px, py, 30, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#041410"; ctx.font = "900 22px sans-serif"; ctx.fillText(it, px, py + 8);
+        const px = W / 2 + Math.cos(ang) * 116, py = cy - 28 + Math.sin(ang) * 52;
+        ctx.font = "900 18px sans-serif";
+        const tw = ctx.measureText(String(it || "")).width;
+        const pw = Math.min(156, Math.max(66, tw + 22));
+        ctx.fillStyle = accent;
+        roundRect(ctx, px - pw / 2, py - 21, pw, 42, 18, true, false);
+        ctx.fillStyle = "#041410";
+        drawFitLine(it, px, py + 6, pw - 14, 18, 12, "900", "sans-serif");
       });
     }
-    ctx.fillStyle = "rgba(16,185,129,0.9)"; roundRect(ctx, 84, cy + 110, 260, 68, 16, true, false);
-    ctx.fillStyle = "#022c22"; ctx.font = "900 22px sans-serif"; ctx.fillText(vis.yes || "", 214, cy + 152);
-    ctx.fillStyle = "rgba(255,46,99,0.9)"; roundRect(ctx, 376, cy + 110, 260, 68, 16, true, false);
-    ctx.fillStyle = "#fff"; ctx.fillText(vis.no || "", 506, cy + 152);
+    ctx.fillStyle = "rgba(16,185,129,0.9)"; roundRect(ctx, 74, cy + 108, 270, 68, 16, true, false);
+    ctx.fillStyle = "#022c22"; drawWrappedBoxText(vis.yes || "", 209, cy + 142, 246, 56, 20, 13, 2, "900", "sans-serif");
+    ctx.fillStyle = "rgba(255,46,99,0.9)"; roundRect(ctx, 376, cy + 108, 270, 68, 16, true, false);
+    ctx.fillStyle = "#fff"; drawWrappedBoxText(vis.no || "", 511, cy + 142, 246, 56, 20, 13, 2, "900", "sans-serif");
   } else if (k === "dual_box") {
     ctx.fillStyle = "rgba(8, 22, 44, 0.9)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
-    roundRect(ctx, 72, cy - 130, 576, 120, 18, true, true);
-    ctx.fillStyle = "#38bdf8"; ctx.font = "900 24px sans-serif"; ctx.fillText(vis.topTitle || "", W / 2, cy - 84);
-    ctx.fillStyle = "#fff"; ctx.font = "800 25px sans-serif"; ctx.fillText(vis.topBody || "", W / 2, cy - 38);
+    roundRect(ctx, 64, cy - 130, 592, 120, 18, true, true);
+    ctx.fillStyle = "#38bdf8"; drawFitLine(vis.topTitle || "", W / 2, cy - 88, 556, 23, 15, "900", "sans-serif");
+    ctx.fillStyle = "#fff"; drawWrappedBoxText(vis.topBody || "", W / 2, cy - 42, 556, 56, 22, 14, 2, "800", "sans-serif");
 
     ctx.fillStyle = "rgba(16, 36, 48, 0.92)"; ctx.strokeStyle = "#ffd166";
-    roundRect(ctx, 72, cy + 10, 576, 120, 18, true, true);
-    ctx.fillStyle = "#ffd166"; ctx.font = "900 24px sans-serif"; ctx.fillText(vis.botTitle || "", W / 2, cy + 56);
-    ctx.fillStyle = "#fff"; ctx.font = "800 24px sans-serif"; ctx.fillText(vis.botBody || "", W / 2, cy + 102);
+    roundRect(ctx, 64, cy + 10, 592, 120, 18, true, true);
+    ctx.fillStyle = "#ffd166"; drawFitLine(vis.botTitle || "", W / 2, cy + 52, 556, 23, 15, "900", "sans-serif");
+    ctx.fillStyle = "#fff"; drawWrappedBoxText(vis.botBody || "", W / 2, cy + 98, 556, 56, 22, 14, 2, "800", "sans-serif");
   } else if (k === "formula_stack") {
     const rows = vis.rows || [];
     ctx.fillStyle = "rgba(8, 22, 44, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
-    roundRect(ctx, 64, cy - 135, 592, 265, 22, true, true);
+    roundRect(ctx, 56, cy - 135, 608, 268, 22, true, true);
+    const padY = 18;
+    const slotH = (268 - padY * 2) / Math.max(1, rows.length);
     rows.forEach((rw, idx) => {
       ctx.fillStyle = idx === rows.length - 1 ? accent : "#ffffff";
-      ctx.font = `900 ${rw.length > 28 ? 24 : 30}px sans-serif`;
-      ctx.fillText(rw, W / 2, cy - 55 + idx * 72);
+      const ry = cy - 135 + padY + (idx + 0.5) * slotH;
+      drawWrappedBoxText(rw, W / 2, ry, 568, slotH - 6, 26, 15, 2, "900", "sans-serif");
     });
   } else if (k === "scan_list") {
     const items = vis.items || [];
     ctx.fillStyle = "rgba(18, 16, 36, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
-    roundRect(ctx, 64, cy - 140, 592, 275, 22, true, true);
-    ctx.fillStyle = accent; ctx.font = "900 26px sans-serif"; ctx.fillText(vis.title || "", W / 2, cy - 92);
+    roundRect(ctx, 56, cy - 140, 608, 278, 22, true, true);
+    ctx.fillStyle = accent; drawFitLine(vis.title || "", W / 2, cy - 102, 568, 25, 15, "900", "sans-serif");
+    const topY = cy - 74;
+    const slotH = 200 / Math.max(1, items.length);
     items.forEach((it, idx) => {
-      ctx.fillStyle = "#e2e8f0"; ctx.font = `800 ${it.length > 26 ? 22 : 25}px sans-serif`;
-      ctx.fillText(it, W / 2, cy - 34 + idx * 44);
+      ctx.fillStyle = "#e2e8f0";
+      drawWrappedBoxText(it, W / 2, topY + (idx + 0.5) * slotH, 568, slotH - 4, 22, 14, 2, "800", "sans-serif");
     });
   } else if (k === "trap_duel") {
     ctx.fillStyle = "rgba(42, 12, 24, 0.9)"; ctx.strokeStyle = "#ff2e63"; ctx.lineWidth = 3.5;
-    roundRect(ctx, 56, cy - 125, 290, 250, 22, true, true);
-    ctx.fillStyle = "#fda4af"; ctx.font = "900 21px sans-serif"; ctx.fillText(vis.lTitle || "", 201, cy - 75);
-    ctx.fillStyle = "#ff4d79"; ctx.font = `900 ${(vis.lBig || "").length > 9 ? 26 : 36}px sans-serif`; ctx.fillText(vis.lBig || "", 201, cy + 2);
-    ctx.fillStyle = "#fff"; ctx.font = "700 20px sans-serif"; ctx.fillText(vis.lSub || "", 201, cy + 68);
+    roundRect(ctx, 52, cy - 130, 294, 260, 22, true, true);
+    ctx.fillStyle = "#fda4af"; drawWrappedBoxText(vis.lTitle || "", 199, cy - 88, 264, 50, 20, 13, 2, "900", "sans-serif");
+    ctx.fillStyle = "#ff4d79"; drawWrappedBoxText(vis.lBig || "", 199, cy - 6, 264, 96, 30, 15, 3, "900", "sans-serif");
+    ctx.fillStyle = "#fff"; drawWrappedBoxText(vis.lSub || "", 199, cy + 82, 264, 68, 19, 13, 3, "700", "sans-serif");
 
     ctx.fillStyle = "rgba(6, 36, 28, 0.9)"; ctx.strokeStyle = "#34d399";
-    roundRect(ctx, 374, cy - 125, 290, 250, 22, true, true);
-    ctx.fillStyle = "#6ee7b7"; ctx.font = "900 21px sans-serif"; ctx.fillText(vis.rTitle || "", 519, cy - 75);
-    ctx.fillStyle = "#34d399"; ctx.font = `900 ${(vis.rBig || "").length > 9 ? 26 : 36}px sans-serif`; ctx.fillText(vis.rBig || "", 519, cy + 2);
-    ctx.fillStyle = "#fff"; ctx.font = "700 20px sans-serif"; ctx.fillText(vis.rSub || "", 519, cy + 68);
+    roundRect(ctx, 374, cy - 130, 294, 260, 22, true, true);
+    ctx.fillStyle = "#6ee7b7"; drawWrappedBoxText(vis.rTitle || "", 521, cy - 88, 264, 50, 20, 13, 2, "900", "sans-serif");
+    ctx.fillStyle = "#34d399"; drawWrappedBoxText(vis.rBig || "", 521, cy - 6, 264, 96, 30, 15, 3, "900", "sans-serif");
+    ctx.fillStyle = "#fff"; drawWrappedBoxText(vis.rSub || "", 521, cy + 82, 264, 68, 19, 13, 3, "700", "sans-serif");
   } else if (k === "ruler_bars") {
     ctx.fillStyle = "rgba(8, 22, 44, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
     roundRect(ctx, 64, cy - 135, 592, 265, 22, true, true);
     const bars = [
       { n: "inch", w: 120, v: vis.inch || "2.5cm", c: "#38bdf8" },
       { n: "foot", w: 240, v: vis.foot || "30cm", c: "#34d399" },
-      { n: "yard", w: 380, v: vis.yard || "91cm", c: "#ffd166" }
+      { n: "yard", w: 360, v: vis.yard || "91cm", c: "#ffd166" }
     ];
     bars.forEach((br, i) => {
       const y = cy - 92 + i * 74;
-      ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "900 22px sans-serif"; ctx.fillText(br.n, 92, y + 28);
+      ctx.textAlign = "left"; ctx.fillStyle = "#fff"; drawFitLine(br.n, 92, y + 28, 66, 22, 14, "900", "sans-serif");
       roundRect(ctx, 165, y, br.w, 38, 10, br.c, null);
-      ctx.fillStyle = accent; ctx.fillText(br.v, 175 + br.w, y + 27);
+      ctx.fillStyle = accent; drawFitLine(br.v, 175 + br.w, y + 27, Math.max(80, 636 - (175 + br.w)), 21, 13, "900", "sans-serif");
     });
   } else if (k === "scroll_grid") {
     ctx.fillStyle = "rgba(8, 22, 44, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
@@ -827,61 +916,64 @@ function drawVisScene(vis, prog, t, boxY, boxH) {
       roundRect(ctx, sx, sy, 62, 66, 10, true, true);
       ctx.fillStyle = "#fff"; ctx.font = "900 20px sans-serif"; ctx.fillText((i + 1) + "권", sx + 31, sy + 40);
     }
-    ctx.fillStyle = accent; ctx.font = "900 22px sans-serif"; ctx.fillText(vis.sub || "", W / 2, cy + 96);
+    ctx.fillStyle = accent; drawFitLine(vis.sub || "", W / 2, cy + 96, 556, 22, 14, "900", "sans-serif");
   } else if (k === "timeline") {
     const nodes = vis.nodes || ["A", "B", "C"];
     ctx.fillStyle = "rgba(8, 22, 44, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
-    roundRect(ctx, 64, cy - 125, 592, 245, 22, true, true);
-    drawNeonLine(130, cy - 16, 590, cy - 16, accent, 5);
+    roundRect(ctx, 56, cy - 125, 608, 250, 22, true, true);
+    drawNeonLine(126, cy - 36, 594, cy - 36, accent, 5);
+    const nCnt = nodes.length;
+    const stepSpan = nCnt > 1 ? 424 / (nCnt - 1) : 424;
+    const nodeMaxW = nCnt <= 1 ? 480 : Math.floor(stepSpan) - 14;
     nodes.forEach((nd, i) => {
-      const nx = 150 + i * 210;
-      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(nx, cy - 16, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "900 23px sans-serif"; ctx.fillText(nd, nx, cy + 36);
+      const nx = nCnt <= 1 ? W / 2 : 148 + i * stepSpan;
+      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(nx, cy - 36, 21, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      drawWrappedBoxText(nd, nx, cy + 20, nodeMaxW, 56, 21, 13, 2, "900", "sans-serif");
     });
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "800 22px sans-serif"; ctx.fillText(vis.foot || "", W / 2, cy + 90);
+    ctx.fillStyle = "#cbd5e1";
+    drawWrappedBoxText(vis.foot || "", W / 2, cy + 88, 568, 48, 21, 13, 2, "800", "sans-serif");
   } else if (k === "cipher_shift") {
     ctx.fillStyle = "rgba(8, 20, 38, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
     roundRect(ctx, 64, cy - 140, 592, 275, 22, true, true);
-    ctx.fillStyle = accent; ctx.font = "900 22px sans-serif";
-    ctx.fillText(vis.topLabel || "CIPHER SHIFT", W / 2, cy - 98);
+    ctx.fillStyle = accent; drawFitLine(vis.topLabel || "CIPHER SHIFT", W / 2, cy - 98, 556, 22, 14, "900", "sans-serif");
     ctx.fillStyle = "rgba(255,46,99,0.20)"; ctx.strokeStyle = "#ff4d79"; ctx.lineWidth = 2;
     roundRect(ctx, 90, cy - 78, 540, 52, 12, true, true);
     ctx.fillStyle = "#fecdd3";
-    ctx.font = `900 ${(vis.cipher || "").length > 26 ? 20 : 25}px monospace, sans-serif`;
-    ctx.fillText(vis.cipher || "", W / 2, cy - 44);
+    drawFitLine(vis.cipher || "", W / 2, cy - 44, 512, (vis.cipher || "").length > 26 ? 20 : 25, 13, "900", "monospace, sans-serif");
     ctx.fillStyle = "#ffd166"; ctx.font = "900 22px sans-serif";
     ctx.fillText(vis.arrow || "▼", W / 2, cy + 4);
     ctx.fillStyle = "rgba(16,185,129,0.22)"; ctx.strokeStyle = "#34d399";
     roundRect(ctx, 90, cy + 20, 540, 54, 12, true, true);
     ctx.fillStyle = "#6ee7b7";
-    ctx.font = `900 ${(vis.plain || "").length > 26 ? 21 : 26}px monospace, sans-serif`;
-    ctx.fillText(vis.plain || "", W / 2, cy + 56);
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "800 20px sans-serif";
-    ctx.fillText(vis.foot || "", W / 2, cy + 108);
+    drawFitLine(vis.plain || "", W / 2, cy + 56, 512, (vis.plain || "").length > 26 ? 21 : 26, 13, "900", "monospace, sans-serif");
+    ctx.fillStyle = "#cbd5e1";
+    drawFitLine(vis.foot || "", W / 2, cy + 108, 556, 20, 13, "800", "sans-serif");
   } else if (k === "number_line") {
     ctx.fillStyle = "rgba(8, 22, 42, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
-    roundRect(ctx, 64, cy - 135, 592, 265, 22, true, true);
-    ctx.fillStyle = accent; ctx.font = "900 25px sans-serif";
-    ctx.fillText(vis.title || "수직선", W / 2, cy - 88);
+    roundRect(ctx, 56, cy - 135, 608, 265, 22, true, true);
+    ctx.fillStyle = accent;
+    drawFitLine(vis.title || "수직선", W / 2, cy - 88, 568, 25, 15, "900", "sans-serif");
     drawNeonLine(104, cy - 6, 616, cy - 6, "#38bdf8", 5);
     const pts = vis.points || [];
     const n = pts.length;
+    const ptMaxW = n <= 1 ? 300 : Math.max(96, Math.floor(440 / (n - 1)) - 10);
     pts.forEach((pt, i) => {
       const px = n <= 1 ? W / 2 : 140 + (i / (n - 1)) * 440;
       const col = pt.col || accent;
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, cy - 6, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff"; ctx.font = "900 22px sans-serif";
-      ctx.fillText(pt.val || "", px, cy - 36);
-      ctx.fillStyle = col; ctx.font = "800 17px sans-serif";
-      ctx.fillText(pt.label || "", px, cy + 36);
+      ctx.fillStyle = "#ffffff";
+      drawFitLine(pt.val || "", px, cy - 36, ptMaxW, 22, 13, "900", "sans-serif");
+      ctx.fillStyle = col;
+      drawFitLine(pt.label || "", px, cy + 36, ptMaxW, 17, 11, "800", "sans-serif");
     });
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "800 21px sans-serif";
-    ctx.fillText(vis.foot || "", W / 2, cy + 94);
+    ctx.fillStyle = "#cbd5e1";
+    drawFitLine(vis.foot || "", W / 2, cy + 94, 568, 21, 13, "800", "sans-serif");
   } else if (k === "rod_grid") {
     ctx.fillStyle = "rgba(8, 22, 42, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
     roundRect(ctx, 56, cy - 145, 608, 285, 22, true, true);
-    ctx.fillStyle = accent; ctx.font = "900 24px sans-serif";
-    ctx.fillText(vis.title || "계산판 격자", W / 2, cy - 104);
+    ctx.fillStyle = accent;
+    drawFitLine(vis.title || "계산판 격자", W / 2, cy - 104, 568, 24, 15, "900", "sans-serif");
     const cells = (vis.cells || []).slice(0, 4);
     cells.forEach((c, i) => {
       const col = i % 2, row = Math.floor(i / 2);
@@ -889,21 +981,17 @@ function drawVisScene(vis, prog, t, boxY, boxH) {
       const colHex = c.col || accent;
       ctx.fillStyle = "rgba(14, 30, 52, 0.9)"; ctx.strokeStyle = colHex; ctx.lineWidth = 2.5;
       roundRect(ctx, gx, gy, 278, 78, 14, true, true);
-      ctx.fillStyle = "#cbd5e1"; ctx.font = "700 15px sans-serif";
-      ctx.fillText(c.top || "", gx + 139, gy + 21);
-      ctx.fillStyle = colHex;
-      ctx.font = `900 ${(c.big || "").length > 10 ? 20 : 25}px sans-serif`;
-      ctx.fillText(c.big || "", gx + 139, gy + 49);
-      ctx.fillStyle = "#e2e8f0"; ctx.font = "700 14px sans-serif";
-      ctx.fillText(c.sub || "", gx + 139, gy + 70);
+      ctx.fillStyle = "#cbd5e1"; drawFitLine(c.top || "", gx + 139, gy + 21, 256, 15, 11, "700", "sans-serif");
+      ctx.fillStyle = colHex; drawFitLine(c.big || "", gx + 139, gy + 49, 256, (c.big || "").length > 10 ? 20 : 25, 13, "900", "sans-serif");
+      ctx.fillStyle = "#e2e8f0"; drawFitLine(c.sub || "", gx + 139, gy + 70, 256, 14, 11, "700", "sans-serif");
     });
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "800 19px sans-serif";
-    ctx.fillText(vis.foot || "", W / 2, cy + 122);
+    ctx.fillStyle = "#cbd5e1";
+    drawFitLine(vis.foot || "", W / 2, cy + 122, 568, 19, 13, "800", "sans-serif");
   } else if (k === "degree_ladder") {
     ctx.fillStyle = "rgba(8, 22, 42, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
     roundRect(ctx, 56, cy - 145, 608, 285, 22, true, true);
-    ctx.fillStyle = accent; ctx.font = "900 24px sans-serif";
-    ctx.fillText(vis.title || "단계별 계단", W / 2, cy - 104);
+    ctx.fillStyle = accent;
+    drawFitLine(vis.title || "단계별 계단", W / 2, cy - 104, 568, 24, 15, "900", "sans-serif");
     const steps = (vis.steps || []).slice(0, 4);
     steps.forEach((st, i) => {
       const sy = cy - 84 + i * 48;
@@ -911,23 +999,22 @@ function drawVisScene(vis, prog, t, boxY, boxH) {
       ctx.fillStyle = st.ok ? "rgba(6, 36, 28, 0.9)" : "rgba(42, 12, 24, 0.9)";
       ctx.strokeStyle = colHex; ctx.lineWidth = 2.2;
       roundRect(ctx, 74, sy, 572, 40, 12, true, true);
-      ctx.textAlign = "left"; ctx.fillStyle = "#ffffff"; ctx.font = "800 18px sans-serif";
-      ctx.fillText(st.label || "", 90, sy + 26);
-      ctx.textAlign = "right"; ctx.fillStyle = colHex; ctx.font = "900 18px sans-serif";
-      ctx.fillText(st.status || "", 630, sy + 26);
+      ctx.textAlign = "left"; ctx.fillStyle = "#ffffff";
+      drawFitLine(st.label || "", 90, sy + 26, 396, 18, 13, "800", "sans-serif");
+      ctx.textAlign = "right"; ctx.fillStyle = colHex;
+      drawFitLine(st.status || "", 630, sy + 26, 132, 18, 12, "900", "sans-serif");
     });
     ctx.textAlign = "center";
-    ctx.fillStyle = "#ffd166"; ctx.font = "800 19px sans-serif";
-    ctx.fillText(vis.foot || "", W / 2, cy + 124);
+    ctx.fillStyle = "#ffd166";
+    drawFitLine(vis.foot || "", W / 2, cy + 124, 568, 19, 13, "800", "sans-serif");
   } else if (k === "coord_plane") {
     ctx.fillStyle = "rgba(8, 22, 42, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4;
     roundRect(ctx, 56, cy - 145, 608, 285, 22, true, true);
-    ctx.fillStyle = accent; ctx.font = "900 22px sans-serif";
-    ctx.fillText(vis.title || "좌표평면", W / 2, cy - 110);
+    ctx.fillStyle = accent;
+    drawFitLine(vis.title || "좌표평면", W / 2, cy - 110, 568, 22, 14, "900", "sans-serif");
 
     const ox = W / 2, oy = cy - 4;
     const ux = 48, uy = 28;
-    // Grid lines
     ctx.strokeStyle = "rgba(148, 163, 184, 0.14)"; ctx.lineWidth = 1;
     for (let gx = -4; gx <= 4; gx++) {
       ctx.beginPath(); ctx.moveTo(ox + gx * ux, oy - 86); ctx.lineTo(ox + gx * ux, oy + 86); ctx.stroke();
@@ -935,7 +1022,6 @@ function drawVisScene(vis, prog, t, boxY, boxH) {
     for (let gy = -2; gy <= 2; gy++) {
       ctx.beginPath(); ctx.moveTo(ox - 215, oy - gy * uy); ctx.lineTo(ox + 215, oy - gy * uy); ctx.stroke();
     }
-    // Axes
     drawNeonLine(ox - 220, oy, ox + 220, oy, "#94a3b8", 2.5);
     drawNeonLine(ox, oy - 90, ox, oy + 90, "#94a3b8", 2.5);
     ctx.fillStyle = "#cbd5e1"; ctx.font = "800 16px sans-serif";
@@ -978,21 +1064,20 @@ function drawVisScene(vis, prog, t, boxY, boxH) {
       const pcol = pt.col || accent;
       ctx.fillStyle = pcol; ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#040812"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "#ffffff"; ctx.font = "900 16px sans-serif";
-      ctx.fillText(pt.label || "", px, py + ((pt.y || 0) >= 0 ? -14 : 24));
+      ctx.fillStyle = "#ffffff";
+      drawFitLine(pt.label || "", px, py + ((pt.y || 0) >= 0 ? -14 : 24), 160, 16, 11, "900", "sans-serif");
     });
 
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "800 18px sans-serif";
-    ctx.fillText(vis.foot || "", W / 2, cy + 122);
+    ctx.fillStyle = "#cbd5e1";
+    drawFitLine(vis.foot || "", W / 2, cy + 122, 568, 18, 12, "800", "sans-serif");
   } else {
     // summary
     ctx.fillStyle = "rgba(6, 22, 34, 0.92)"; ctx.strokeStyle = accent; ctx.lineWidth = 4.5;
-    roundRect(ctx, 64, cy - 110, 592, 220, 24, true, true);
+    roundRect(ctx, 56, cy - 115, 608, 230, 24, true, true);
     ctx.fillStyle = accent;
-    ctx.font = `900 ${(vis.big || "").length > 18 ? 30 : 38}px sans-serif`;
-    ctx.fillText(vis.big || curEp().title, W / 2, cy - 12);
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 24px sans-serif";
-    ctx.fillText(vis.foot || "", W / 2, cy + 52);
+    drawWrappedBoxText(vis.big || curEp().title, W / 2, cy - 26, 564, 96, (vis.big || "").length > 18 ? 30 : 36, 18, 2, "900", "sans-serif");
+    ctx.fillStyle = "#ffffff";
+    drawWrappedBoxText(vis.foot || "", W / 2, cy + 56, 564, 68, 23, 15, 2, "800", "sans-serif");
   }
   ctx.restore();
 }
@@ -1014,37 +1099,35 @@ function renderFrame(t) {
 
   if (viewMode === "REALITY_AR") {
     drawInstructorPlate(0, 0, W, H, t);
-    drawVisScene(beat.vis, prog, t, 420, 560);
+    drawVisScene(beat.vis, prog, t, 390, 550);
   } else if (viewMode === "DUAL_ANALYSIS") {
-    drawInstructorPlate(0, 0, W, 460, t);
-    ctx.fillStyle = "#06111c"; ctx.fillRect(0, 460, W, H - 460);
-    drawNeonLine(0, 460, W, 460, lv.accent, 5);
-    ctx.fillStyle = lv.accent; ctx.font = "900 21px sans-serif"; ctx.textAlign = "left";
-    ctx.fillText("🧪 확대 판서 분석실 · EP." + ep.ep + " " + ep.title, 40, 502);
-    drawVisScene(beat.vis, prog, t, 500, 420);
+    drawInstructorPlate(0, 0, W, 404, t);
+    ctx.fillStyle = "#06111c"; ctx.fillRect(0, 404, W, H - 404);
+    drawNeonLine(0, 404, W, 404, lv.accent, 5);
+    ctx.fillStyle = lv.accent; ctx.textAlign = "left";
+    drawFitLine("🧪 확대 판서 분석실 · EP." + ep.ep + " " + ep.title, 36, 438, W - 72, 20, 13, "900", "sans-serif");
+    drawVisScene(beat.vis, prog, t, 452, 380);
     lv.checklist.forEach((chk, i) => {
-      ctx.fillStyle = "#cbd5e1"; ctx.font = "800 21px sans-serif"; ctx.textAlign = "left";
-      ctx.fillText("✔ " + chk, 46, 892 + i * 36);
+      ctx.fillStyle = "#cbd5e1"; ctx.textAlign = "left";
+      drawFitLine("✔ " + chk, 36, 868 + i * 36, W - 72, 20, 13, "800", "sans-serif");
     });
   } else {
     drawPure3DBackdrop(t, lv.accent);
-    drawVisScene(beat.vis, prog, t, 260, 680);
+    drawVisScene(beat.vis, prog, t, 250, 660);
   }
 
   ctx.save();
   ctx.fillStyle = "rgba(6, 12, 24, 0.90)";
   ctx.strokeStyle = lv.accent;
   ctx.lineWidth = 2.5;
-  roundRect(ctx, 40, 1020, W - 80, 106, 18, true, true);
+  roundRect(ctx, 32, 998, W - 64, 146, 18, true, true);
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
-  ctx.font = `900 ${beat.sub.length > 26 ? 23 : 26}px 'Malgun Gothic', sans-serif`;
-  ctx.fillText(beat.sub, W / 2, 1082);
+  drawWrappedBoxText(beat.sub || "", W / 2, 1071, 616, 130, 25, 16, 4, "900", "'Malgun Gothic', sans-serif");
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#94a3b8";
-  ctx.font = "800 20px 'Malgun Gothic', sans-serif";
-  ctx.fillText(`@리얼리티일타_수학 · EP.${ep.ep} ${ep.title} · ${lv.badge}`, 44, 1178);
+  drawFitLine(`@리얼리티일타_수학 · EP.${ep.ep} ${ep.title} · ${lv.badge}`, 36, 1184, W - 72, 19, 13, "800", "'Malgun Gothic', sans-serif");
   ctx.restore();
 }
 

@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🌿 Math Green Story 전편 (32편) — 0원 수학 쇼츠 스튜디오</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#07130f;color:#ecfdf5;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:rgba(6,28,20,0.94);border-bottom:1px solid rgba(52,211,153,0.28);position:sticky;top:0;z-index:20}
+.brand{font-weight:900;font-size:18px;color:#34d399;display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7}
+.btn{cursor:pointer;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:800;background:#10b981;color:#052217;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.92;transform:translateY(-1px)}
+.btn.sec{background:rgba(255,255,255,0.08);color:#ecfdf5;border:1px solid rgba(255,255,255,0.16)}
+.btn.gold{background:#fbbf24;color:#1e1b08}
+.btn.active{outline:2px solid #fbbf24;background:#059669;color:#fff}
+.studio-wrap{max-width:1360px;margin:0 auto;padding:20px;display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+@media(max-width:960px){.studio-wrap{grid-template-columns:1fr}}
+.player-col{background:rgba(10,34,24,0.88);border:1px solid rgba(52,211,153,0.28);border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:76px}
+.canvas-shell{width:324px;height:576px;border-radius:22px;overflow:hidden;border:3px solid rgba(52,211,153,0.45);box-shadow:0 20px 50px rgba(0,0,0,0.55);background:#000}
+canvas{width:100%;height:100%;display:block}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.panel{background:rgba(10,34,24,0.78);border:1px solid rgba(52,211,153,0.24);border-radius:18px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;color:#fbbf24;margin-bottom:10px}
+.orig-box{background:rgba(252,250,242,0.06);border-left:5px solid #5b9bd5;padding:14px 16px;border-radius:8px;line-height:1.72;font-size:14px;color:#d1fae5;white-space:pre-line}
+.scene-item{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);margin-bottom:8px;cursor:pointer}
+.scene-item:hover{border-color:#34d399}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:12px}
+.ep-card{background:rgba(255,255,255,0.04);border:1px solid rgba(52,211,153,0.22);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.ep-card:hover{border-color:#fbbf24;transform:translateY(-2px)}
+.ep-card.current{border-color:#fbbf24;background:rgba(251,191,36,0.08)}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+input.search,input.edit-inp{background:rgba(0,0,0,0.35);border:1px solid rgba(52,211,153,0.35);color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;width:100%}
+.status{font-size:12px;color:#6ee7b7;min-height:18px;text-align:center}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">🌿 명품수학 중1(상) Math Green Story 전편 32편 <span class="pill">0원 제작 · 1080×1920 60fps</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec" href="shorts-studio-hub.html">🏠 전체 쇼츠 허브</a></div>
+</div>
+
+<div class="studio-wrap">
+  <div class="player-col">
+    <div class="canvas-shell"><canvas id="shortsCanvas"></canvas></div>
+    <input id="seekBar" type="range" min="0" max="30" step="0.1" value="0" style="width:100%;accent-color:#fbbf24">
+    <div class="ctrl-row">
+      <button id="playBtn" class="btn">⏸ 일시정지</button>
+      <button id="restartBtn" class="btn sec">↺ 처음</button>
+      <button id="safeBtn" class="btn sec">📐 SafeZone</button>
+      <button id="sfxBtn" class="btn sec">🔊 효과음 ON</button>
+      <button id="ttsBtn" class="btn sec">🎙 음성 OFF</button>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn sec skin-btn active" data-skin="greenboard">🌿 그린보드</button>
+      <button class="btn sec skin-btn" data-skin="paper">📝 교과서</button>
+      <button class="btn sec skin-btn" data-skin="neon">🌌 3D 네온</button>
+    </div>
+    <button id="recBtn" class="btn gold" style="width:100%">⬇ 현재 편 60fps .webm 무료 저장</button>
+    <div id="statusMsg" class="status">EP.20 방정식의 이해 (샘플) 로드됨</div>
+    <div class="panel" style="width:100%;margin-top:4px;margin-bottom:0;padding:12px">
+      <div style="font-size:12px;color:#fbbf24;font-weight:800;margin-bottom:6px">📖 선택된 원문 (책 <span id="origPage">154–155</span>쪽)</div>
+      <div id="origText" class="orig-box" style="max-height:190px;overflow:auto;font-size:12px"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>📚 단원별 Math Green Story 32편 선택 (즉시 재생 · 개별 HTML 열기)</h2>
+      <div class="filter-bar">
+        <button class="btn unit-btn active" data-unit="all">전체 (32)</button>
+        <button class="btn sec unit-btn" data-unit="1">1. 집합과 자연수 (11)</button>
+        <button class="btn sec unit-btn" data-unit="2">2. 정수와 유리수 (6)</button>
+        <button class="btn sec unit-btn" data-unit="3">3. 문자와 식 (8)</button>
+        <button class="btn sec unit-btn" data-unit="4">4. 함수와 그래프 (7)</button>
+      </div>
+      <input id="searchBox" class="search" placeholder="제목, 한자, 수학자(페르마/유클리드/데카르트/산목...) 검색">
+    </div>
+    <div id="cardGrid" class="grid-cards"></div>
+  </div>
+</div>
+
+<script>
+// Auto-generated from 중등수학1(상)응용편.pdf — 32 Math Green Story Episodes
+window.MGS_STORIES = [
+  {
+    "id": "mgs-01",
+    "slug": "mgs-01-set-meaning",
+    "epNo": "01",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "11",
+    "pdfPages": [
+      12
+    ],
+    "title": "집합의 이해",
+    "hookTitle": "수학 '집합(集合)'은 원래 일상 단어였다?!",
+    "badge": "集合 · 모일 집",
+    "etymology": "集(모을 집) + 合(합할 합)",
+    "duration": 26,
+    "visualType": "venn_set",
+    "visualData": {
+      "mode": "basic",
+      "labelA": "명확한 기준 A",
+      "items": [
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "badItem": "예쁜 수(?)"
+    },
+    "originalText": "‘집합’은 한자 集合의 음역이다. 집합이라는 용어는 수학에서 만들어진 것이 아니라, 일상적으로 흔히 사용되는 어휘이다.\n集(집)에는 ‘모으다 또는 모이다’의 뜻이 있다. 合(합)에는 ‘모이다 또는 합하다’의 뜻이 있다. 그래서 집합은, 일상적으로는, ‘한 군데로 모임 또는 한 군데로 모음’이란 뜻으로 사용된다.\n이런 의미로 쓰이던 집합이라는 용어가 수학 분야로 와서는, 대체로 ‘범위가 확정된 어떤 것들의 모임’이라는 뜻으로, 다소 변형되어 사용되고 있는 것이다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "운동장 집합?! 수학 '집합'의 정체",
+        "lines": [
+          "학교 운동장 '집합!' 그 말 맞습니다",
+          "원래 수학 전용어가 아니라 일상어였다!"
+        ],
+        "keyFormula": "集合 = 한 군데로 모임",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 12.5,
+        "phase": "ETYMOLOGY",
+        "headline": "한자 集(집) + 合(합) 분해",
+        "lines": [
+          "集(집) : 모으다 · 모이다",
+          "合(합) : 합하다 · 모이다"
+        ],
+        "keyFormula": "集 + 合 → 모음",
+        "sfx": "tick"
+      },
+      {
+        "start": 12.5,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "수학으로 오며 붙은 단 하나의 조건!",
+        "lines": [
+          "그냥 모임 ❌ → '범위가 확정된' 모임 ⭕",
+          "'예쁜 수'(❌) vs '10보다 작은 짝수'(⭕)"
+        ],
+        "keyFormula": "{2, 4, 6, 8}  (명확한 기준)",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "1초 요약: 집합 = 기준이 칼같은 모임",
+        "lines": [
+          "누가 봐도 OX가 똑같아야 집합!",
+          "다음 편: 원소가 0개인 공집합의 비밀"
+        ],
+        "keyFormula": "명확한 모임 = 집합(Set)",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-02",
+    "slug": "mgs-02-empty-set",
+    "epNo": "02",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "11",
+    "pdfPages": [
+      12
+    ],
+    "title": "공집합의 이해",
+    "hookTitle": "아무것도 없는데 왜 집합이야? 공집합(∅)",
+    "badge": "空集合 · empty set",
+    "etymology": "空(비어 있을 공) + 集合 = empty set",
+    "duration": 26,
+    "visualType": "venn_set",
+    "visualData": {
+      "mode": "empty",
+      "labelA": "공집합 ∅",
+      "items": []
+    },
+    "originalText": "‘공집합’은 한자 空集合의 음역이다. 空(공)에는 ‘비(어 있)다’의 뜻이 있다. 즉, 공집합에는 ‘빈 집합’의 뜻이 있다. 원소를 하나도 갖지 않은 집합은 바로 ‘비어 있는 집합’이므로 ‘공집합’을 사용한 것으로 보인다.\n공집합을 영어로는 empty set이라고 한다. empty에는 ‘빈’의 뜻이, set에는 집합의 뜻이 있으므로, empty set에는 ‘빈 집합’이라 할 수 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "원소가 0개여도 '집합'이라고?!",
+        "lines": [
+          "텅 빈 상자도 상자인 것처럼",
+          "원소가 0개인 빈 바구니 = 공집합!"
+        ],
+        "keyFormula": "∅ = {  }  (원소 0개)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 12.5,
+        "phase": "ETYMOLOGY",
+        "headline": "공집합 = 空(빌 공) + 集合",
+        "lines": [
+          "空(공): '비어 있다' (空手, 공백)",
+          "말 그대로 '텅 빈 집합'이라는 뜻!"
+        ],
+        "keyFormula": "空 + 集合 = 빈 집합",
+        "sfx": "tick"
+      },
+      {
+        "start": 12.5,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "영어로는 직관 그 자체: empty set",
+        "lines": [
+          "empty(빈) + set(집합) = empty set",
+          "예: 1보다 작은 자연수의 모임 = ∅"
+        ],
+        "keyFormula": "n(∅) = 0",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "주의! {∅}은 공집합이 아니다!",
+        "lines": [
+          "∅을 원소로 1개 가진 집합이므로 n({∅})=1",
+          "진짜 빈 바구니만 ∅ 또는 { } !"
+        ],
+        "keyFormula": "∅ ≠ {∅}",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-03",
+    "slug": "mgs-03-union-set",
+    "epNo": "03",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "14",
+    "pdfPages": [
+      15
+    ],
+    "title": "합집합의 이해",
+    "hookTitle": "합집합이 왜 영어로 Union(연합)일까?",
+    "badge": "合集合 · Union",
+    "etymology": "合(합할 합) + 集合 = union(聯合)",
+    "duration": 26,
+    "visualType": "venn_set",
+    "visualData": {
+      "mode": "union",
+      "labelA": "집합 A",
+      "labelB": "집합 B"
+    },
+    "originalText": "‘합집합’은 한자 合集合의 음역이다. 合(합)에는 ‘합하다’, ‘여럿을 한데 모으다’의 뜻이 있다. 따라서, 合集合에는 ‘여러 집합을 합해서 만든 집합’의 뜻이 있다.\n즉, 합집합에는 ‘집합의 합’이라는 의미가 있다. 수학에서는 두 개 이상의 집합의 원소 모두로 된 새로운 집합을 합집합이라고 한다. 이때 이 집합은 두 개 이상의 집합이 합해서 생긴 집합이라고 할 수 있다. 이런 이유에서 ‘합집합’이라 한 것으로 보인다.\n합집합을 영어로는 ‘union’ 또는 ‘sum of sets’이라고 한다. union에는 본래 ‘연합(聯合)’의 뜻이 있다. 합집합은 두 개 이상의 집합이 연합한 것이라는 의미에서 이런 용어를 사용한 것으로 보인다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "집합+집합, 왜 Union이라 부를까?",
+        "lines": [
+          "A ∪ B 기호 속 ∪는 바로 Union의 U!",
+          "유럽연합(EU)처럼 두 집합이 동맹을 맺다!"
+        ],
+        "keyFormula": "A ∪ B  (Union)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13,
+        "phase": "ETYMOLOGY",
+        "headline": "합집합 = 合(여럿을 한데 모으다)",
+        "lines": [
+          "두 개 이상의 집합 원소를 전부 합친",
+          "'집합의 합' → 한자로 合集合"
+        ],
+        "keyFormula": "合集合 = sum of sets",
+        "sfx": "tick"
+      },
+      {
+        "start": 13,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "영어 union = 본래 '연합(聯合)'",
+        "lines": [
+          "서로 다른 집합 A와 B가 연합하여",
+          "원소 모두를 품는 새로운 집합 탄생!"
+        ],
+        "keyFormula": "A ∪ B = {x | x∈A 또는 x∈B}",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "기억법: 컵 ∪ = 다 담아 마신다!",
+        "lines": [
+          "교집합 ∩은 겹치는 것만, 합집합 ∪은 전부!",
+          "중복 원소는 1번만 쓰는 센스!"
+        ],
+        "keyFormula": "∪ = 다 모으는 연합 컵!",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-04",
+    "slug": "mgs-04-mersenne-prime",
+    "epNo": "04",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "15",
+    "pdfPages": [
+      16
+    ],
+    "title": "메르센 소수",
+    "hookTitle": "책 2,616페이지를 꽉 채우는 단 1개의 소수?!",
+    "badge": "2ⁿ-1 · 메르센 소수",
+    "etymology": "마랭 메르센 (17세기 프랑스 수도사·수학자)",
+    "duration": 28,
+    "visualType": "mersenne_tower",
+    "visualData": {
+      "digits": "9,808,358",
+      "pages": "2,616",
+      "nth": "44th",
+      "examples": [
+        "2²-1=3",
+        "2³-1=7",
+        "2⁵-1=31"
+      ]
+    },
+    "originalText": "커티스 쿠퍼와 스티븐 분은 9,808,358자리의 소수를 찾아냈다.\n공식적으로 44번째 메르센 소수로 알려진 이 수는 시각적으로 보여 주기 위해서는 1페이지당, 10진수 75개 자리의 수를 50줄씩 쓴 2,616페이지가 필요하다고 한다.\n39번째 메르센 소수와 44번째 메르센 소수 사이에는 아직 발견되지 않은 다른 메르센 소수가 있는지는 아직 알려지지 않고 있다. 따라서, 순서들은 언제라도 바뀔 수도 있다.\n메르센 소수는 17세기에 살았던 프랑스의 수학자겸 수도사인 마랭 메르센의 이름에서 비롯된 것으로 n이 소수일 때 2^n-1이 소수가 되는 경우를 지칭하는 것이다.\n소수는 1과 그 수 자신으로만 나눌 수 있는 정수로 이를테면 2, 3, 5, 7, 11 등이 소수이다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "숫자 하나 적는 데 책 2,616페이지?!",
+        "lines": [
+          "1쪽에 3,750자리씩 빽빽이 적어도",
+          "무려 9,808,358자리 거대 소수!"
+        ],
+        "keyFormula": "9,808,358자리 = 2,616쪽",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "CONCEPT",
+        "headline": "17세기 수도사 메르센의 공식 2ⁿ-1",
+        "lines": [
+          "n이 소수일 때 2ⁿ-1 꼴의 소수!",
+          "n=2 → 3, n=3 → 7, n=5 → 31 (전부 소수!)"
+        ],
+        "keyFormula": "Mₙ = 2ⁿ - 1",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 22,
+        "phase": "STORY",
+        "headline": "쿠퍼 & 분이 찾은 44번째 메르센 소수",
+        "lines": [
+          "39번째~44번째 사이 빈자리가 있을 수도!",
+          "그래서 지금도 컴퓨터로 새 소수를 탐색 중"
+        ],
+        "keyFormula": "소수: 2, 3, 5, 7, 11...",
+        "sfx": "chime"
+      },
+      {
+        "start": 22,
+        "end": 28,
+        "phase": "OUTRO",
+        "headline": "함정 주의: n이 소수여도 2¹¹-1은 합성수!",
+        "lines": [
+          "2¹¹-1 = 2047 = 23 × 89 (예외!)",
+          "직접 검증해야 메르센 소수 탄생!"
+        ],
+        "keyFormula": "2ⁿ-1 중 진짜 소수만 메르센!",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-05",
+    "slug": "mgs-05-fermat-last-theorem",
+    "epNo": "05",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "19",
+    "pdfPages": [
+      20
+    ],
+    "title": "페르마의 정리에 얽힌 일화",
+    "hookTitle": "\"여백이 좁아 안 적는다\" 350년 인류 낚시 사건!",
+    "badge": "350년 난제 · xⁿ+yⁿ=zⁿ",
+    "etymology": "페르마(1637) → 앤드류 와일즈(1994 증명)",
+    "duration": 29,
+    "visualType": "fermat_margin",
+    "visualData": {
+      "yearStart": 1637,
+      "yearEnd": 1994,
+      "span": 350
+    },
+    "originalText": "페르마는 수학을 혼자 공부했고, 또 어려운 문제를 여럿 남긴 것으로 유명하다. 대표적인 것이 ‘페르마의 마지막 정리’로 “x^n+y^n=z^n(단, n은 3 이상의 자연수)를 만족하는 정수 x, y, z는 존재하지 않는다.”는 것이다.\n페르마는 또한 자신의 책 귀퉁이에 ‘나는 경이적인 방법으로 이 정리를 증명했다. 그렇지만 여백이 너무 좁아 적지는 않겠다.’라는 메모를 남겼다.\n쉬운 듯 해보이면서도 절대 풀리지 않았던 이 ‘마지막’ 정리를 당대 수학자들이 모두 도전을 했었고 증명해보려고 노력했지만 모두 실패했다. 프랑스 정부도 이 문제를 증명하는 수학자에게 거액의 현상금을 걸기도 했다.\n그러다가 이 문제가 발견된 지 약 350년이 지난 1994년, 영국의 수학자 엔드류 와일즈에 의해 증명되었다.\n1990년대에는 뉴욕 지하철에서는 이러한 낙서가 발견되기도 했다고 한다.\n‘나는 페르마의 마지막 정리를 경이적인 방법으로 증명했다. 그러나 지금 지하철이 오고 있어 여기에 적을 시간이 없다!’",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "수학사 최대 어그로: \"여백이 좁아서...\"",
+        "lines": [
+          "책 귀퉁이 메모 한 줄 때문에",
+          "전 세계 천재들이 350년간 밤을 새웠다!"
+        ],
+        "keyFormula": "xⁿ + yⁿ = zⁿ  (n ≥ 3 정수해 ∅)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14.5,
+        "phase": "STORY",
+        "headline": "n=2 피타고라스(3²+4²=5²)는 되는데 왜?",
+        "lines": [
+          "n=3 이상은 아무리 찾아도 해가 0개!",
+          "프랑스 정부 현상금에도 천재들 전원 실패"
+        ],
+        "keyFormula": "350년간 미해결 난제!",
+        "sfx": "tick"
+      },
+      {
+        "start": 14.5,
+        "end": 22.5,
+        "phase": "CONCEPT",
+        "headline": "1994년 영국 앤드류 와일즈 마침내 증명!",
+        "lines": [
+          "무려 현대 타원곡선 이론을 총동원한",
+          "100여 쪽 논문으로 350년 만에 종결!"
+        ],
+        "keyFormula": "1994 Andrew Wiles → Q.E.D.",
+        "sfx": "chime"
+      },
+      {
+        "start": 22.5,
+        "end": 29,
+        "phase": "OUTRO",
+        "headline": "뉴욕 지하철 레전드 낙서 패러디",
+        "lines": [
+          "\"경이적인 증명을 찾았다. 다만",
+          "지금 지하철이 와서 못 적겠다!\""
+        ],
+        "keyFormula": "페르마 밈의 원조 😂",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-06",
+    "slug": "mgs-06-common-multiple",
+    "epNo": "06",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "22",
+    "pdfPages": [
+      23
+    ],
+    "title": "공배수의 이해",
+    "hookTitle": "공배수는 '공통 배수'의 줄임말이 아니다?!",
+    "badge": "公倍數 · Common Multiple",
+    "etymology": "公(관계할 공) + 倍數 ≠ 共通(공통)",
+    "duration": 27,
+    "visualType": "multiple_divisor_grid",
+    "visualData": {
+      "mode": "lcm",
+      "a": 4,
+      "b": 6,
+      "listA": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "listB": [
+        6,
+        12,
+        18,
+        24
+      ],
+      "common": [
+        12,
+        24
+      ]
+    },
+    "originalText": "‘공배수’는 한자 公倍數의 음역이다.\n공배수는 공통 배수를 줄인 것처럼 보이지만, ‘공통’이 한자로 共通이므로, 공배수는 共通 倍數를 줄인 것은 아니라고 할 수 있다.\n사실상 공약수는 둘 이상의 수 또는 식에서, 각각의 수 또는 식의 배수 중 같은 것을 의미한다. 이와 같이 둘 이상의 수 또는 식에 관계된다는 점에서 공(公)을 사용한 것으로 보인다.\n그런데 같은 의미로 ‘共通(공통)’을 사용할 수도 있다. 따라서, 公倍數는 어떤 의미에서는 공통 배수라고 할 수도 있다.\n실제로, 공배수를 영어로는 common multiple이라고 하는데, common이 ‘공통’의 뜻이고, multiple이 ‘배수’이므로, common multiple은 바로 공통 배수를 의미한다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "'공배수'가 공통+배수의 줄임말 아니라고?",
+        "lines": [
+          "'공통'은 한자로 共通 (다를 통·같이 통)",
+          "그런데 공배수의 한자는 公倍數! 왜 公일까?"
+        ],
+        "keyFormula": "公倍數  vs  共通(공통)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "ETYMOLOGY",
+        "headline": "공(公) = 둘 이상에 두루 관계된다!",
+        "lines": [
+          "4의 배수: 4, 8, 12, 16, 20, 24...",
+          "6의 배수: 6, 12, 18, 24... → 함께 걸리는 12, 24!"
+        ],
+        "keyFormula": "공배수 = {12, 24, 36, ...}",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21,
+        "phase": "CONCEPT",
+        "headline": "영어에선 대놓고 common multiple!",
+        "lines": [
+          "common(공통) + multiple(배수)",
+          "결국 의미상 공통 배수로 통한다!"
+        ],
+        "keyFormula": "Common Multiple",
+        "sfx": "chime"
+      },
+      {
+        "start": 21,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "꿀팁: 공배수는 최소공배수의 배수!",
+        "lines": [
+          "12의 배수만 찾으면 끝없이 공배수 완성!",
+          "(교과서 22쪽 '공약수' 오타 주의 포인트까지 체크)"
+        ],
+        "keyFormula": "공배수 = LCM의 배수",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-07",
+    "slug": "mgs-07-common-divisor",
+    "epNo": "07",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "23",
+    "pdfPages": [
+      24
+    ],
+    "title": "공약수의 이해",
+    "hookTitle": "공약수(公約數)는 영어 Common Divisor와 짝꿍!",
+    "badge": "公約數 · Common Divisor",
+    "etymology": "公(둘 이상 관계) + 約數 = common divisor",
+    "duration": 26,
+    "visualType": "multiple_divisor_grid",
+    "visualData": {
+      "mode": "gcd",
+      "a": 12,
+      "b": 18,
+      "listA": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        12
+      ],
+      "listB": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        18
+      ],
+      "common": [
+        1,
+        2,
+        3,
+        6
+      ]
+    },
+    "originalText": "‘공약수’는 한자 公約數의 음역이다.\n공약수는 공통 약수를 줄인 것처럼 보이지만, ‘공통’이 한자로 共通이므로, 공약수는 共通 約數를 줄인 것은 아니라고 할 수 있다.\n사실상 공약수는 둘 이상의 수 또는 식에서, 각각의 수 또는 식의 약수 중 같은 것을 의미한다. 이와 같이 둘 이상의 수 또는 식에 관계된다는 점에서 공(公)을 사용한 것으로 보인다.\n그런데 같은 의미로 ‘共通(공통)’을 사용할 수도 있다. 따라서, 公約數는 어떤 의미에서는 공통 약수라고 할 수도 있다.\n실제로, 공약수를 영어로는 common divisor라고 하는데, common이 ‘공통’의 뜻이고, divisor가 ‘약수’이므로, common divisor는 바로 공통 약수를 의미한다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "약수 중 '함께 쓰는 약수' = 공약수(公約數)",
+        "lines": [
+          "공공장소·공중전화의 그 '公' 자!",
+          "둘 이상의 수에 함께 관계되는 약수란 뜻!"
+        ],
+        "keyFormula": "公約數 = 함께 나누는 약수",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13,
+        "phase": "CONCEPT",
+        "headline": "12와 18을 동시에 깔끔하게 나누는 수?",
+        "lines": [
+          "12의 약수: 1, 2, 3, 4, 6, 12",
+          "18의 약수: 1, 2, 3, 6, 9, 18 → 겹치는 {1,2,3,6}!"
+        ],
+        "keyFormula": "공약수 = {1, 2, 3, 6}",
+        "sfx": "tick"
+      },
+      {
+        "start": 13,
+        "end": 20.5,
+        "phase": "ETYMOLOGY",
+        "headline": "영어: common(공통) divisor(나누는 수)",
+        "lines": [
+          "divide(나누다) + -or(것) = divisor(약수)",
+          "즉, 공통으로 나누어떨어지게 하는 수!"
+        ],
+        "keyFormula": "Common Divisor",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "공약수는 '최대공약수의 약수'로 끝!",
+        "lines": [
+          "6의 약수 {1, 2, 3, 6}만 구하면 끝!"
+        ],
+        "keyFormula": "공약수 = GCD의 약수",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-08",
+    "slug": "mgs-08-gcd",
+    "epNo": "08",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "25",
+    "pdfPages": [
+      26
+    ],
+    "title": "최대공약수",
+    "hookTitle": "GCD, GCF, GCM? 최대공약수 영어 이름이 3개!",
+    "badge": "GCD · GCF · GCM",
+    "etymology": "最大公約數 = greatest common divisor/measure/factor",
+    "duration": 27,
+    "visualType": "multiple_divisor_grid",
+    "visualData": {
+      "mode": "gcd_max",
+      "a": 24,
+      "b": 36,
+      "listA": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        12,
+        24
+      ],
+      "listB": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        9,
+        12,
+        18,
+        36
+      ],
+      "common": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        12
+      ],
+      "highlight": 12
+    },
+    "originalText": "‘최대공약수’는 한자 最大公約數의 음역이다. 글자 그대로, 最大(최대)인 公約數(공약수) 즉, 공약수 중에서 가장 큰 공약수를 뜻한다. ‘최대공약수’는 일본에서 greatest common divisor 또는 greatest common measure의 번역어로 만들어진 것이다. greatest common factor 역시 최대공약수로 번역되기도 한다. grearest는 ‘가장 큰’ 즉, ‘최대’라는 뜻이다. 또, divisor, measure, factor는 모두 ‘약수’로 번역될 수 있다. 따라서, greatest common divisor, greatest common measure, greatest common factor 모두 ‘최대공약수’를 의미한다는 것을 알 수 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "최대공약수 영어로 GCD? GCF? 왜 3개?",
+        "lines": [
+          "Greatest Common Divisor",
+          "Measure, Factor까지 세 이름이 모두 같은 뜻!"
+        ],
+        "keyFormula": "GCD = GCM = GCF",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "ETYMOLOGY",
+        "headline": "일본 번역어에서 온 '最大公約數'",
+        "lines": [
+          "greatest(가장 큰 = 최대)",
+          "divisor·measure·factor = 모두 '약수'로 번역!"
+        ],
+        "keyFormula": "最大 + 公約數",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21,
+        "phase": "CONCEPT",
+        "headline": "24와 36의 공약수 중 왕은 누구?",
+        "lines": [
+          "공약수 {1, 2, 3, 4, 6, 12} 중 제일 큰 수!",
+          "바로 12! (가장 큰 정사각형 타일 크기!)"
+        ],
+        "keyFormula": "GCD(24, 36) = 12",
+        "sfx": "chime"
+      },
+      {
+        "start": 21,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "시험 팁: '최대한 크게 똑같이 나누기' = GCD!",
+        "lines": [
+          "타일 자르기, 과자 나누기 문제엔 무조건 GCD!"
+        ],
+        "keyFormula": "나누기 왕 = 최대공약수",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-09",
+    "slug": "mgs-09-lcm",
+    "epNo": "09",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "25",
+    "pdfPages": [
+      26
+    ],
+    "title": "최소공배수",
+    "hookTitle": "최소(Least) + 공통(Common) + 배수(Multiple) = LCM!",
+    "badge": "最小公倍數 · LCM",
+    "etymology": "最小公倍數 = least common multiple",
+    "duration": 26,
+    "visualType": "multiple_divisor_grid",
+    "visualData": {
+      "mode": "lcm_min",
+      "a": 8,
+      "b": 6,
+      "listA": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "listB": [
+        6,
+        12,
+        18,
+        24,
+        30
+      ],
+      "common": [
+        24
+      ],
+      "highlight": 24
+    },
+    "originalText": "‘최소공배수’는 한자 最小公倍數의 음역이다. 글자 그대로, 最小(최소)인 公倍數(공약수) 즉, 공배수 중에서 가장 작은 공배수를 뜻한다. ‘최소공배수’는 일본에서 least common multiple의 번역어로 만들어진 것이다. least는 ‘가장 작은’ 즉, ‘최소’라는 뜻이다. 또, multiple은 배수이다. 따라서, least common multiple은 ‘최소공배수’를 의미한다는 것을 알 수 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "최대공배수는 왜 없을까? 최소공배수(LCM)!",
+        "lines": [
+          "배수는 무한히 커지니까 '최대'가 없다!",
+          "그래서 가장 작은 만남, '최소'만 구한다!"
+        ],
+        "keyFormula": "LCM = Least Common Multiple",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13,
+        "phase": "ETYMOLOGY",
+        "headline": "least(가장 작은) + common + multiple(배수)",
+        "lines": [
+          "일본 번역어 最小公倍數에서 유래",
+          "글자 그대로 공배수 중 가장 작은 수!"
+        ],
+        "keyFormula": "最小 + 公倍數",
+        "sfx": "tick"
+      },
+      {
+        "start": 13,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "8분마다, 6분마다 오는 두 버스 언제 만나?",
+        "lines": [
+          "8의 배수: 8, 16, 24...",
+          "6의 배수: 6, 12, 18, 24... → 첫 만남 24분!"
+        ],
+        "keyFormula": "LCM(8, 6) = 24",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "시험 팁: '동시 출발·처음 다시 만나는 시각' = LCM!",
+        "lines": [
+          "톱니바퀴·버스 문제엔 무조건 최소공배수!"
+        ],
+        "keyFormula": "첫 동시 만남 = LCM",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-10",
+    "slug": "mgs-10-length-units",
+    "epNo": "10",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "28–29",
+    "pdfPages": [
+      29,
+      30
+    ],
+    "title": "길이의 단위",
+    "hookTitle": "피트(Foot)와 야드(Yard), 왕의 발과 코에서 나왔다?!",
+    "badge": "1ft · 1yd · 1inch",
+    "etymology": "foot(발 30cm) · 헨리 1세 야드(91cm) · inch(엄지 2.5cm)",
+    "duration": 29,
+    "visualType": "royal_ruler",
+    "visualData": {
+      "foot": "약 30cm",
+      "yard": "약 91cm",
+      "inch": "약 2.5cm"
+    },
+    "originalText": "서양에서 흔히 쓰는 길이의 단위는 피트와 야드이다. 세계적으로는 미터법을 쓰고는 있지만, 아직도 피트와 야드를 길이의 단위로 쓰고 있다. 그런데 피트나 야드는 어떤 것을 근거로 하여 정해졌을까? 그 옛날 로마 사람들은 길이를 재는 단위가 없었을 때 흔히 자기 신체의 길이를 단위로서 사용하고 있었다. 그러나 사람마다 크기가 다르므로 불편한 점이 적지 않았다. 그러자 어느 임금님이 백성들에게 좋은 아이디어를 공표 했다. “백성 여러분, 이제부터는 길이에 대하여 서로 다툴 필요가 없습니다. 이제부터는 짐의 발가락 끝에서 뒤축 끝까지를 길이의 기초로 하는 것입니다.” 그러자 백성들은 모두 기뻐했다. 그러나 그 임금님이 돌아가시고 다른 임금이 자리에 오르자 소동이 벌어지고 말았다.\n새로운 임금의 발은 엄청나게 컸다. 이제 다시 길이의 단위가 바뀌게 되었다. 구둣방은 구둣방대로, 목수는 목수대로, 양복점은 양복점 나름대로 난처한 지경에 빠지게 되었다. 마침내, 구둣방은 구둣방대로, 목수들도 나름대로 이렇게 각자 길이의 단위를 정하고 말았다. 그러나 그 기준은 발의 크기였다. 그래서 발을 가리키는 말인 foot가 되었는데, 이것을 feet라고도 부른다. 현재의 미터법으로 바꾸면 약 30cm가 된다.\n1야드라는 길이는 지금으로부터 800여년 전의 영국 헨리 1세라는 임금이 정해 놓은 것이다. 이 왕의 코에서부터 한쪽 팔을 쭉 뻗은 손가락 끝까지의 거리를 길이의 단위로 삼은 것이다. 약 91cm가 된다.\n그리고 인치의 길이는 어른 엄지 손가락 길이를 말하는데 약 2.5cm이다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "왕이 바뀔 때마다 나라 길이가 바뀐다?!",
+        "lines": [
+          "옛 로마 왕: \"내 발 길이를 나라 기준으로!\"",
+          "새 왕의 발이 대왕발이라 전국 구둣방·목수 대혼란!"
+        ],
+        "keyFormula": "1 foot (발) ≈ 30 cm",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14.5,
+        "phase": "STORY",
+        "headline": "야드(Yard)는 헨리 1세 코~손가락 끝!",
+        "lines": [
+          "800여 년 전 영국 헨리 1세가 팔을 쭉 뻗어",
+          "코 끝에서 손가락 끝까지를 1야드로 지정!"
+        ],
+        "keyFormula": "1 yard ≈ 91 cm (3 feet)",
+        "sfx": "tick"
+      },
+      {
+        "start": 14.5,
+        "end": 22.5,
+        "phase": "CONCEPT",
+        "headline": "인치(Inch)는 어른 엄지손가락!",
+        "lines": [
+          "모니터 27인치, 피자 12인치의 그 인치!",
+          "어른 엄지손가락 한 마디 ≈ 2.54cm!"
+        ],
+        "keyFormula": "1 inch ≈ 2.5 cm",
+        "sfx": "chime"
+      },
+      {
+        "start": 22.5,
+        "end": 29,
+        "phase": "OUTRO",
+        "headline": "왜 표준 단위(미터법)가 생겼는지 1초 이해!",
+        "lines": [
+          "사람 신체마다 달라 불편해 통일한 게 미터법!",
+          "그래도 비행기·골프·TV 화면엔 아직 피트·야드·인치!"
+        ],
+        "keyFormula": "inch(2.5) < foot(30) < yard(91)",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-11",
+    "slug": "mgs-11-euclid-elements",
+    "epNo": "11",
+    "unitNo": 1,
+    "unitName": "1. 집합과 자연수",
+    "bookPages": "33",
+    "pdfPages": [
+      34
+    ],
+    "title": "유클리드의 일화",
+    "hookTitle": "\"이거 배워서 돈 돼요?\" 제자에게 유클리드의 일침!",
+    "badge": "유클리드 · 기하학 원본 13권",
+    "etymology": "Euclid(BC 330) · 「Elements」 13권",
+    "duration": 28,
+    "visualType": "euclid_scrolls",
+    "visualData": {
+      "books": 13,
+      "year": "BC 330",
+      "quote": "동전 한 잎 던져주어라!"
+    },
+    "originalText": "어느 날 한 제자가 유클리드로부터 제1정리를 배운 다음, “선생님. 이 정리를 앎으로써 어떤 소득이 있습니까?”라고 물었다. 그랬더니 유클리드는 자기 노예에게 “저 사람에게 동전 한 잎 던져주어라. 저 자는 무엇이든지 자기가 배운 것으로부터는 꼭 본전을 찾으려는 인간이니까!”라고 했다는 일화가 있다.\n유클리드는 BC 330년경 시리아의 지루에서 출생하였으며 유클리드의 저서는 많으나 그 중에서 가장 유명한 것이 「기하학 원본」이라는 교과서로 전부 13권으로 되어 있다. 이 책은 그의 선배인 피타고라스, 플라톤, 히포크라테스 등이 연구한 여러 가지 자료를 정선하고 거기에 자신의 창작을 가미하여 조직적인 교과서로 편찬한 것으로서 수학사상 최고의 성전(聖典)이라고도 할 만한 것으로 이 책의 번역본은 수없이 많다.\n그러나 유클리드가 직접 쓴 원본은 전해지지 않으며, 테온(Theon)이라는 사람이 쓴 교정본을 참고로 하이베르그(Heiberg)라는 독일 사람이 1883년에서 1888년 사이에 복사한 것이 전해지고 있는데 현재 귀중한 수학 서적으로 보존되고 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 7,
+        "phase": "HOOK",
+        "headline": "\"선생님, 수학 배워 돈 되나요?\" 유클리드 팩폭!",
+        "lines": [
+          "\"동전 한 잎 던져주어라!",
+          "배운 걸로 꼭 본전 찾으려는 인간이니!\""
+        ],
+        "keyFormula": "학문 = 순수한 진리 탐구",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 7,
+        "end": 15,
+        "phase": "STORY",
+        "headline": "2,300년 베스트셀러 「기하학 원본」 13권",
+        "lines": [
+          "피타고라스·플라톤·히포크라테스 수학 집대성",
+          "논리적 공리로 엮은 수학사의 성전(聖典)!"
+        ],
+        "keyFormula": "Euclid Elements (전 13권)",
+        "sfx": "tick"
+      },
+      {
+        "start": 15,
+        "end": 22.5,
+        "phase": "CONCEPT",
+        "headline": "놀라운 반전: 친필 원본은 소실됐다!",
+        "lines": [
+          "테온의 교정본을 독일 학자 하이베르그가",
+          "1883~1888년에 복원·보존해 오늘날까지 전함!"
+        ],
+        "keyFormula": "BC 330 → Theon → Heiberg(1883)",
+        "sfx": "chime"
+      },
+      {
+        "start": 22.5,
+        "end": 28,
+        "phase": "OUTRO",
+        "headline": "오늘날 기하·논리 증명의 뿌리가 바로 이 책!",
+        "lines": [
+          "정의→공리→정리 구조의 시작점, 유클리드!"
+        ],
+        "keyFormula": "기하학의 성전 = 원본 13권",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-12",
+    "slug": "mgs-12-scytale-cipher",
+    "epNo": "12",
+    "unitNo": 2,
+    "unitName": "2. 정수와 유리수",
+    "bookPages": "95",
+    "pdfPages": [
+      96
+    ],
+    "title": "최초의 암호 (스키테일)",
+    "hookTitle": "기원전 450년 그리스 군대가 쓴 '나무봉' 비밀 암호!",
+    "badge": "BC 450 · 스키테일(scytale)",
+    "etymology": "scytale = 똑같은 굵기의 암호 막대",
+    "duration": 27,
+    "visualType": "scytale_cipher",
+    "visualData": {
+      "plaintext": "ATTACKATDAWN",
+      "ribbon": "A T K D T A T W A C A N"
+    },
+    "originalText": "암호문을 처음 사용한 사례는 기원전 450년 경 그리스인들에게서 발견된다. 당시 그리스 도시국가에서는 제독이나 장군을 다른 지역에 파견할 때 길이와 굵기가 같은 2개의 나무봉을 만들어 하나는 본부에 두고 나머지는 파견인에게 주었다.\n이 나무봉에 종이 테이프를 서로 겹치지 않도록 감아올린 뒤 그 위에 가로로 글씨를 쓴다. 만일 테이프를 풀어 세로로 길게 늘어선 글을 읽으면 무슨 뜻인지 전혀 알 수 없다. 같은 크기의 나무봉에 감아 가로로 글을 읽어야 비로소 내용이 드러난다.\n이 나무봉을 스키테일(scytale)이라 불렀기 때문에 역사상 가장 오래된 암호를 ‘스키테일 암호’라 부른다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "기원전 450년 적군을 속인 나무 막대!",
+        "lines": [
+          "가죽·종이 띠를 펼치면 완전히 외계어!",
+          "하지만 같은 굵기 나무봉에 감으면 비밀 문장이!"
+        ],
+        "keyFormula": "역사상 최초 암호 = 스키테일",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "CONCEPT",
+        "headline": "원리: 굵기(=열의 수)가 곧 암호 키!",
+        "lines": [
+          "1) 본부·장군이 똑같은 나무봉 2개 소유",
+          "2) 겹치지 않게 감고 가로로 글씨 작성"
+        ],
+        "keyFormula": "지름이 같아야 해독 성공!",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21.5,
+        "phase": "STORY",
+        "headline": "띠를 풀면 뒤죽박죽 '전치 암호' 탄생",
+        "lines": [
+          "세로로 읽으면 해독 불가!",
+          "같은 굵기 막대에 다시 감아야 가로 원문 복원"
+        ],
+        "keyFormula": "scytale = 현대 전치 암호의 시초",
+        "sfx": "chime"
+      },
+      {
+        "start": 21.5,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "수학이 군사 비밀을 지킨 첫 순간!",
+        "lines": [
+          "단순한 원기둥 지름(=정수 칸수)이 보안 열쇠!"
+        ],
+        "keyFormula": "지름 k = 암호 열쇠 Key!",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-13",
+    "slug": "mgs-13-caesar-cipher",
+    "epNo": "13",
+    "unitNo": 2,
+    "unitName": "2. 정수와 유리수",
+    "bookPages": "95",
+    "pdfPages": [
+      96
+    ],
+    "title": "시저의 암호",
+    "hookTitle": "EH FDUHIXO... 3칸만 당기면 충격 경고문!",
+    "badge": "Shift -3 · 시저 암호",
+    "etymology": "알파벳 +3 이동 치환 암호 (Julius Caesar)",
+    "duration": 27,
+    "visualType": "caesar_wheel",
+    "visualData": {
+      "cipher": "EH FDUHIXO IRU DVVDVVVLQDWUR",
+      "plain": "BE CAREFUL FOR ASSASSINATOR",
+      "shift": -3
+    },
+    "originalText": "어느날 시저에게 가족이 보낸 긴급통신문이 전달됐다. 내용은 다음과 같았다.\n“EH FDUHIXO IRU DVVDVVVL-QDWUR.” 각 알파벳마다 세자씩 당겨 읽어 암호문을 풀자 다음과 같은 문장이 나타났다. “BE CAREFUL FOR ASSASSINATOR” 즉, “암살자를 주의하라”는 내용이었다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "시저에게 날아온 암호: EH FDUHIXO!",
+        "lines": [
+          "외계어 같은 알파벳 덩어리...",
+          "사실 정수의 덧셈(+3)만 알면 바로 풀린다!"
+        ],
+        "keyFormula": "EH FDUHIXO IRU ...",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "CONCEPT",
+        "headline": "암호 규칙: 알파벳을 -3칸씩 당겨라!",
+        "lines": [
+          "E → B (-3),  H → E (-3) ⇒ BE !",
+          "F→C, D→A, U→R, H→E, I→F, X→U, O→L ⇒ CAREFUL!"
+        ],
+        "keyFormula": "암호(+3)  ⇄  해독(-3)",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21.5,
+        "phase": "STORY",
+        "headline": "드러난 충격 메시지: 암살자를 주의하라!",
+        "lines": [
+          "BE CAREFUL FOR ASSASSINATOR",
+          "정수 +3과 -3의 평행이동이 만든 고대 암호!"
+        ],
+        "keyFormula": "BE CAREFUL FOR ASSASSINATOR",
+        "sfx": "chime"
+      },
+      {
+        "start": 21.5,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "오늘 배운 정수의 덧셈·뺄셈이 바로 암호학!",
+        "lines": [
+          "나눗셈 나머지(mod 26)까지 이어지는 RSA의 출발점!"
+        ],
+        "keyFormula": "Shift Cipher = 정수 +3 / -3",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-14",
+    "slug": "mgs-14-integer-meaning",
+    "epNo": "14",
+    "unitNo": 2,
+    "unitName": "2. 정수와 유리수",
+    "bookPages": "98",
+    "pdfPages": [
+      99
+    ],
+    "title": "정수의 이해",
+    "hookTitle": "정수(整數)는 영어 Integer='손대지 않은 수'!",
+    "badge": "整數 · Integer",
+    "etymology": "整(가지런할 정) · integer(손대지 않은, 완전한)",
+    "duration": 26,
+    "visualType": "number_spectrum",
+    "visualData": {
+      "mode": "integer",
+      "ints": [
+        "-2",
+        "-1",
+        "0",
+        "1",
+        "2"
+      ],
+      "fracs": [
+        "1/2",
+        "-3/4"
+      ]
+    },
+    "originalText": "‘정수’는 한자 整數를 음역한 것이다. 보통 돈의 액수 밑에, 이를테면 천원정(整)과 같이 整을 사용한다. 整數의 整이 이것과 관련이 있어 보이기는 하지만, 확실하지는 않다. 정수는 분수와의 대비를 통해 쉽게 이해될 수 있다. 분수가 ‘나누어진 수’라는 뜻을 가진다고 보면, 정수에는 ‘(나누어지지 않고) 통째로 있는 수’라는 뜻이 있다고 할 수 있다.\n아마도, 정수는 분수와는 다르게 가지런히 잘 정돈(整頓)되어 있는 수라는 의미에서 整數라고 했는지도 모른다.\n정수를 영어로는 integer라고 한다. 이것은 ‘완전한 것’을 의미한다. integer는 어원적으로는 ‘손대지 않은’이라는 의미를 가진다. 즉, integer는 분수처럼 손을 대서 나눈 것이 아니라, 손대지 않고 있는 그대로 둔 것을 의미한다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "천원정(千圓整)의 '整'이 정수의 整?",
+        "lines": [
+          "분수(分數)가 칼로 쪼개 '나눈 수'라면",
+          "정수(整數)는 쪼개지 않고 통째로 있는 수!"
+        ],
+        "keyFormula": "分數(쪼갬)  vs  整數(통째)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13,
+        "phase": "ETYMOLOGY",
+        "headline": "영어 Integer = '손대지 않은, 완전한 것'",
+        "lines": [
+          "in-(않은) + teg(만지다) = 손을 대지 않은!",
+          "사과를 자르지 않고 통째로 둔 1, 2, 0, -1, -2!"
+        ],
+        "keyFormula": "Integer = 손대지 않은 수",
+        "sfx": "tick"
+      },
+      {
+        "start": 13,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "한자 整頓(정돈)처럼 가지런한 수!",
+        "lines": [
+          "양의 정수(자연수) + 0 + 음의 정수",
+          "※ 중요: 0도, 음수도 통째로 있으면 모두 정수!"
+        ],
+        "keyFormula": "정수 = {..., -2, -1, 0, 1, 2, ...}",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "단원 함정 1순위: 0도 정수다! (양/음 아님)",
+        "lines": [
+          "분수·소수로 쪼개지지 않으면 약분 후 확인하기!"
+        ],
+        "keyFormula": "6/3 = 2 → 정수 ⭕!",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-15",
+    "slug": "mgs-15-negative-number",
+    "epNo": "15",
+    "unitNo": 2,
+    "unitName": "2. 정수와 유리수",
+    "bookPages": "99",
+    "pdfPages": [
+      100
+    ],
+    "title": "음수의 이해",
+    "hookTitle": "옛날엔 마이너스 숫자를 '가짜 수'라 부정했다?!",
+    "badge": "陰數 · Negative",
+    "etymology": "負數(부수) → 한국 음수(陰數) · negative(부정적)",
+    "duration": 27,
+    "visualType": "number_spectrum",
+    "visualData": {
+      "mode": "negative",
+      "neg": [
+        "-3",
+        "-2",
+        "-1"
+      ],
+      "pos": [
+        "+1",
+        "+2",
+        "+3"
+      ]
+    },
+    "originalText": "음수는 한자 負數(부수)를 번역한 것으로 보인다. ‘음수’를 한자로는 ‘陰數’라고 쓰기 때문에, 중국 또는 일본에서 만들어진 용어처럼 보인다. 그러나, 음수라는 용어는 우리 나라에서 만들어진 것으로 보인다.\n‘음수’는 1995. 8. 1에 제정·공포된 제1차 중학교 수학과 교육과정에 처음으로 나타나고 있다. 그 이전에는 중국에서처럼 ‘負數(부수)’를 사용한 것으로 보인다. 그러다가 正數(정수)는 양수로, 그리고 負數(부수)는 음수로 번역한 것으로 보인다.\n음수를 영어로는 negative number라고 한다. 여기서 negative에는 ‘부정적인 뜻’이 있다. 음수가 도입되면서, 양수와 음수를 구별할 때, 처음에 사람들이 음수의 실제적인 의미를 ‘부정’했기 때문에, negative number라고 한 것으로 알려져 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "음수는 영어 Negative = '부정한 수'?!",
+        "lines": [
+          "옛 서양 수학자들: \"0보다 작은 수가 어딨어?!\"",
+          "존재 자체를 '부정(Negative)'해서 붙은 이름!"
+        ],
+        "keyFormula": "Negative Number = 부정의 수",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "STORY",
+        "headline": "반전! '음수(陰數)'는 한국이 만든 용어!",
+        "lines": [
+          "중국·일본은 지금도 양수=正數, 음수=負數(빚질 부)",
+          "우리나라는 해방 후 1차 교육과정부터 양수·음수 도입!"
+        ],
+        "keyFormula": "중국 負數  →  한국 陰數(음수)",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21,
+        "phase": "CONCEPT",
+        "headline": "0을 기준으로 반대 방향을 뜻하는 부호 -",
+        "lines": [
+          "영하 -5℃, 해저 -100m, 적자 -3000원",
+          "반대 성질을 한눈에 표현하는 천재적 발명!"
+        ],
+        "keyFormula": "음수(-)  ⇄  0  ⇄  양수(+)",
+        "sfx": "chime"
+      },
+      {
+        "start": 21,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "부정당하던 수가 오늘날 경제·물리의 필수템!",
+        "lines": [
+          "음수끼리 절댓값이 클수록 실제 값은 더 작다!"
+        ],
+        "keyFormula": "-5 < -2  (수직선 왼쪽이 더 작음)",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-16",
+    "slug": "mgs-16-rational-number",
+    "epNo": "16",
+    "unitNo": 2,
+    "unitName": "2. 정수와 유리수",
+    "bookPages": "103",
+    "pdfPages": [
+      104
+    ],
+    "title": "유리수의 이해",
+    "hookTitle": "유리수(有理數)는 유리창이 아니라 '비율(Ratio)의 수'!",
+    "badge": "有理數 · Rational",
+    "etymology": "有理(이치 있다) · rational = ratio(비율) + -nal",
+    "duration": 27,
+    "visualType": "number_spectrum",
+    "visualData": {
+      "mode": "rational",
+      "samples": [
+        "3/4",
+        "-2/5",
+        "0.5 = 1/2",
+        "3 = 3/1"
+      ]
+    },
+    "originalText": "‘유리수’는 한자 ‘有理數’를 음역한 것이다. ‘有理(유리)’에는 ‘사리에 맞다’ 또는 ‘이칙 있다’라는 뜻이 있다. 따라서, 유리수는 ‘사리에 맞는 수’ 또는 ‘이치가 있는 수’를 의미한 것으로 보인다.\nrational은 ‘ratio+nal’로서 ratio는 ‘비 또는 비율’을 의미한다. 즉, rational number는 대체로 ‘두 정수의 비 또는 비율로 나타낼 수 있는 수’를 의미한다. 그래서, 결국 유리수는 ‘두 정수의 비로 나타낼 수 있는 수’를 의미한다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "'유리수'가 이치(理)가 있는 수라고 번역된 이유!",
+        "lines": [
+          "영어 Rational Number엔 두 뜻이 있다",
+          "1) 합리적·이치 있는  2) 비율(Ratio)의 수!"
+        ],
+        "keyFormula": "Rational = Ratio(비율) + nal",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "ETYMOLOGY",
+        "headline": "원래 뜻은 '이치 있는 수' 아닌 '비율의 수'!",
+        "lines": [
+          "번역할 때 '이성적(rational)'으로 옮겨 有理數가 됨",
+          "진짜 정체는 두 정수의 비율(분수) b/a!"
+        ],
+        "keyFormula": "b / a  (a, b는 정수, a ≠ 0)",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21.5,
+        "phase": "CONCEPT",
+        "headline": "정수도 사실 전부 분수 꼴 = 유리수!",
+        "lines": [
+          "3 = 3/1,  0.7 = 7/10,  -0.5 = -1/2",
+          "분모 0만 아니면 정수/분수/유한소수 모두 유리수!"
+        ],
+        "keyFormula": "정수 ⊂ 유리수",
+        "sfx": "chime"
+      },
+      {
+        "start": 21.5,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "반대말 무리수(π)는 비율로 못 쓰는 수!",
+        "lines": [
+          "유리수 = 분수(비율)로 딱 떨어지게 표현 가능한 수!"
+        ],
+        "keyFormula": "유리수 = 두 정수의 비 b/a",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-17",
+    "slug": "mgs-17-ratio-meaning",
+    "epNo": "17",
+    "unitNo": 2,
+    "unitName": "2. 정수와 유리수",
+    "bookPages": "103",
+    "pdfPages": [
+      104
+    ],
+    "title": "두 정수의 비란?",
+    "hookTitle": "비(比)의 진짜 한자 뜻은 '서로 견주어 비교한다'!",
+    "badge": "比(견줄 비) · Ratio",
+    "etymology": "比(견주다) · ratio(다른 하나와의 관련성 계산)",
+    "duration": 26,
+    "visualType": "number_spectrum",
+    "visualData": {
+      "mode": "ratio",
+      "a": "a",
+      "b": "b"
+    },
+    "originalText": "‘비’는 한자 比의 음역이다. 比(비)에는 ‘견주다’의 뜻이 있다. 이를테면, 두 양 a, b가 있을 때 a가 b의 유리수 배가 될 때 a와 b의 비가 존재한다. 이때 a와 b를 ‘견주기’ 때문에 ‘비’를 사용한 것으로 보인다.\n비를 영어로는 ratio라고 한다. ratio는 비율로 번역되기도 한다. ratio는 어원적으로는 ‘하나의 다른 하나에 대한 관련성을 계산하기’라는 의미를 가진다고 한다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "3 : 2 에서 ':' 와 '비(比)'의 진짜 뜻!",
+        "lines": [
+          "'비'를 뜻하는 한자 比(비) = 두 사람 나란히 서서",
+          "서로 키를 재며 '견주어 비교한다'는 뜻!"
+        ],
+        "keyFormula": "a : b  (a를 b에 견주다)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13,
+        "phase": "ETYMOLOGY",
+        "headline": "Ratio의 어원 = 둘의 관련성 계산하기",
+        "lines": [
+          "a가 b의 몇 배인지 계산하면 b분의 a!",
+          "혼자서는 비가 없고, 반드시 짝이 있어야 비교!"
+        ],
+        "keyFormula": "a : b  →  비율 a/b",
+        "sfx": "tick"
+      },
+      {
+        "start": 13,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "비율 a/b가 바로 유리수 정의와 연결!",
+        "lines": [
+          "두 정수 a, b(b≠0)를 견준 값 a/b",
+          "그래서 분수로 나타나는 수가 유리수(Ratio-nal)!"
+        ],
+        "keyFormula": "두 정수의 비 = 유리수!",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "비(比)는 나란히 견주기, 비율은 나눗셈 값!",
+        "lines": [
+          "용어 뜻을 알면 유리수 정의가 저절로 외워집니다!"
+        ],
+        "keyFormula": "比 = 견주어 몇 배인지!",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-18",
+    "slug": "mgs-18-variable-meaning",
+    "epNo": "18",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "149",
+    "pdfPages": [
+      150
+    ],
+    "title": "변수의 이해",
+    "hookTitle": "왜 상수는 a, b, c 쓰고 미지수는 x, y, z 쓸까?!",
+    "badge": "變數 · Variable",
+    "etymology": "變(변하다) + 數 = variable(변할 수 있는 것)",
+    "duration": 27,
+    "visualType": "variable_spectrum",
+    "visualData": {
+      "constants": [
+        "a",
+        "b",
+        "c"
+      ],
+      "variables": [
+        "x",
+        "y",
+        "z"
+      ],
+      "eq": "ax + by = c"
+    },
+    "originalText": "‘변수’는 한자 變數의 음역이다. 變(변)은 ‘변한다’는 의미를 가진다. 그래서, 변수라고 하면, 대체로 ‘여러 가지 값으로 변할 수 있는 수’라는 의미를 가진다.\n이 변수라는 용어는 본래 수학에서 만들어지고 사용된 용어로 보인다. 그러나, 현재는 어떤 정세나 상황 따위의 변화 요인을 나타내는 의미로, 일상적으로도 많이 사용된다. 그래서, ‘변수로 작용한다.’와 같은 표현을 볼 수 있다.\n변수를 영어로는 variable이라고 한다. 이것은 ‘변할 수 있는 것’을 의미한다. 한자 變數는 이 variable을 번역한 것으로 보인다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "수학식 ax+by=c, 왜 하필 a,b,c와 x,y일까?",
+        "lines": [
+          "변하지 않는 상수엔 알파벳 앞부분 a, b, c",
+          "변할 수 있는 변수엔 알파벳 끝부분 x, y, z!"
+        ],
+        "keyFormula": "a,b,c [상수]  ↔  x,y,z [변수]",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "ETYMOLOGY",
+        "headline": "변수 = 變(변할 변) + 數 = Variable!",
+        "lines": [
+          "variable = vary(변하다) + able(할 수 있는)",
+          "즉, 여러 값으로 막 변할 수 있는 문자 그릇!"
+        ],
+        "keyFormula": "變數 = Variable (변하는 수)",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21.5,
+        "phase": "CONCEPT",
+        "headline": "일상에서도 \"오늘 날씨가 변수야!\"",
+        "lines": [
+          "원래 수학에서 출발한 단어가 일상으로 진출!",
+          "상황을 바꾸는 핵심 요인을 '변수'라 부름"
+        ],
+        "keyFormula": "ax + by = c (상수+변수 분리)",
+        "sfx": "chime"
+      },
+      {
+        "start": 21.5,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "변수 x 하나가 산수에서 대수로의 혁명!",
+        "lines": [
+          "매번 숫자 계산할 필요 없이 규칙 한 줄로 끝!"
+        ],
+        "keyFormula": "변수 도입 = 대수학의 시작",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-19",
+    "slug": "mgs-19-egypt-numbers",
+    "epNo": "19",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "149",
+    "pdfPages": [
+      150
+    ],
+    "title": "숫자이야기 (이집트 상형문자)",
+    "hookTitle": "고대 이집트인이 숫자 100과 1000을 그린 황당한 방법!",
+    "badge": "이집트 숫자 · 상형문자",
+    "etymology": "I(막대기 1) · ∩(손가락 10) · 야자잎(100) · 연꽃(1000)",
+    "duration": 27,
+    "visualType": "egypt_hieroglyph",
+    "visualData": {
+      "items": [
+        {
+          "sym": "I",
+          "val": "1",
+          "desc": "막대기"
+        },
+        {
+          "sym": "∩",
+          "val": "10",
+          "desc": "양손가락 맞댄 모양"
+        },
+        {
+          "sym": "𓍢",
+          "val": "100",
+          "desc": "야자나무 잎"
+        },
+        {
+          "sym": "𓆼",
+          "val": "1000",
+          "desc": "강가 연꽃"
+        }
+      ]
+    },
+    "originalText": "이집트인들은 숫자를 만들 때, 막대기 모양인 I을 1이라 불렀고 9까지는 막대기를 하나씩 늘려가며 수를 나타냈다. 그리고 10은 양손가락을 서로 맞댄 모양인 ∩으로 나타냈고 100이나 1000 등은 사물의 모습을 본떠서 만들었다.\n100은 야자나무의 잎에 작은 잎이 많이 달려 있는 모양을 본떴고, 1000은 이집트 강에 많이 있는 연꽃 모양을 본떠서 만들었다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "이집트인이 1234를 적으려면 그림을 그려야?",
+        "lines": [
+          "1은 막대기 I, 9까지는 막대기 9개 쭉!",
+          "그럼 10, 100, 1000은 어떻게 썼을까?"
+        ],
+        "keyFormula": "1 = I  (막대기 1개)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "CONCEPT",
+        "headline": "10은 양손가락 맞댄 ∩, 100은 야자잎!",
+        "lines": [
+          "10 = ∩ (두 손가락 아치 모양)",
+          "100 = 야자나무 잎에 달린 수많은 작은 잎!"
+        ],
+        "keyFormula": "10 = ∩  |  100 = 야자잎",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21.5,
+        "phase": "STORY",
+        "headline": "1000은 나일강에 피어난 아름다운 연꽃!",
+        "lines": [
+          "연꽃 그림 하나면 바로 1,000!",
+          "주변 자연·사물 모양을 본떠 큰 수를 표현!"
+        ],
+        "keyFormula": "1000 = 이집트 강 연꽃",
+        "sfx": "chime"
+      },
+      {
+        "start": 21.5,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "아라비아 숫자 + 기호 x가 얼마나 고마운지!",
+        "lines": [
+          "그림 20개 그릴 계산을 단 3글자 2x+1로 끝!"
+        ],
+        "keyFormula": "상형문자 → 10진법 & 문자식",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-20",
+    "slug": "mgs-20-equation-meaning",
+    "epNo": "20",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "154–155",
+    "pdfPages": [
+      155,
+      156
+    ],
+    "title": "방정식의 이해 (方·程과 산목)",
+    "hookTitle": "중학생 99%가 모르는 '방정식(方程式)'의 충격 어원!",
+    "badge": "方程 · 算木(산목)",
+    "etymology": "「구장산술」 방정장 · 方(사각 계산판) + 程(계수 할당)",
+    "duration": 30,
+    "visualType": "counting_rods",
+    "visualData": {
+      "board": [
+        [
+          2,
+          3,
+          13
+        ],
+        [
+          1,
+          -1,
+          4
+        ]
+      ],
+      "caption": "연립방정식 계수를 사각판에 산목(算木) 할당!"
+    },
+    "originalText": "방정식이라는 용어는 방정식 그 자체 이외에 일차방정식, 이차방정식, 고차방정식, 연립방정식 등에서 볼 수 있다. ‘방정식’은 한자 方程式을 음역한 것이다. 方程式은 영어 equation의 번역어로 알려져 있다. equation에는 ‘서로 똑같게 하기’라는 뜻이 있다. 사실 방정식에는 ‘서로 똑같게 한다.’는 의미가 있다. 그런데도, equation을 방정식이라 번역한 것은 ‘방정(方程)’이 옛 중국 후한 시대의 수학책인 「구장산술(九章算術)」의 ‘제8권 방정장’의 이름인 것과 무관하지 않다. 중국의 「대수학(代數學)」(1859)과 「대수술(代數術)」(1873)에서 방정식이라는 용어를 볼 수 있다. ‘방정’에 ‘제대로 된 모양새를 갖춘다’라는 의미를 가진 ‘식(式)’이 붙어 ‘방정식’이라는 용어가 만들어진 것이다.\n‘방정’의 의미가 무엇인지에 관해서는 여러 가지 의견이 있다. 옛 중국에서는 연립일차방정식을 풀 때, 계수를 계산판 위에 산목(算木)으로 나타낸 뒤, 가감법으로 해결했다. 이와 같이 계산판 위에 계수를 나란히 할당하는 것이 방정이다. 이때, 사용한 계산판이 사각형처럼 생겨서 모서리가 있으므로 방(方)이라는 단어를 사용했을지도 모른다. 아무튼 이렇게 볼 때, 대략 정(程)은 ‘할당’, 방(方)은 ‘사각’이라는 뜻이 있는 것으로 보인다.\n이 이외에 방은 비방(比方, 즉, 조사하다)이고, 정은 법정(法程 즉, 법규) 또는 정과(程課 즉, 할당)라든지 또는 방은 비(比)이고 정(程)은 식(式)이라는 해석 등도 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "Equation = '서로 같게 하기'인데 왜 '방정식'?",
+        "lines": [
+          "방정식(方程式)엔 '같다'는 한자가 하나도 없다!",
+          "비밀은 옛 중국 「구장산술」 제8권 '방정장'에!"
+        ],
+        "keyFormula": "Equation  →  方程式 (?)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14.5,
+        "phase": "STORY",
+        "headline": "사각 계산판 위에 산목(算木)을 놓다!",
+        "lines": [
+          "옛 중국에선 연립방정식을 풀 때 사각 판 위에",
+          "나뭇가지 산목(算木)으로 계수를 줄 세워 가감법!"
+        ],
+        "keyFormula": "方(사각 판) + 程(나란히 할당)",
+        "sfx": "tick"
+      },
+      {
+        "start": 14.5,
+        "end": 23,
+        "phase": "ETYMOLOGY",
+        "headline": "방정(方程)의 여러 학설까지 한눈에!",
+        "lines": [
+          "① 사각판(方)에 계수를 할당(程)",
+          "② 비교·조사(比方) + 법규·할당(法程/程課) + 식(式)!"
+        ],
+        "keyFormula": "1859 「대수학」 · 1873 「대수술」 등장",
+        "sfx": "chime"
+      },
+      {
+        "start": 23,
+        "end": 30,
+        "phase": "OUTRO",
+        "headline": "이제 방정식 볼 때마다 사각 계산판이 떠오른다!",
+        "lines": [
+          "현대 수학에선 오늘날의 연립방정식 '행렬'과 똑같은 원리!"
+        ],
+        "keyFormula": "방정(사각판 할당) + 식(모양새) = 方程式",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-21",
+    "slug": "mgs-21-math-symbols",
+    "epNo": "21",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "157",
+    "pdfPages": [
+      158
+    ],
+    "title": "문자의 표기 (색깔 미지수 & 등호)",
+    "hookTitle": "x, y 대신 빨강·파랑 색깔로 방정식 풀던 시절?!",
+    "badge": "색깔 미지수 · 1557 등호(=)",
+    "etymology": "7세기 브라마굽타(5가지 색) · 1557 레코드(=)",
+    "duration": 27,
+    "visualType": "color_equals",
+    "visualData": {
+      "mode": "symbols",
+      "colors": [
+        "검정",
+        "파랑",
+        "노랑",
+        "하양",
+        "빨강"
+      ]
+    },
+    "originalText": "7세기 인도의 위대한 수학자 브라마굽타는 방정식의 서로 다른 미지수를 상징화하기 위해 색을 사용하려고 했다. 검정은 두 번째 미지수이며 순서대로 파랑, 노랑, 하양, 빨강을 사용하였다. 우리에게 x와 y, 그리고 +, -, = 등은 수학을 상징하는 것으로 보인다. 이 기호들이 최근의 것이라는 생각을 하기는 힘들다.\n예컨대 기호 =은 그리스와 아라비아의 수학에는 없었던 것으로 1557년 영국인 로버트 레코드가 만든 것이다. 대수학의 발전에서 기호가 차지하는 비중은 매우 크다. 일상 문자로 표기되던 하나의 방정식이 오늘날 우리가 알고 있는 형태로 표기되기 위해서는 많은 수학자들의 피나는 노력이 필요했다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "x+y 대신 '파랑+검정'으로 식을 썼다?!",
+        "lines": [
+          "7세기 인도 수학자 브라마굽타의 아이디어:",
+          "미지수마다 검정·파랑·노랑·하양·빨강 색깔 배정!"
+        ],
+        "keyFormula": "파랑 + 검정 = 10  (브라마굽타)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14,
+        "phase": "STORY",
+        "headline": "고대 그리스·아라비아엔 '=' 등호조차 없었다!",
+        "lines": [
+          "옛날엔 말로 \"~와 ~은 서로 같으니\" 줄줄 씀",
+          "1557년 영국 로버트 레코드가 등호(=) 최초 발명!"
+        ],
+        "keyFormula": "1557년 Robert Recorde '=' 발명",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21.5,
+        "phase": "CONCEPT",
+        "headline": "왜 평행선 두 줄 '=' 을 골랐을까?",
+        "lines": [
+          "\"세상에 같은 길이의 평행선 두 줄만큼",
+          "서로 같은 것은 없기 때문이다!\""
+        ],
+        "keyFormula": "━━━━━\n━━━━━  (서로 완벽히 같다!)",
+        "sfx": "chime"
+      },
+      {
+        "start": 21.5,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "당연해 보이는 +, -, =, x, y는 천 년의 걸작!",
+        "lines": [
+          "기호 덕분에 문장 한 바닥이 식 한 줄로 압축!"
+        ],
+        "keyFormula": "기호 혁명 = 현대 대수학",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-22",
+    "slug": "mgs-22-cosine",
+    "epNo": "22",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "157",
+    "pdfPages": [
+      158
+    ],
+    "title": "코사인 (Cosine)",
+    "hookTitle": "삼각함수 코사인(Cosine)은 두 영어 단어의 줄임말!",
+    "badge": "Co + Sine · 1620→1658",
+    "etymology": "complementum(여각) + sinus(사인) → cosinus → cosine",
+    "duration": 26,
+    "visualType": "color_equals",
+    "visualData": {
+      "mode": "cosine",
+      "year1": 1620,
+      "year2": 1658
+    },
+    "originalText": "‘코사인’은 영어 cosine의 음역이다. 본래 cosine은 라틴어 cosinus에서 온 것이다. 군터(Edmund Gunter)가 1620년에 complementum(영어로는 complement)과 sinus를 합친 cosinus를 제안했었다. 이것이 1658년에 뉴턴(J. Newton)에 의해 cosinus로 수정되었고, 다시 영어로 cosine으로 바뀌어 현재에 이르고 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "Sine 앞에 붙은 'Co-' 대체 무슨 뜻?!",
+        "lines": [
+          "삼각비의 주인공 사인(sine)과 코사인(cosine)",
+          "앞에 붙은 Co의 정체는 Complement(여각)!"
+        ],
+        "keyFormula": "Co(여각) + Sine = Cosine",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13.5,
+        "phase": "STORY",
+        "headline": "1620년 군터 제안 → 1658년 뉴턴 수정",
+        "lines": [
+          "군터(1620): complementum + sinus 합체!",
+          "1658년 뉴턴을 거쳐 영어 cosine으로 정착!"
+        ],
+        "keyFormula": "cos(θ) = sin(90° - θ)",
+        "sfx": "tick"
+      },
+      {
+        "start": 13.5,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "직각삼각형에서 둘이 짝꿍인 이유!",
+        "lines": [
+          "한 각이 30°면 나머지 여각은 90°-30° = 60°!",
+          "cos 30°와 sin 60°가 완벽히 같은 이유!"
+        ],
+        "keyFormula": "cos 30° = sin 60° = √3/2",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "코사인 = '여각의 사인' 한 방에 암기 완료!",
+        "lines": [
+          "이름만 알면 고교 삼각함수 공식도 쉬워집니다!"
+        ],
+        "keyFormula": "Complement + Sine = Cosine",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-23",
+    "slug": "mgs-23-expression-formula",
+    "epNo": "23",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "160–161",
+    "pdfPages": [
+      161,
+      162
+    ],
+    "title": "식의 이해 (軾→式, Expression vs Formula)",
+    "hookTitle": "결혼식·수학식 같은 '식(式)'! 원래 귀족 수레 손잡이?!",
+    "badge": "軾→式 · Expression vs Formula",
+    "etymology": "軾(수레 손잡이) → 式(예의/모양새) · formula(a little form)",
+    "duration": 30,
+    "visualType": "chariot_formula",
+    "visualData": {
+      "hanja1": "軾",
+      "hanja2": "式",
+      "eng1": "Expression",
+      "eng2": "Formula"
+    },
+    "originalText": "‘식’은 한자 式을 음역한 것이다. ‘식’에는 ‘일정한 형상’ 또는 ‘꼴’이라는 뜻이 있다. 따라서, 식은 대체로 ‘어떤 일정한 형상(또는 꼴)을 갖추고 있는 수학적 표현’을 의미한다고 할 수 있다. 그런데, 이 ‘식’은 본래 ‘軾(식)’에서 온 것으로 알려져 있다. ‘軾(식)’은 옛날에 귀족들이 타고 다니던 수레의 손잡이 막대를 의미한다고 한다. 귀족들이 수레를 타고 내릴 때, 하인들은 시중을 드는 등 예를 갖추게 된다. 그래서, ‘軾(식)’으로부터 ‘제대로 된 모양새를 갖춘다.’라는 의미를 가진 ‘式(식)’이라는 용어가 생겨나게 되었다고 한다.\n이러한 의미의 식은 오늘날 ‘정식(正式)’으로 또는 ‘공식적(公式的)’으로 등에서 볼 수 있다.\n뿐만 아니라 결혼식(結婚式), 졸업식(卒業式)에서의 식 또한 이와 같은 의미이다. 이렇게 보면, 식은 대체로 중국에서 만들어진 용어로 보인다.\n한편, 식을 영어로는 expression 또는 formula이라고 한다. 흔히 ‘식을 쓰시오.’라고 할 때의 식은 expression이다. expression에는 표현한다는 의미가 있다. 반면에 일반화된 내용을 말하는 ‘공식’의 의미로 사용되는 것은 formula이다. formula는 본래 글자 그대로는 a little form이라는 뜻이지만, ‘잘 정리된 형태’라는 의미에서 오늘날에는 ‘규칙’ 또는 ‘원리’ 등의 뜻이 포함된 ‘공식’이라는 의미를 가지고 있다. 한편, ‘expression’이 붙지 않았지만, 여러 가지 정황을 고려하여 ‘…식’이라고 번역하는 경우도 또한 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 7,
+        "phase": "HOOK",
+        "headline": "결혼식과 수학식의 '식(式)'이 똑같은 한자?!",
+        "lines": [
+          "수레 앞 손잡이 막대 '軾(식)'에서 출발!",
+          "귀족 앞 하인이 예를 갖춘 '제대로 된 모양새'!"
+        ],
+        "keyFormula": "軾(수레 손잡이) → 式(모양새)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 7,
+        "end": 15,
+        "phase": "ETYMOLOGY",
+        "headline": "정식·공식·결혼식·졸업식 = 격식을 갖춘 꼴!",
+        "lines": [
+          "수학의 '식(式)'도 일정한 모양새·꼴을 갖춘",
+          "수학적 표현이라는 뜻에서 탄생!"
+        ],
+        "keyFormula": "일정한 형상·꼴 = 式",
+        "sfx": "tick"
+      },
+      {
+        "start": 15,
+        "end": 23,
+        "phase": "CONCEPT",
+        "headline": "영어에선 Expression vs Formula 완전 구분!",
+        "lines": [
+          "'식을 쓰시오' = Expression (표현식)",
+          "'근의 공식·넓이 공식' = Formula (작은 틀/원리!)"
+        ],
+        "keyFormula": "Expression(식) ≠ Formula(공식)",
+        "sfx": "chime"
+      },
+      {
+        "start": 23,
+        "end": 30,
+        "phase": "OUTRO",
+        "headline": "수레 손잡이 하나가 수천 년 수학 용어가 됐다!",
+        "lines": [
+          "이제 식을 세울 땐 '격식 있는 틀을 짠다' 생각해요!"
+        ],
+        "keyFormula": "Expression + Rules = Formula",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-24",
+    "slug": "mgs-24-quintic-abel",
+    "epNo": "24",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "163",
+    "pdfPages": [
+      164
+    ],
+    "title": "5차방정식의 해는 없다 (아벨 & 가우스)",
+    "hookTitle": "천재 아벨의 5차방정식 논문, 가우스가 까먹고 묻어뒀다?!",
+    "badge": "5차방정식 · 아벨(Abel)",
+    "etymology": "1824/1826 아벨(불가능성 증명) · 크렐레 제1권",
+    "duration": 28,
+    "visualType": "abel_desk",
+    "visualData": {
+      "degrees": [
+        "1차 ✓",
+        "2차 ✓",
+        "3차 ✓",
+        "4차 ✓",
+        "5차 ✗"
+      ]
+    },
+    "originalText": "아벨은 1824년에 발표한 논문에서 일반 5차방정식은 대수적으로 해를 구할 수 없다는 것을 증명하였고, 1826년 2년 전에 완성된 논문을 보완하여 흔히 ‘크렐레’로 불리는 수학잡지의 제Ⅰ권에 ‘5차 및 5차 이상의 방정식의 대수적 해법의 불가능성’이라는 논문을 발표하였다. 여기서 비로소 수 세기에 걸친 문제가 만족스러운 형태로 해결된 것이다.\n사실 5차방정식의 해법에 관한 논문은 오랫동안 인정받지 못하였다. 논문의 심사를 맡았던 당시 제일의 수학자인 가우스가 자신의 논문과 함께 아벨의 논문을 끼워 넣어 두고 잊어버렸기 때문이다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "2차는 근의 공식 있는데 왜 5차는 없을까?",
+        "lines": [
+          "1차, 2차, 3차, 4차까진 모두 근의 공식 성공!",
+          "수백 년 천재들이 매달린 5차방정식 공식..."
+        ],
+        "keyFormula": "1~4차 ⭕  →  5차 이상 ❌!",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14.5,
+        "phase": "CONCEPT",
+        "headline": "아벨(1824): \"일반 5차 근의 공식은 불가능!\"",
+        "lines": [
+          "사칙연산과 거듭제곱근만으로는 풀 수 없음을",
+          "완벽히 증명해 수 세기 난제를 한 방에 해결!"
+        ],
+        "keyFormula": "1826 크렐레 저널 1권 발표",
+        "sfx": "tick"
+      },
+      {
+        "start": 14.5,
+        "end": 22,
+        "phase": "STORY",
+        "headline": "안타까운 실화: 가우스의 서랍 속 비극",
+        "lines": [
+          "당대 최고 수학자 가우스에게 심사를 보냈건만",
+          "가우스가 자기 논문 틈에 끼워두고 잊어버렸다!"
+        ],
+        "keyFormula": "가우스 책상 속 봉인 사건 😢",
+        "sfx": "chime"
+      },
+      {
+        "start": 22,
+        "end": 28,
+        "phase": "OUTRO",
+        "headline": "그래도 진리는 결국 빛난다 — 아벨 & 갈루아!",
+        "lines": [
+          "'안 된다는 것'을 증명하는 것도 수학의 위대한 힘!"
+        ],
+        "keyFormula": "아벨의 불가능성 정리",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-25",
+    "slug": "mgs-25-imaginary-number",
+    "epNo": "25",
+    "unitNo": 3,
+    "unitName": "3. 문자와 식",
+    "bookPages": "163",
+    "pdfPages": [
+      164
+    ],
+    "title": "상상의 수, 허수",
+    "hookTitle": "제곱해서 -1이 되는 유령 숫자? 상상의 수 '허수(i)'!",
+    "badge": "虛數 · x²=-1 (i)",
+    "etymology": "虛數 = imaginary number (허황된/상상의 수)",
+    "duration": 26,
+    "visualType": "color_equals",
+    "visualData": {
+      "mode": "imaginary"
+    },
+    "originalText": "허수(虛數, imaginary number)는 그 이름에서부터 인간의 합리적 이해로는 접근할 수 없는 영역으로 이해되어 ‘허황된 수’, ‘상상의 수’로 이름 지어졌다. 기존의 정수, 유리수, 무리수로 구성된 실수와는 달라 수학자들은 그 존재를 감지하고도 부정하거나 숨겨두기 일쑤였다.\nx²=-1 공식에서 x값을 i라 쓰고, 이것을 상상의 수 허수로 인정한 것이다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "(+)+(+)도 양수, (-)(-)도 양수인데 x² = -1?!",
+        "lines": [
+          "실수 세계에선 절대 나올 수 없는 제곱 음수!",
+          "수학자들조차 \"허황된 유령\"이라며 숨겼다!"
+        ],
+        "keyFormula": "x² = -1  →  x = i",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13,
+        "phase": "ETYMOLOGY",
+        "headline": "그래서 붙은 이름: 虛數(허수, imaginary)",
+        "lines": [
+          "기존 실수(정수·유리수·무리수) 밖의 '상상의 수'",
+          "Imaginary의 앞 글자를 따 기호 i 로 약속!"
+        ],
+        "keyFormula": "i = √(-1),  i² = -1",
+        "sfx": "tick"
+      },
+      {
+        "start": 13,
+        "end": 20.5,
+        "phase": "CONCEPT",
+        "headline": "반전! 전기·양자역학·스마트폰이 허수 덕분!",
+        "lines": [
+          "상상의 수인 줄 알았지만, 교류 전기와 파동,",
+          "회전 그래픽(3D 게임) 계산에 필수 주인공!"
+        ],
+        "keyFormula": "실수(직선) → 복소수(평면)",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "고등수학에서 다시 만날 가장 낭만적인 수, i !",
+        "lines": [
+          "중1 수의 확장을 지나 고1 때 수직선 밖으로 점프!"
+        ],
+        "keyFormula": "Real + Imaginary = Complex",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-26",
+    "slug": "mgs-26-apartment-noise-fn",
+    "epNo": "26",
+    "unitNo": 4,
+    "unitName": "4. 함수와 그래프",
+    "bookPages": "201",
+    "pdfPages": [
+      202
+    ],
+    "title": "아파트의 소음 계산도 함수식",
+    "hookTitle": "도로 옆 아파트 몇 층이 제일 시끄러울까? 일차함수가 답이다!",
+    "badge": "실생활 함수 · y=0.2467x+4.159",
+    "etymology": "국립환경연구원 소음 층수 예측 일차함수",
+    "duration": 29,
+    "visualType": "apartment_noise_graph",
+    "visualData": {
+      "slope": 0.2467,
+      "intercept": 4.159,
+      "points": [
+        [
+          8,
+          6
+        ],
+        [
+          20,
+          9
+        ],
+        [
+          30,
+          11.5
+        ]
+      ]
+    },
+    "originalText": "요즘 환경문제에 대한 관심이 높아지면서 소음이 중요하게 다루어지고 있다. 학생들 중에는 고층 아파트에 살고 있는 사람이 있을 것이다. 그런데 학생들은 아파트의 몇 층에 사는 것이 가장 좋다고 생각하는가? 왔다 갔다 하기 좋은 1층~3층일까? 아니면 바람 잘 통하고 전망 좋은 20층일까?\n만약 학생들 중에 공부를 할 때 도로의 차 소음을 매우 싫어하는 학생이 있다면 그 학생에게는 차 소음이 들리지 않는 조용한 층이 가장 좋은 층일 것이다. 그러면 아파트의 조용한 층은 어떻게 알아낼 수 있을까?\n우리나라의 국립환경연구원에서는 도로와 아파트 간의 거리에 따라 소음이 심한 아파트 층을 계산해 낼 수 있는 함수식을 개발해 발표했다. 아파트와 도로 간의 거리(단위 m)를 x로 해서 가장 소음이 심한 층 y를 계산하는데 그 관계는 ‘y=0.2467x+4.159’이다.\n즉, 도로와 아파트 간의 거리 x=8(m)이면 y=6(층), x=20(m)이면 y=9(층), x=30(m)이면 y=11~12(층)이 가장 시끄러운 층이 되며, 이를 기준으로 위, 아래 두 개 층 정도가 소음이 가장 심한 층으로 계산된다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "도로 옆 아파트, 저층보다 9~12층이 더 시끄럽다?!",
+        "lines": [
+          "자동차 소음은 하늘로 퍼져 올라간다!",
+          "국립환경연구원이 직접 만든 충격 함수식 공개!"
+        ],
+        "keyFormula": "y = 0.2467x + 4.159",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 15,
+        "phase": "CONCEPT",
+        "headline": "x(도로 거리 m) 넣으면 y(최대 소음 층) 등장!",
+        "lines": [
+          "거리 x = 8m  → y ≈ 6층 (가장 시끄러움!)",
+          "거리 x = 20m → y ≈ 9층,  x = 30m → 11~12층!"
+        ],
+        "keyFormula": "x=8 → 6층 | x=20 → 9층 | x=30 → 12층",
+        "sfx": "tick"
+      },
+      {
+        "start": 15,
+        "end": 22.5,
+        "phase": "STORY",
+        "headline": "이래서 조용한 집 고를 때도 수학이 필요!",
+        "lines": [
+          "계산된 층 ±2개 층을 피하면 차 소음 뚝!",
+          "현실 데이터를 직선 식으로 모델링한 일차함수!"
+        ],
+        "keyFormula": "피해야 할 구간 = y ± 2층",
+        "sfx": "chime"
+      },
+      {
+        "start": 22.5,
+        "end": 29,
+        "phase": "OUTRO",
+        "headline": "이사 갈 때 줄자로 거리 재서 y 계산해 보세요!",
+        "lines": [
+          "수학이 삶 속 소음까지 지켜주는 순간!"
+        ],
+        "keyFormula": "거리 x 하나에 소음 층수 y 하나!",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-27",
+    "slug": "mgs-27-coordinate-meaning",
+    "epNo": "27",
+    "unitNo": 4,
+    "unitName": "4. 함수와 그래프",
+    "bookPages": "204",
+    "pdfPages": [
+      205
+    ],
+    "title": "좌표의 이해",
+    "hookTitle": "좌표(座標) = '내가 앉아 있는 자리 표식' + Co-ordinate!",
+    "badge": "座標 · Coordinate",
+    "etymology": "座(앉을 자리 좌) + 標(표시 표) · co(함께) + ordinate(y좌표)",
+    "duration": 27,
+    "visualType": "coordinate_grid",
+    "visualData": {
+      "mode": "point",
+      "px": 3,
+      "py": 2
+    },
+    "originalText": "‘좌표’는 한자 座標의 음역이다. 여기서 좌(座)에는 ‘(앉는) 장소, 위치’의 뜻이 있다. 또, 표(標)는 표시한다는 뜻이다. 따라서, 좌표라고 하면, ‘앉아 있는 장소나 위치를 표시하는 것’을 의미한다고 할 수 있다.\n좌표를 영어로는 coordinate라고 하는데, 영어 coordinate는 수학적으로는 좌표를 의미하지만, 일상적으로는 ‘동등한 것’을 의미한다. 아마도 x좌표와 동등하게 y좌표를 사용하기 때문에 그런 것으로 보이기도 한다.\nco에는 ‘함께 같이’의 뜻이 있고, ordinate는 ‘y 좌표’의 뜻이라는 것도 무관해 보이지는 않는다. 또한 ordinate는 order와 같은 어원을 가진다. 그래서, ordinate라는 이름을 갖게 된 것인지 모른다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6,
+        "phase": "HOOK",
+        "headline": "영화관 G열 12번 자리 = 수학의 '좌표(座標)'!",
+        "lines": [
+          "座(앉을 자리 좌) + 標(표시할 표)",
+          "말 그대로 '내가 앉아 있는 위치 표시'!"
+        ],
+        "keyFormula": "座標 = (가로, 세로) 자리 표식",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "phase": "ETYMOLOGY",
+        "headline": "영어 Coordinate = co(함께) + ordinate(순서)",
+        "lines": [
+          "일상 영어론 '동등하게 맞추다(코디)'!",
+          "x와 y가 동등하게 짝지어 위치를 결정!"
+        ],
+        "keyFormula": "co(함께) + order(순서) = (x, y)",
+        "sfx": "tick"
+      },
+      {
+        "start": 14,
+        "end": 21.5,
+        "phase": "CONCEPT",
+        "headline": "순서쌍 (x, y) 순서가 바뀌면 다른 자리!",
+        "lines": [
+          "(3, 2)와 (2, 3)은 완전 다른 위치!",
+          "order(순서)가 생명인 순서쌍 좌표계!"
+        ],
+        "keyFormula": "(3, 2) ≠ (2, 3)",
+        "sfx": "chime"
+      },
+      {
+        "start": 21.5,
+        "end": 27,
+        "phase": "OUTRO",
+        "headline": "GPS·네비게이션·게임 캐릭터 위치 모두 좌표!",
+        "lines": [
+          "이제 코디(Coordi) 들을 때마다 x, y 떠올리기!"
+        ],
+        "keyFormula": "좌표 = 세상의 모든 주소",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-28",
+    "slug": "mgs-28-coordinate-axis",
+    "epNo": "28",
+    "unitNo": 4,
+    "unitName": "4. 함수와 그래프",
+    "bookPages": "205",
+    "pdfPages": [
+      206
+    ],
+    "title": "좌표축의 이해",
+    "hookTitle": "가로 x축 · 세로 y축, 왜 하필 바퀴 축 '軸(축)'일까?",
+    "badge": "座標軸 · Axis",
+    "etymology": "座標 + 軸(수레바퀴 굴대 축) = axis of coordinates",
+    "duration": 26,
+    "visualType": "coordinate_grid",
+    "visualData": {
+      "mode": "axis"
+    },
+    "originalText": "‘좌표축’은 한자 座標軸의 음역이다. 좌표평면을 만들 때, 두 개의 수직선을 가로와 세로로 하여, 그 두 수직선이 각각의 원점에서 수직으로 만나도록 한다.\n이때 가로의 수직선을 x축, 세로의 수직선을 y축이라고 하며, 이 두 개를 통틀어 좌표축이라고 한다. 여기서 축은 점의 위치를 정하기 위한 기준이 되는 직선을 의미한다. 따라서, 좌표축에는 좌표에서 점의 위치를 정하기 위한 기준이 되는 직선이라는 뜻이 있다.\n좌표축을 영어로는 axis of coordinates 또는 coordinates axis라고 한다. axis는 축을, coordinates는 좌표를 의미한다. 따라서, axis of coordinates 또는 coordinates axis에는 ‘좌표의 축’이라는 의미가 있다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 5.5,
+        "phase": "HOOK",
+        "headline": "x축 · y축의 '축(軸)', 바퀴 중심 그 축 맞다!",
+        "lines": [
+          "지구 자전축처럼 모든 기준이 돌아가는 중심선!",
+          "가로 수직선(x축)과 세로 수직선(y축)의 만남!"
+        ],
+        "keyFormula": "x축 ⊥ y축  (원점 O에서 수직!)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 5.5,
+        "end": 13,
+        "phase": "CONCEPT",
+        "headline": "원점 O(0, 0)에서 수직으로 만나는 두 기준선",
+        "lines": [
+          "가로 기준선 → x축, 세로 기준선 → y축",
+          "두 기준선이 평면을 제1~4사분면으로 4등분!"
+        ],
+        "keyFormula": "Axis of Coordinates",
+        "sfx": "tick"
+      },
+      {
+        "start": 13,
+        "end": 20.5,
+        "phase": "ETYMOLOGY",
+        "headline": "영어: Coordinates Axis = '좌표의 축'",
+        "lines": [
+          "축이 없으면 (3, 2)가 어딘지 알 수 없다!",
+          "기준 직선이 생겨야 비로소 거리·위치 측정 가능!"
+        ],
+        "keyFormula": "기준(Axis) → 위치(Coordinate)",
+        "sfx": "chime"
+      },
+      {
+        "start": 20.5,
+        "end": 26,
+        "phase": "OUTRO",
+        "headline": "인생도 그래프도 '기준축'부터 세우는 게 핵심!",
+        "lines": [
+          "x축 위의 점은 y=0, y축 위의 점은 x=0!"
+        ],
+        "keyFormula": "x축: y=0  |  y축: x=0",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-29",
+    "slug": "mgs-29-descartes",
+    "epNo": "29",
+    "unitNo": 4,
+    "unitName": "4. 함수와 그래프",
+    "bookPages": "207",
+    "pdfPages": [
+      208
+    ],
+    "title": "데카르트 (Descartes : 1596~1650)",
+    "hookTitle": "22세 데카르트, 음수를 좌표에 그려 수학 패권을 바꾸다!",
+    "badge": "Descartes · 해석기하",
+    "etymology": "기하학 + 대수학 통합 (해석기하 창시)",
+    "duration": 29,
+    "visualType": "coordinate_grid",
+    "visualData": {
+      "mode": "descartes",
+      "curve": "y=x"
+    },
+    "originalText": "데카르트의 수학사적 업적 중 가장 중요한 것은, 음수에 대한 개념을 구체화하고 음수를 좌표계에 표현해낸 것이다. 그는 22살에 오늘날 쓰고 있는 좌표평면을 만들었다. 좌표를 도입해 직선상에 양수와 음수, 영을 나타냄으로써 기하학에 새로운 길을 열었다. 그 이전에는 그리스인이 만든 좌표법이 쓰이긴 했지만 음수가 도입된 평면좌표계가 만들어진 것은 처음이었고 파격적인 아이디어였다.\n기하학에 대수학을 접목시켜 얻어낸 결과라고 한다. 이로써 점과 수식을 하나로 보게 되어 기하와 대수가 통일되는 시발점이 마련됐다. 이와 관련해 발전한 기하학을 해석기하라 한다. 유클리드 기하학 이후 별다른 진전이 없던 기하학이 다시금 발전하고 거듭나게 되는 데카르트의 몫이 컸다. 데카르트는 해석기하를 완성함에 있어 계산의 응용보다는 합리적인 수학적 방법의 발견에 비중을 뒀다. 해석기하의 완성은 수학사와 천문학의 동양적 우위를 서양의 우위로 바꾸게 된 일대전기가 됐다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "22세 청년 데카르트, 도형과 방정식을 결혼시키다!",
+        "lines": [
+          "고대 그리스도 못 했던 파격 아이디어:",
+          "직선 위에 0과 '음수(-)'를 당당히 올렸다!"
+        ],
+        "keyFormula": "좌표평면 = 음수(-)의 완전한 시민권",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 15,
+        "phase": "CONCEPT",
+        "headline": "도형(기하) + 수식(대수) = 해석기하 탄생!",
+        "lines": [
+          "방정식 y=2x+1을 그리면 '직선'이 되고",
+          "원 도형을 식으로 쓰면 x²+y²=r² 이 된다!"
+        ],
+        "keyFormula": "점 ↔ 순서쌍  |  도형 ↔ 방정식",
+        "sfx": "tick"
+      },
+      {
+        "start": 15,
+        "end": 22.5,
+        "phase": "STORY",
+        "headline": "유클리드 이후 천 년 정체기를 깬 일대 사건!",
+        "lines": [
+          "수학과 천문학의 중심이 동양에서 서양으로",
+          "단숨에 넘어가는 결정적 전환점이 됨!"
+        ],
+        "keyFormula": "Descartes (1596~1650)",
+        "sfx": "chime"
+      },
+      {
+        "start": 22.5,
+        "end": 29,
+        "phase": "OUTRO",
+        "headline": "\"나는 생각한다, 고로 그래프를 그린다!\"",
+        "lines": [
+          "모니터 픽셀·CAD·AI 그래픽 모두 데카르트 좌표계!"
+        ],
+        "keyFormula": "직교좌표계 = Descartes 좌표계",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-30",
+    "slug": "mgs-30-euler",
+    "epNo": "30",
+    "unitNo": 4,
+    "unitName": "4. 함수와 그래프",
+    "bookPages": "212",
+    "pdfPages": [
+      213
+    ],
+    "title": "오일러 (Euler)",
+    "hookTitle": "신학 전공하던 17세 소년 오일러, 수학의 왕이 된 사연!",
+    "badge": "Euler · f(x)의 아버지",
+    "etymology": "바젤 신학 → 베르누이 설득 → 17세 수학 석사(1724)",
+    "duration": 28,
+    "visualType": "mathematician_portrait",
+    "visualData": {
+      "name": "Leonhard Euler",
+      "tag": "1724 · 17세 석사",
+      "symbol": "f(x)",
+      "sub": "신학 → 수학 대변신"
+    },
+    "originalText": "스위스 바젤 출신의 수학자로 주로 러시아에서 활동했다. 오일러의 아버지는 목사였는데 수학에 남다른 재능이 있었다고 한다. 그는 오일러가 교회에 들어오기를 바랐고 바젤대학에 입학하여 신학을 전공한다.\n그곳에서 오일러는 스위스 수학자 베르누이의 관심을 끌기에 충분히 출중한 학생이었다. 베르누이는 오일러의 아버지를 설득해, 오일러의 전공을 신학에서 수학으로 바꾸는데 기여했다.\n오일러는 1724년 열일곱의 나이에 수학 석사학위를 받았다. 수학에 있어 대수와 확률론의 기초를 다지는데 공헌했고 미적분학과 정수론, 기하학 등 방대한 분야에 걸쳐 손을 뻗쳤다. 특히, 기하분야에 여러 가지 논제를 제기했다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "목사 아들이 신학 접고 17세에 수학 석사?!",
+        "lines": [
+          "아버지 꿈 따라 신학과 입학한 소년 오일러",
+          "스승 베르누이가 한눈에 천재성을 알아봤다!"
+        ],
+        "keyFormula": "신학 전공 → 수학의 황제 Euler",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14.5,
+        "phase": "STORY",
+        "headline": "베르누이의 한마디가 수학사를 바꿨다!",
+        "lines": [
+          "\"아드님은 수학계의 위대한 별이 될 겁니다!\"",
+          "아버지를 직접 설득해 전공 전환 → 17세 석사(1724)!"
+        ],
+        "keyFormula": "1724년 17세 수학 석사 취득",
+        "sfx": "tick"
+      },
+      {
+        "start": 14.5,
+        "end": 22,
+        "phase": "CONCEPT",
+        "headline": "우리가 쓰는 기호 π, i, Σ, f(x) 대부분 오일러!",
+        "lines": [
+          "대수·확률·미적분·정수론·기하학까지 전 분야 정복",
+          "함수 기호 f(x)를 대중화한 주인공도 오일러!"
+        ],
+        "keyFormula": "f(x),  π,  i,  e^(iπ)+1=0",
+        "sfx": "chime"
+      },
+      {
+        "start": 22,
+        "end": 28,
+        "phase": "OUTRO",
+        "headline": "두 눈을 잃고도 머릿속으로 논문을 쏟아낸 천재!",
+        "lines": [
+          "좋은 스승의 알아봄 하나가 300년 수학을 바꿨다!"
+        ],
+        "keyFormula": "함수 표기 f(x) = 오일러 작품!",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-31",
+    "slug": "mgs-31-cauchy",
+    "epNo": "31",
+    "unitNo": 4,
+    "unitName": "4. 함수와 그래프",
+    "bookPages": "213",
+    "pdfPages": [
+      214
+    ],
+    "title": "코시 (Cauchy)",
+    "hookTitle": "\"17살 될 때까지 수학책 숨겨라!\" 천재 코시 충격 일화!",
+    "badge": "Cauchy · 엄밀함의 창시자",
+    "etymology": "라플라스 이웃 · 라그랑주의 경고 · 18~19세기 엄밀한 해석학",
+    "duration": 28,
+    "visualType": "mathematician_portrait",
+    "visualData": {
+      "name": "Augustin-Louis Cauchy",
+      "tag": "17세까지 수학 금지령!",
+      "symbol": "lim",
+      "sub": "엄밀성 & 수열 수렴"
+    },
+    "originalText": "코시의 뛰어난 수학적 재능은 수학의 두 대가 라플라스와 라그랑주에 의해 이미 알려져 있었다. 라플라스는 코시와 이웃이었다고 한다. 어려서부터 유명한 과학자들에게서 가르침을 받았는데 이들은 코시에게 수학을 공부할 것을 권유했다. 라그랑주가 코시의 아버지에게 코시가 17살이 되기 전에는 수학책들을 보이지 않는 곳에 숨겨두라고 했을 정도로 책에 파묻혀 지냈다고 한다.\n코시는 근대수학의 근간을 제공한 수학자로 눈에 띄게 발전한 18세기 수학에 한 몫을 했다. 수학에 엄밀성을 도입했고 과학을 통합하는 첫걸음도 내딛었다. 순열군에 관한 이론을 개척했고 무한수열의 수렴조건을 연구한 것은 수학사에 길이 남을 업적이다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "우리 옆집 아저씨가 천재 수학자 라플라스?!",
+        "lines": [
+          "어린 코시의 재능을 보고 라그랑주가 남긴 명언:",
+          "\"17살 될 때까지 수학책 전부 치우세요! 지칩니다\""
+        ],
+        "keyFormula": "Too Much 천재 → 수학 금지령!",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14.5,
+        "phase": "CONCEPT",
+        "headline": "직관만 믿던 수학에 '엄밀한 증명'을 심다!",
+        "lines": [
+          "\"대충 그럴 것 같다\"던 극한과 무한수열을",
+          "빈틈없는 논리(ε-δ)로 완전 무장시킴!"
+        ],
+        "keyFormula": "엄밀성 · 무한수열 수렴조건",
+        "sfx": "tick"
+      },
+      {
+        "start": 14.5,
+        "end": 22,
+        "phase": "STORY",
+        "headline": "순열군 · 코시-슈바르츠 부등식까지!",
+        "lines": [
+          "근대 수학의 탄탄한 뼈대를 세우고",
+          "물리·과학과 수학을 하나로 잇는 가교 역할!"
+        ],
+        "keyFormula": "(a²+b²)(x²+y²) ≥ (ax+by)²",
+        "sfx": "chime"
+      },
+      {
+        "start": 22,
+        "end": 28,
+        "phase": "OUTRO",
+        "headline": "고교·대학 미적분에서 매일 만날 이름, 코시!",
+        "lines": [
+          "오늘 푸는 함수 한 문제가 코시의 엄밀성 위에 서 있다!"
+        ],
+        "keyFormula": "근대 수학 엄밀성의 아버지",
+        "sfx": "reveal"
+      }
+    ]
+  },
+  {
+    "id": "mgs-32",
+    "slug": "mgs-32-dirichlet",
+    "epNo": "32",
+    "unitNo": 4,
+    "unitName": "4. 함수와 그래프",
+    "bookPages": "215",
+    "pdfPages": [
+      216
+    ],
+    "title": "디리클레 (Dirichlet, P.)",
+    "hookTitle": "'함수는 식이 아니라 대응이다!' 가우스의 후계자 디리클레!",
+    "badge": "Dirichlet · 함수의 새 정의",
+    "etymology": "1855 가우스 후임 괴팅겐 교수 · 현대적 함수 개념",
+    "duration": 29,
+    "visualType": "mathematician_portrait",
+    "visualData": {
+      "name": "P. G. Lejeune Dirichlet",
+      "tag": "1855 괴팅겐 가우스 후임",
+      "symbol": "x → y",
+      "sub": "대응 함수 · 비둘기집 원리"
+    },
+    "originalText": "함수에 대한 새로운 정의를 함으로써 함수의 개념발달과 수학발전에 기여한 수학자이다. 독일의 궈렌에서 태어나, 파리 등지에서 유학했다. 후에 귀국, 1827년 브레스로 대학에 입학하지만 1828년부터 1855년까지 베를린 대학에서 연구를 했다. 1855년에는 가우스를 이어 괴팅겐 대학의 교수가 됐다. 가우스가 죽은 뒤 그의 교수자리가 수학, 물리학, 천문학의 세 분야로 나눠졌는데, 수학교수 자리를 디리클레가 맡게 된 것이다.\n가우스의 뒤를 이었기 때문에 정수론에 큰 비중을 뒀다. 디리클레는 푸리에 급수가 만들어지는 기초를 제공한 수학자로 여겨지고 있다. 푸리에가 디리클레의 아이디어를 미분방정식의 해법을 만드는데 응용한 것이다. ‘디리클레 급수’, ‘디리클레 적분’ 등 그의 이름을 붙인 수학용어들은 무수히 많다.\n그는 물리학이나 공학에서 아주 중요한 조화함수의 경계치 문제를 푸는 해법을 만들기도 했다. 이것은 열의 평형이나 유체 평형문제 등을 푸는데 없어서는 안 될 중요한 방법이다.",
+    "scenes": [
+      {
+        "start": 0,
+        "end": 6.5,
+        "phase": "HOOK",
+        "headline": "\"식이 없어도 함수다!\" 판도를 뒤집은 천재!",
+        "lines": [
+          "옛 수학자: \"함수 = 반드시 수식 y=2x+1 !\"",
+          "디리클레: \"아니, x 하나에 y 하나 대응되면 다 함수!\""
+        ],
+        "keyFormula": "x ──(대응)──▶ y  (식이 없어도 OK!)",
+        "sfx": "whoosh"
+      },
+      {
+        "start": 6.5,
+        "end": 14.5,
+        "phase": "STORY",
+        "headline": "수학의 황제 가우스의 유일한 수학 후계자!",
+        "lines": [
+          "1855년 가우스 별세 후 괴팅겐대 수학교수 승계",
+          "푸리에 급수·열 평형·유체 역학 문제까지 해결!"
+        ],
+        "keyFormula": "1855 Gauss → Dirichlet 계승",
+        "sfx": "tick"
+      },
+      {
+        "start": 14.5,
+        "end": 22.5,
+        "phase": "CONCEPT",
+        "headline": "중1 1단원 '비둘기집의 원리'도 디리클레가 이름!",
+        "lines": [
+          "1단원 서랍/비둘기집 원리, 4단원 현대 함수까지",
+          "우리가 배우는 중1 수학 교과서 곳곳에 디리클레!"
+        ],
+        "keyFormula": "디리클레 함수 · 급수 · 비둘기집 원리",
+        "sfx": "chime"
+      },
+      {
+        "start": 22.5,
+        "end": 29,
+        "phase": "OUTRO",
+        "headline": "자판기 버튼→음료수처럼 '대응'이 함수의 본질!",
+        "lines": [
+          "중1~고등 수학까지 이어지는 함수 마스터 완성!"
+        ],
+        "keyFormula": "현대 함수의 정의 = 디리클레!",
+        "sfx": "reveal"
+      }
+    ]
+  }
+];
+
+</script>
+<script>
+// 100% Free ($0) HTML5 Canvas 1080x1920 60fps Engine for Math Green Story Shorts
+(function (global) {
+  "use strict";
+
+  const W = 1080;
+  const H = 1920;
+
+  const SKINS = {
+    greenboard: {
+      id: "greenboard",
+      label: "🌿 매쓰 그린 보드",
+      bg1: "#052217",
+      bg2: "#0a3625",
+      grid: "rgba(110, 231, 183, 0.08)",
+      cardBg: "rgba(4, 24, 16, 0.84)",
+      cardBorder: "#34d399",
+      title: "#ecfdf5",
+      text: "#d1fae5",
+      muted: "#6ee7b7",
+      accent: "#fbbf24",
+      accent2: "#34d399",
+      pillBg: "rgba(16, 185, 129, 0.2)",
+      isLight: false
+    },
+    paper: {
+      id: "paper",
+      label: "📝 명품 교과서",
+      bg1: "#fcfaf2",
+      bg2: "#f3efe2",
+      grid: "rgba(91, 155, 213, 0.10)",
+      cardBg: "rgba(255, 255, 255, 0.92)",
+      cardBorder: "#5b9bd5",
+      title: "#0f172a",
+      text: "#1e293b",
+      muted: "#2563eb",
+      accent: "#e11d48",
+      accent2: "#2563eb",
+      pillBg: "rgba(91, 155, 213, 0.16)",
+      isLight: true
+    },
+    neon: {
+      id: "neon",
+      label: "🌌 3D 네온",
+      bg1: "#070919",
+      bg2: "#130f2e",
+      grid: "rgba(56, 189, 248, 0.12)",
+      cardBg: "rgba(15, 23, 42, 0.86)",
+      cardBorder: "#38bdf8",
+      title: "#f8fafc",
+      text: "#e2e8f0",
+      muted: "#38bdf8",
+      accent: "#f472b6",
+      accent2: "#22d3ee",
+      pillBg: "rgba(56, 189, 248, 0.18)",
+      isLight: false
+    }
+  };
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function easeOutCubic(t) { t = clamp01(t); return 1 - Math.pow(1 - t, 3); }
+  function easeOutBack(t) {
+    t = clamp01(t);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function fillRoundRect(ctx, x, y, w, h, r, fill, stroke, lw) {
+    roundRectPath(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.lineWidth = lw || 3; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    const words = String(text || "").split(" ");
+    const out = [];
+    let cur = "";
+    for (let i = 0; i < words.length; i++) {
+      const test = cur ? cur + " " + words[i] : words[i];
+      if (ctx.measureText(test).width <= maxW) {
+        cur = test;
+      } else {
+        if (cur) out.push(cur);
+        // Fallback character split if single long word
+        if (ctx.measureText(words[i]).width > maxW) {
+          let chBuf = "";
+          for (const ch of words[i]) {
+            if (ctx.measureText(chBuf + ch).width > maxW && chBuf) {
+              out.push(chBuf);
+              chBuf = ch;
+            } else {
+              chBuf += ch;
+            }
+          }
+          cur = chBuf;
+        } else {
+          cur = words[i];
+        }
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  // Web Audio API 0-cost procedural SFX
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = global.AudioContext || global.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  function playSFX(type) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const g = ctx.createGain();
+    g.connect(ctx.destination);
+    if (type === "whoosh") {
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+      g.gain.setValueAtTime(0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(g);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    } else if (type === "tick") {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, now);
+      g.gain.setValueAtTime(0.06, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(g);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else if (type === "chime") {
+      [523.25, 659.25, 783.99].forEach(function (freq, idx) {
+        const osc = ctx.createOscillator();
+        const gi = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+        gi.gain.setValueAtTime(0.05, now + idx * 0.05);
+        gi.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.25);
+        osc.connect(gi);
+        gi.connect(ctx.destination);
+        osc.start(now + idx * 0.05);
+        osc.stop(now + idx * 0.05 + 0.26);
+      });
+    } else {
+      // reveal chord
+      [440, 554.37, 659.25, 880].forEach(function (freq, idx) {
+        const osc = ctx.createOscillator();
+        const gi = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+        gi.gain.setValueAtTime(0.05, now + idx * 0.04);
+        gi.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.35);
+        osc.connect(gi);
+        gi.connect(ctx.destination);
+        osc.start(now + idx * 0.04);
+        osc.stop(now + idx * 0.04 + 0.36);
+      });
+    }
+  }
+
+  // Bespoke animated diagram renderers inside box (x=90, y=470, w=900, h=690)
+  function drawVisualDiagram(ctx, story, skin, t, sceneIdx, sceneProgress) {
+    const bx = 90, by = 475, bw = 900, bh = 680;
+    const cx = bx + bw / 2, cy = by + bh / 2;
+    const vd = story.visualData || {};
+    const vt = story.visualType;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+    const enter = easeOutBack(sceneProgress * 1.6);
+
+    fillRoundRect(ctx, bx, by, bw, bh, 34, skin.cardBg, skin.cardBorder, 4);
+
+    ctx.save();
+    roundRectPath(ctx, bx, by, bw, bh, 34);
+    ctx.clip();
+
+    if (vt === "venn_set") {
+      const mode = vd.mode || "basic";
+      if (mode === "union") {
+        const off = 135 * clamp01(enter);
+        ctx.fillStyle = skin.isLight ? "rgba(37,99,235,0.18)" : "rgba(52,211,153,0.24)";
+        ctx.strokeStyle = skin.accent2;
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(cx - off, cy, 185, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = skin.isLight ? "rgba(225,29,72,0.16)" : "rgba(251,191,36,0.22)";
+        ctx.strokeStyle = skin.accent;
+        ctx.beginPath(); ctx.arc(cx + off, cy, 185, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = "900 44px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = skin.title;
+        ctx.fillText(vd.labelA || "집합 A", cx - off - 45, cy - 110);
+        ctx.fillText(vd.labelB || "집합 B", cx + off + 45, cy - 110);
+        ctx.font = "800 54px sans-serif";
+        ctx.fillStyle = skin.accent;
+        ctx.fillText("1   3", cx - off - 45, cy + 20);
+        ctx.fillText("2", cx, cy + 20);
+        ctx.fillText("4   6", cx + off + 45, cy + 20);
+        ctx.font = "900 46px sans-serif";
+        ctx.fillStyle = skin.accent2;
+        ctx.fillText("A ∪ B = 聯合(연합) = {1, 2, 3, 4, 6}", cx, by + bh - 62);
+      } else if (mode === "empty") {
+        ctx.strokeStyle = skin.accent;
+        ctx.lineWidth = 6;
+        ctx.setLineDash([16, 12]);
+        ctx.beginPath(); ctx.arc(cx, cy - 20, 175 * clamp01(enter), 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = "900 130px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = skin.accent;
+        ctx.fillText("∅", cx, cy + 25);
+        ctx.font = "800 40px sans-serif";
+        ctx.fillStyle = skin.text;
+        ctx.fillText("空(빌 공) + 集合 = 원소 0개!", cx, by + bh - 75);
+      } else {
+        ctx.fillStyle = skin.isLight ? "rgba(37,99,235,0.14)" : "rgba(52,211,153,0.18)";
+        ctx.strokeStyle = skin.accent2;
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.ellipse(cx - 80, cy, 240, 175, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = "900 42px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = skin.title;
+        ctx.fillText(vd.labelA || "명확한 집합", cx - 80, cy - 100);
+        const items = vd.items || ["2", "4", "6", "8"];
+        ctx.font = "900 56px sans-serif";
+        ctx.fillStyle = skin.accent2;
+        items.forEach(function (it, idx) {
+          const ang = (idx / items.length) * Math.PI * 2 + t * 0.4;
+          const px = (cx - 80) + Math.cos(ang) * 95;
+          const py = (cy + 25) + Math.sin(ang) * 65;
+          ctx.fillText(it, px, py);
+        });
+        fillRoundRect(ctx, cx + 170, cy - 75, 220, 130, 22, "rgba(239,68,68,0.18)", "#ef4444", 3);
+        ctx.font = "800 32px sans-serif"; ctx.fillStyle = "#ef4444";
+        ctx.fillText(vd.badItem || "예쁜 수(?)", cx + 280, cy - 18);
+        ctx.font = "900 38px sans-serif";
+        ctx.fillText("❌ 집합 아님!", cx + 280, cy + 32);
+      }
+    } else if (vt === "mersenne_tower") {
+      // Animated exponential stack + 2,616 page book representation
+      ctx.textAlign = "center";
+      ctx.font = "900 52px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("Mₙ = 2ⁿ - 1  (44번째 메르센 소수)", cx, by + 95);
+      const ex = vd.examples || ["2²-1=3", "2³-1=7", "2⁵-1=31"];
+      ex.forEach(function (s, i) {
+        const x = bx + 170 + i * 280;
+        const y = by + 205;
+        fillRoundRect(ctx, x - 115, y - 55, 230, 100, 20, skin.pillBg, skin.accent2, 3);
+        ctx.font = "900 38px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText(s, x, y + 10);
+      });
+      // Book stack representing 2,616 pages
+      const prog = clamp01(easeOutCubic((t % 6) / 4.5));
+      for (let k = 0; k < 7; k++) {
+        const py = by + 510 - k * 24;
+        fillRoundRect(ctx, cx - 260 + k * 4, py, 520, 32, 8, skin.isLight ? "#e2e8f0" : "#1e293b", skin.accent2, 2);
+      }
+      ctx.font = "900 68px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("9,808,358자리!", cx, by + 355);
+      ctx.font = "800 38px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("책 1쪽(75자×50줄) 기준 무려 2,616페이지!", cx, by + 610);
+    } else if (vt === "fermat_margin") {
+      // Manuscript page with narrow margin & 350-year bridge
+      fillRoundRect(ctx, bx + 65, by + 55, 480, 440, 16, skin.isLight ? "#fffbeb" : "#1e293b", skin.accent, 3);
+      ctx.strokeStyle = "rgba(239,68,68,0.6)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(bx + 415, by + 55); ctx.lineTo(bx + 415, by + 495); ctx.stroke();
+      ctx.textAlign = "left"; ctx.font = "900 42px sans-serif"; ctx.fillStyle = skin.title;
+      ctx.fillText("xⁿ + yⁿ = zⁿ", bx + 95, by + 150);
+      ctx.font = "700 30px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("n ≥ 3 일 때 정수해 ∅", bx + 95, by + 210);
+      ctx.fillStyle = "#ef4444"; ctx.font = "800 32px sans-serif";
+      ctx.fillText("\"여백이 너무 좁아", bx + 95, by + 310);
+      ctx.fillText(" 증명 적지 않겠다!\"", bx + 95, by + 355);
+      // Narrow margin callout
+      ctx.textAlign = "center"; ctx.font = "800 26px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("여백", bx + 480, by + 260);
+      ctx.fillText("좁음!", bx + 480, by + 300);
+      // Timeline right side
+      fillRoundRect(ctx, bx + 575, by + 90, 265, 360, 22, skin.pillBg, skin.accent2, 3);
+      ctx.font = "900 42px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.fillText("1637년", bx + 707, by + 165);
+      ctx.font = "900 38px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("↓ 350년 ↓", bx + 707, by + 250);
+      ctx.fillStyle = skin.title;
+      ctx.fillText("1994년", bx + 707, by + 335);
+      ctx.font = "700 28px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("와일즈 증명!", bx + 707, by + 390);
+      ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.muted;
+      ctx.fillText("🚇 \"지하철이 와서 증명 못 적겠다!\" 뉴욕 낙서 탄생", cx, by + 595);
+    } else if (vt === "multiple_divisor_grid") {
+      const listA = vd.listA || [4, 8, 12, 16, 20, 24];
+      const listB = vd.listB || [6, 12, 18, 24];
+      const common = vd.common || [12, 24];
+      const hi = vd.highlight;
+      ctx.textAlign = "left"; ctx.font = "900 36px sans-serif"; ctx.fillStyle = skin.muted;
+      ctx.fillText((vd.a || 4) + " 의 리스트:", bx + 55, by + 120);
+      listA.slice(0, 7).forEach(function (n, idx) {
+        const isC = common.indexOf(n) >= 0;
+        const isH = hi === n;
+        const x = bx + 55 + idx * 112;
+        fillRoundRect(ctx, x, by + 150, 96, 86, 18, isH ? skin.accent : (isC ? skin.accent2 : skin.pillBg), skin.cardBorder, isH ? 5 : 2);
+        ctx.textAlign = "center"; ctx.font = "900 38px sans-serif";
+        ctx.fillStyle = (isH || isC) ? "#0f172a" : skin.title;
+        ctx.fillText(String(n), x + 48, by + 207);
+      });
+      ctx.textAlign = "left"; ctx.font = "900 36px sans-serif"; ctx.fillStyle = skin.muted;
+      ctx.fillText((vd.b || 6) + " 의 리스트:", bx + 55, by + 315);
+      listB.slice(0, 7).forEach(function (n, idx) {
+        const isC = common.indexOf(n) >= 0;
+        const isH = hi === n;
+        const x = bx + 55 + idx * 112;
+        fillRoundRect(ctx, x, by + 345, 96, 86, 18, isH ? skin.accent : (isC ? skin.accent2 : skin.pillBg), skin.cardBorder, isH ? 5 : 2);
+        ctx.textAlign = "center"; ctx.font = "900 38px sans-serif";
+        ctx.fillStyle = (isH || isC) ? "#0f172a" : skin.title;
+        ctx.fillText(String(n), x + 48, by + 402);
+      });
+      fillRoundRect(ctx, bx + 70, by + 490, bw - 140, 125, 24, skin.pillBg, skin.accent, 4);
+      ctx.textAlign = "center"; ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.accent;
+      const msg = hi ? ("★ 정답 하이라이트: " + hi + " ★") : ("공통 겹침(公): { " + common.join(", ") + " }");
+      ctx.fillText(msg, cx, by + 568);
+    } else if (vt === "royal_ruler") {
+      // Foot / Yard / Inch comparison bars
+      const bars = [
+        { name: "1 inch (엄지손가락)", len: 140, val: vd.inch || "약 2.5 cm", col: "#38bdf8" },
+        { name: "1 foot (임금님 발)", len: 390, val: vd.foot || "약 30 cm", col: "#34d399" },
+        { name: "1 yard (헨리 1세 코~손끝)", len: 740, val: vd.yard || "약 91 cm", col: "#fbbf24" }
+      ];
+      ctx.textAlign = "center"; ctx.font = "900 42px sans-serif"; ctx.fillStyle = skin.title;
+      ctx.fillText("👑 왕의 신체에서 태어난 서양 길이 단위", cx, by + 88);
+      bars.forEach(function (b, i) {
+        const y = by + 165 + i * 165;
+        const curLen = b.len * easeOutCubic(clamp01((t % 7) * 0.4 + 0.3));
+        ctx.textAlign = "left"; ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.text;
+        ctx.fillText(b.name, bx + 75, y);
+        fillRoundRect(ctx, bx + 75, y + 24, curLen, 64, 16, b.col, skin.title, 2);
+        ctx.textAlign = "left"; ctx.font = "900 34px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText(b.val, bx + 95 + curLen, y + 68);
+      });
+    } else if (vt === "euclid_scrolls") {
+      ctx.textAlign = "center";
+      ctx.font = "900 46px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("🪙 \"동전 한 잎 던져주어라!\"", cx, by + 100);
+      ctx.font = "700 34px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("수학으로 꼭 본전을 찾으려는 제자에게 남긴 일침", cx, by + 160);
+      // 13 scrolls
+      for (let i = 0; i < 13; i++) {
+        const col = i % 7;
+        const row = Math.floor(i / 7);
+        const sx = bx + 110 + col * 105;
+        const sy = by + 235 + row * 125;
+        fillRoundRect(ctx, sx, sy, 84, 96, 14, i % 2 === 0 ? skin.pillBg : skin.cardBg, skin.accent2, 3);
+        ctx.font = "900 30px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText((i + 1) + "권", sx + 42, sy + 60);
+      }
+      ctx.font = "900 38px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.fillText("「기하학 원본」 전 13권 (하이베르그 1883 복원)", cx, by + 595);
+    } else if (vt === "scytale_cipher") {
+      ctx.textAlign = "center";
+      ctx.font = "900 42px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("🪵 BC 450 스키테일(Scytale) 나무봉 암호", cx, by + 95);
+      // Cylinder rod
+      fillRoundRect(ctx, bx + 110, by + 175, 680, 175, 85, skin.isLight ? "#fed7aa" : "#78350f", skin.accent, 4);
+      const cols = ["A", "T", "T", "A", "C", "K", "!"];
+      cols.forEach(function (ch, idx) {
+        const rx = bx + 165 + idx * 84;
+        fillRoundRect(ctx, rx, by + 150, 56, 225, 10, "#fffbeb", "#0f172a", 2);
+        ctx.font = "900 42px sans-serif"; ctx.fillStyle = "#0f172a";
+        ctx.fillText(ch, rx + 28, by + 275);
+      });
+      ctx.font = "800 36px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("가로로 쓰면 'ATTACK!' → 풀어서 세로로 보면 해독 불가!", cx, by + 465);
+      fillRoundRect(ctx, bx + 130, by + 515, 640, 95, 20, skin.pillBg, skin.accent2, 3);
+      ctx.font = "900 40px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.fillText("암호 열쇠 = 똑같은 굵기의 나무봉 지름!", cx, by + 577);
+    } else if (vt === "caesar_wheel") {
+      ctx.textAlign = "center";
+      ctx.font = "900 40px sans-serif"; ctx.fillStyle = skin.muted;
+      ctx.fillText("📩 시저에게 온 긴급 암호문 (알파벳 -3칸!)", cx, by + 95);
+      fillRoundRect(ctx, bx + 60, by + 145, 780, 120, 22, "rgba(239,68,68,0.16)", "#ef4444", 3);
+      ctx.font = "900 40px monospace"; ctx.fillStyle = "#ef4444";
+      ctx.fillText("EH  FDUHIXO  IRU  DVVDVVVLQDWUR", cx, by + 220);
+
+      // Animated shift arrows
+      const pairs = [["E", "B"], ["H", "E"], ["F", "C"], ["D", "A"], ["U", "R"]];
+      pairs.forEach(function (p, i) {
+        const x = bx + 135 + i * 155;
+        fillRoundRect(ctx, x - 55, by + 305, 110, 130, 18, skin.pillBg, skin.accent, 3);
+        ctx.font = "900 36px sans-serif"; ctx.fillStyle = skin.text;
+        ctx.fillText(p[0], x, by + 350);
+        ctx.font = "700 26px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("▼ -3", x, by + 382);
+        ctx.font = "900 38px sans-serif"; ctx.fillStyle = skin.accent2;
+        ctx.fillText(p[1], x, by + 422);
+      });
+
+      fillRoundRect(ctx, bx + 60, by + 490, 780, 130, 22, "rgba(16,185,129,0.18)", skin.accent2, 4);
+      ctx.font = "900 38px monospace"; ctx.fillStyle = skin.accent2;
+      ctx.fillText("BE CAREFUL FOR ASSASSINATOR!", cx, by + 550);
+      ctx.font = "800 32px sans-serif"; ctx.fillStyle = skin.title;
+      ctx.fillText("⇒ \"암살자를 주의하라!\"", cx, by + 598);
+    } else if (vt === "number_spectrum") {
+      // Number line + Integer/Negative/Rational/Ratio
+      const mode = vd.mode || "integer";
+      const ly = cy + 30;
+      ctx.strokeStyle = skin.accent2; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(bx + 70, ly); ctx.lineTo(bx + bw - 70, ly); ctx.stroke();
+      const ticks = [-3, -2, -1, 0, 1, 2, 3];
+      ticks.forEach(function (n, i) {
+        const tx = bx + 125 + i * 108;
+        ctx.beginPath(); ctx.moveTo(tx, ly - 22); ctx.lineTo(tx, ly + 22); ctx.stroke();
+        ctx.textAlign = "center"; ctx.font = "900 42px sans-serif";
+        ctx.fillStyle = n < 0 ? "#ef4444" : (n === 0 ? skin.accent : skin.accent2);
+        ctx.fillText(String(n), tx, ly + 72);
+      });
+      ctx.textAlign = "center"; ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.title;
+      if (mode === "negative") {
+        ctx.fillText("음수(陰數): 처음엔 존재를 '부정(Negative)'했다!", cx, by + 125);
+        ctx.font = "800 36px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("중국 負數(부수)  →  한국 최초 용어 '음수(陰數)'", cx, by + 205);
+      } else if (mode === "rational") {
+        ctx.fillText("유리수(有理數) = Rational(비율) Number", cx, by + 125);
+        ctx.font = "900 48px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("b / a  (두 정수의 비, 분모 a ≠ 0)", cx, by + 215);
+      } else if (mode === "ratio") {
+        ctx.fillText("比(비) = 서로 나란히 견주어 보기!", cx, by + 125);
+        ctx.font = "900 56px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("a : b   →   비율 b분의 a", cx, by + 215);
+      } else {
+        ctx.fillText("정수(整數) = Integer ('손대지 않고 통째로!')", cx, by + 125);
+        ctx.font = "800 38px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("분수(쪼갠 수) 1/2 ❌   vs   통째로 整數 ⭕", cx, by + 210);
+      }
+      ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("수직선 왼쪽으로 갈수록 작고, 오른쪽으로 갈수록 크다!", cx, by + bh - 80);
+    } else if (vt === "variable_spectrum") {
+      ctx.textAlign = "center";
+      ctx.font = "900 66px sans-serif"; ctx.fillStyle = skin.title;
+      ctx.fillText("ax + by = c", cx, by + 130);
+      // Alphabet strip A..Z
+      fillRoundRect(ctx, bx + 65, by + 230, 320, 175, 24, "rgba(56,189,248,0.18)", "#38bdf8", 4);
+      fillRoundRect(ctx, bx + 515, by + 230, 320, 175, 24, "rgba(251,191,36,0.22)", skin.accent, 4);
+      ctx.font = "900 54px sans-serif"; ctx.fillStyle = "#38bdf8";
+      ctx.fillText("a, b, c", bx + 225, by + 310);
+      ctx.font = "800 32px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("알파벳 앞 = 상수", bx + 225, by + 370);
+
+      ctx.font = "900 54px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("x, y, z", bx + 675, by + 310);
+      ctx.font = "800 32px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("알파벳 끝 = 변수", bx + 675, by + 370);
+
+      ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.muted;
+      ctx.fillText("···", cx, by + 325);
+      ctx.font = "800 38px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.fillText("Variable = 변할 수 있는 값 (變數)!", cx, by + 545);
+    } else if (vt === "egypt_hieroglyph") {
+      ctx.textAlign = "center";
+      ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("🏺 고대 이집트 상형문자 숫자", cx, by + 95);
+      const cards = [
+        { s: "|", v: "1", d: "막대기" },
+        { s: "∩", v: "10", d: "두 손가락" },
+        { s: "🌿", v: "100", d: "야자수 잎" },
+        { s: "🪷", v: "1000", d: "나일강 연꽃" }
+      ];
+      cards.forEach(function (c, i) {
+        const x = bx + 55 + i * 205;
+        fillRoundRect(ctx, x, by + 165, 185, 340, 24, skin.pillBg, skin.accent2, 3);
+        ctx.font = "900 88px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText(c.s, x + 92, by + 295);
+        ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText(c.v, x + 92, by + 390);
+        ctx.font = "800 28px sans-serif"; ctx.fillStyle = skin.text;
+        ctx.fillText(c.d, x + 92, by + 455);
+      });
+      ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.muted;
+      ctx.fillText("사물의 모양을 본떠 10배씩 커지는 단위 창조!", cx, by + 595);
+    } else if (vt === "counting_rods") {
+      // Square counting board 方 with animated counting rods 算木!
+      ctx.textAlign = "center";
+      ctx.font = "900 42px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("📜 「구장산술」 방정장 — 사각 계산판(方) & 산목(算木)", cx, by + 85);
+      const board = vd.board || [[2, 3, 13], [1, -1, 4]];
+      const gx = bx + 150, gy = by + 135, cw = 200, ch = 155;
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 3; c++) {
+          const val = board[r][c];
+          const cellX = gx + c * cw, cellY = gy + r * ch;
+          fillRoundRect(ctx, cellX + 8, cellY + 8, cw - 16, ch - 16, 18, skin.isLight ? "#fef3c7" : "#112b20", skin.accent2, 4);
+          // Draw vertical/horizontal bamboo counting rods!
+          const cnt = Math.abs(val) <= 5 ? Math.abs(val) : 3;
+          ctx.strokeStyle = val >= 0 ? "#ef4444" : "#38bdf8";
+          ctx.lineWidth = 10;
+          for (let k = 0; k < cnt; k++) {
+            const rx = cellX + cw / 2 - ((cnt - 1) * 20) / 2 + k * 20;
+            ctx.beginPath(); ctx.moveTo(rx, cellY + 34); ctx.lineTo(rx, cellY + 88); ctx.stroke();
+          }
+          ctx.font = "900 34px sans-serif"; ctx.fillStyle = skin.title;
+          ctx.fillText(String(val), cellX + cw / 2, cellY + 136);
+        }
+      }
+      ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("方(사각 판 모서리) + 程(계수 나란히 할당) = 方程!", cx, by + 505);
+      fillRoundRect(ctx, bx + 110, by + 538, 680, 92, 20, skin.pillBg, skin.accent, 3);
+      ctx.font = "900 38px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("산목(算木)을 가감법으로 지우면 바로 해 x, y!", cx, by + 597);
+    } else if (vt === "color_equals") {
+      const mode = vd.mode || "symbols";
+      ctx.textAlign = "center";
+      if (mode === "cosine") {
+        ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("📐 여각(Complement) + 사인(Sine)", cx, by + 95);
+        // Right triangle
+        ctx.strokeStyle = skin.accent2; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(bx + 220, by + 440);
+        ctx.lineTo(bx + 670, by + 440);
+        ctx.lineTo(bx + 670, by + 185);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.font = "900 38px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText("θ", bx + 335, by + 415);
+        ctx.fillStyle = skin.accent;
+        ctx.fillText("90° - θ (여각)", bx + 535, by + 260);
+        ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.accent2;
+        ctx.fillText("1620 군터 cosinus → 1658 뉴턴 → cosine", cx, by + 565);
+      } else if (mode === "imaginary") {
+        ctx.font = "900 48px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("✨ 실수 직선 밖으로 탈출: 허수 i", cx, by + 100);
+        ctx.strokeStyle = skin.accent2; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(bx + 120, cy + 40); ctx.lineTo(bx + 780, cy + 40); ctx.stroke();
+        ctx.strokeStyle = skin.accent; ctx.setLineDash([10, 10]);
+        ctx.beginPath(); ctx.moveTo(cx, by + 165); ctx.lineTo(cx, by + 545); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = "900 40px sans-serif"; ctx.fillStyle = skin.accent2;
+        ctx.fillText("실수축 (Real)", bx + 700, cy + 95);
+        ctx.fillStyle = skin.accent;
+        ctx.fillText("허수축 i = √(-1)", cx + 170, by + 220);
+        ctx.font = "900 68px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText("x² = -1  ⇒  x = ±i", cx, by + 615);
+      } else {
+        ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("🎨 브라마굽타의 색깔 미지수 & 레코드 '='", cx, by + 95);
+        const palette = [
+          { n: "검정", c: "#111827", tc: "#fff" },
+          { n: "파랑", c: "#2563eb", tc: "#fff" },
+          { n: "노랑", c: "#eab308", tc: "#111" },
+          { n: "하양", c: "#f8fafc", tc: "#111" },
+          { n: "빨강", c: "#ef4444", tc: "#fff" }
+        ];
+        palette.forEach(function (p, i) {
+          const px = bx + 135 + i * 155;
+          ctx.fillStyle = p.c; ctx.strokeStyle = skin.title; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(px, by + 235, 55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.font = "900 30px sans-serif"; ctx.fillStyle = p.tc;
+          ctx.fillText(p.n, px, by + 245);
+        });
+        fillRoundRect(ctx, bx + 130, by + 365, 640, 210, 26, skin.pillBg, skin.accent2, 4);
+        ctx.font = "900 100px sans-serif"; ctx.fillStyle = skin.accent2;
+        ctx.fillText("=", cx, by + 485);
+        ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText("1557년 로버트 레코드: \"가장 똑같은 두 평행선!\"", cx, by + 545);
+      }
+    } else if (vt === "chariot_formula") {
+      ctx.textAlign = "center";
+      ctx.font = "900 44px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("🛞 수레 손잡이 軾(식) → 수학의 式(식)!", cx, by + 95);
+      fillRoundRect(ctx, bx + 95, by + 165, 310, 240, 24, skin.pillBg, skin.accent2, 4);
+      ctx.font = "900 115px serif"; ctx.fillStyle = skin.title;
+      ctx.fillText("軾", bx + 250, by + 305);
+      ctx.font = "800 30px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("귀족 수레 손잡이", bx + 250, by + 375);
+
+      ctx.font = "900 64px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("➡", cx, by + 295);
+
+      fillRoundRect(ctx, bx + 495, by + 165, 310, 240, 24, skin.pillBg, skin.accent, 4);
+      ctx.font = "900 115px serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("式", bx + 650, by + 305);
+      ctx.font = "800 30px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText("제대로 된 모양새!", bx + 650, by + 375);
+
+      ctx.font = "900 38px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.fillText("Expression(표현식)   vs   Formula(잘 정리된 공식)", cx, by + 540);
+    } else if (vt === "abel_desk") {
+      ctx.textAlign = "center";
+      ctx.font = "900 42px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("📜 방정식 근의 공식의 한계 (아벨 1824)", cx, by + 95);
+      const degs = vd.degrees || ["1차 ✓", "2차 ✓", "3차 ✓", "4차 ✓", "5차 ✗"];
+      degs.forEach(function (d, i) {
+        const y = by + 150 + i * 78;
+        const bad = d.indexOf("✗") >= 0;
+        fillRoundRect(ctx, bx + 130, y, 640, 62, 16, bad ? "rgba(239,68,68,0.22)" : skin.pillBg, bad ? "#ef4444" : skin.accent2, 3);
+        ctx.font = "900 36px sans-serif";
+        ctx.fillStyle = bad ? "#ef4444" : skin.title;
+        ctx.fillText(d + (bad ? " (대수적 해법 불가능!)" : " (일반 근의 공식 존재)"), cx, y + 43);
+      });
+      ctx.font = "800 32px sans-serif"; ctx.fillStyle = skin.muted;
+      ctx.fillText("가우스가 책상에 끼워두고 까먹어 늦게 인정받은 비운의 논문!", cx, by + 605);
+    } else if (vt === "apartment_noise_graph") {
+      // Apartment building + Linear graph y = 0.2467x + 4.159
+      ctx.textAlign = "center";
+      ctx.font = "900 40px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText("🏢 도로 거리 x(m) → 가장 시끄러운 층 y = 0.2467x + 4.159", cx, by + 88);
+      // Road + Car
+      fillRoundRect(ctx, bx + 65, by + 465, 230, 85, 16, "#334155", skin.accent, 3);
+      ctx.font = "800 32px sans-serif"; ctx.fillStyle = "#fff";
+      ctx.fillText("🚗 도로 (0m)", bx + 180, by + 518);
+      // Apartment
+      fillRoundRect(ctx, bx + 640, by + 145, 190, 410, 16, skin.pillBg, skin.accent2, 4);
+      const pts = [[8, "6층"], [20, "9층"], [30, "12층"]];
+      pts.forEach(function (pt, idx) {
+        const px = bx + 280 + idx * 145;
+        const py = by + 440 - idx * 115;
+        ctx.strokeStyle = skin.accent; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(bx + 240, by + 490); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = skin.accent;
+        ctx.beginPath(); ctx.arc(px, py, 16 + 4 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "900 30px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText("x=" + pt[0] + "m → " + pt[1], px, py - 26);
+      });
+      ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.fillText("가장 시끄러운 y층 위아래 ±2층을 피하면 조용한 집 완성!", cx, by + 620);
+    } else if (vt === "coordinate_grid") {
+      const mode = vd.mode || "point";
+      // Draw Cartesian plane
+      ctx.strokeStyle = skin.grid; ctx.lineWidth = 2;
+      for (let gx = bx + 90; gx <= bx + bw - 90; gx += 60) {
+        ctx.beginPath(); ctx.moveTo(gx, by + 70); ctx.lineTo(gx, by + bh - 110); ctx.stroke();
+      }
+      for (let gy = by + 70; gy <= by + bh - 110; gy += 60) {
+        ctx.beginPath(); ctx.moveTo(bx + 90, gy); ctx.lineTo(bx + bw - 90, gy); ctx.stroke();
+      }
+      const ox = cx, oy = cy - 20;
+      ctx.strokeStyle = skin.accent2; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(bx + 80, oy); ctx.lineTo(bx + bw - 80, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, by + 65); ctx.lineTo(ox, by + bh - 105); ctx.stroke();
+      ctx.font = "900 34px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.textAlign = "left"; ctx.fillText("x축", bx + bw - 135, oy - 16);
+      ctx.fillText("y축", ox + 16, by + 100);
+      ctx.fillText("O(0,0)", ox + 12, oy + 38);
+
+      if (mode === "descartes") {
+        ctx.strokeStyle = skin.accent; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(ox - 240, oy + 200); ctx.lineTo(ox + 240, oy - 200); ctx.stroke();
+        ctx.textAlign = "center"; ctx.font = "900 40px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("음수(-) 도입 + 기하·대수 통합 = 해석기하!", cx, by + bh - 50);
+      } else if (mode === "axis") {
+        ctx.textAlign = "center"; ctx.font = "900 40px sans-serif"; ctx.fillStyle = skin.accent;
+        ctx.fillText("座標軸 = 위치 정하는 기준 직선 (x축 ⊥ y축)", cx, by + bh - 50);
+      } else {
+        const px = ox + 180, py = oy - 120;
+        ctx.setLineDash([8, 8]); ctx.strokeStyle = skin.accent; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(px, oy); ctx.lineTo(px, py); ctx.lineTo(ox, py); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = skin.accent;
+        ctx.beginPath(); ctx.arc(px, py, 16 + 5 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = "left"; ctx.font = "900 40px sans-serif"; ctx.fillStyle = skin.title;
+        ctx.fillText("P(3, 2)", px + 22, py - 10);
+        ctx.textAlign = "center"; ctx.font = "800 36px sans-serif"; ctx.fillStyle = skin.accent2;
+        ctx.fillText("座(앉을 자리) + 標(표시) · Co-ordinate", cx, by + bh - 50);
+      }
+    } else {
+      // mathematician_portrait (Euler, Cauchy, Dirichlet)
+      ctx.textAlign = "center";
+      ctx.fillStyle = skin.pillBg; ctx.strokeStyle = skin.accent; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx, by + 235, 135, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "900 88px sans-serif"; ctx.fillStyle = skin.accent;
+      ctx.fillText(vd.symbol || "f(x)", cx, by + 265);
+      ctx.font = "900 48px sans-serif"; ctx.fillStyle = skin.title;
+      ctx.fillText(vd.name || story.title, cx, by + 440);
+      fillRoundRect(ctx, bx + 150, by + 475, 600, 74, 20, skin.pillBg, skin.accent2, 3);
+      ctx.font = "900 36px sans-serif"; ctx.fillStyle = skin.accent2;
+      ctx.fillText(vd.tag || story.badge, cx, by + 524);
+      ctx.font = "800 34px sans-serif"; ctx.fillStyle = skin.text;
+      ctx.fillText(vd.sub || story.etymology, cx, by + 610);
+    }
+
+    ctx.restore();
+  }
+
+  function renderFrame(ctx, story, skinId, t, showSafeZone) {
+    const skin = SKINS[skinId] || SKINS.greenboard;
+    const dur = story.duration || 28;
+    const clampedT = Math.max(0, Math.min(dur, t));
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, skin.bg1);
+    grad.addColorStop(1, skin.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle grid
+    ctx.strokeStyle = skin.grid;
+    ctx.lineWidth = 2;
+    for (let x = 0; x <= W; x += 90) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y <= H; y += 90) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Textbook signature blue L-frame when paper skin
+    if (skin.id === "paper") {
+      ctx.fillStyle = "#5b9bd5";
+      ctx.fillRect(42, 75, 16, 1740);
+      ctx.fillRect(42, 75, 110, 12);
+      ctx.fillRect(42, 1805, 110, 12);
+      ctx.save();
+      ctx.translate(W - 44, 520);
+      ctx.rotate(Math.PI / 2);
+      ctx.font = "700 28px sans-serif";
+      ctx.fillStyle = "#5b9bd5";
+      ctx.fillText("수학이 가장 아름다운 학문이다  ·  명품수학 중1(상)", 0, 0);
+      ctx.restore();
+    }
+
+    // Active scene
+    const scenes = story.scenes || [];
+    let sceneIdx = 0;
+    for (let i = 0; i < scenes.length; i++) {
+      if (clampedT >= scenes[i].start) sceneIdx = i;
+    }
+    const sc = scenes[sceneIdx] || { headline: story.hookTitle, lines: [], keyFormula: story.badge, phase: "STORY", start: 0, end: dur };
+    const scSpan = Math.max(0.5, (sc.end || dur) - (sc.start || 0));
+    const scProg = clamp01((clampedT - (sc.start || 0)) / scSpan);
+    const slideIn = easeOutCubic(clamp01(scProg * 3.5));
+
+    // Top Header Badges
+    fillRoundRect(ctx, 90, 130, 900, 74, 37, skin.pillBg, skin.cardBorder, 2);
+    ctx.font = "900 32px sans-serif";
+    ctx.fillStyle = skin.muted;
+    ctx.textAlign = "left";
+    ctx.fillText("🌿 Math Green Story  |  EP." + story.epNo, 125, 178);
+    ctx.textAlign = "right";
+    ctx.fillStyle = skin.accent;
+    ctx.fillText("책 " + story.bookPages + "쪽 · " + story.unitName, 955, 178);
+
+    // Phase tag + Story Title
+    ctx.textAlign = "center";
+    ctx.font = "900 40px sans-serif";
+    ctx.fillStyle = skin.accent;
+    ctx.fillText("[" + (sc.phase || "STORY") + "]  " + story.title, W / 2, 265);
+
+    // Kinetic Scene Headline
+    ctx.save();
+    ctx.globalAlpha = slideIn;
+    ctx.translate(0, (1 - slideIn) * 24);
+    ctx.font = "900 54px sans-serif";
+    ctx.fillStyle = skin.title;
+    const hLines = wrapLines(ctx, sc.headline || story.hookTitle, 900).slice(0, 2);
+    hLines.forEach(function (ln, idx) {
+      ctx.fillText(ln, W / 2, 345 + idx * 68);
+    });
+    ctx.restore();
+
+    // Central bespoke animated visual diagram
+    drawVisualDiagram(ctx, story, skin, clampedT, sceneIdx, scProg);
+
+    // Key Formula Card
+    fillRoundRect(ctx, 90, 1188, 900, 138, 28, skin.pillBg, skin.accent, 4);
+    ctx.textAlign = "center";
+    ctx.font = "900 46px sans-serif";
+    ctx.fillStyle = skin.accent;
+    const kLines = String(sc.keyFormula || story.badge).split("\n");
+    if (kLines.length > 1) {
+      ctx.font = "900 38px sans-serif";
+      ctx.fillText(kLines[0], W / 2, 1245);
+      ctx.fillText(kLines[1], W / 2, 1296);
+    } else {
+      ctx.fillText(kLines[0], W / 2, 1274);
+    }
+
+    // Etymology strip
+    fillRoundRect(ctx, 130, 1348, 820, 66, 33, skin.cardBg, skin.cardBorder, 2);
+    ctx.font = "800 30px sans-serif";
+    ctx.fillStyle = skin.muted;
+    ctx.fillText("📖 어원: " + story.etymology, W / 2, 1391);
+
+    // Kinetic explanation lines
+    const exLines = sc.lines || [];
+    exLines.forEach(function (line, i) {
+      const lAlpha = easeOutCubic(clamp01((scProg - i * 0.14) * 3.5));
+      ctx.save();
+      ctx.globalAlpha = lAlpha;
+      fillRoundRect(ctx, 90, 1442 + i * 112, 900, 96, 22, skin.cardBg, skin.cardBorder, 2);
+      ctx.font = "800 36px sans-serif";
+      ctx.fillStyle = skin.text;
+      ctx.fillText(line, W / 2, 1502 + i * 112);
+      ctx.restore();
+    });
+
+    // Footer Progress Bar
+    const pct = clamp01(clampedT / dur);
+    fillRoundRect(ctx, 90, 1715, 900, 22, 11, "rgba(148,163,184,0.28)", null);
+    fillRoundRect(ctx, 90, 1715, Math.max(22, 900 * pct), 22, 11, skin.accent, null);
+    ctx.font = "800 28px sans-serif";
+    ctx.fillStyle = skin.muted;
+    ctx.textAlign = "left";
+    ctx.fillText("▶ " + clampedT.toFixed(1) + "s / " + dur + "s  (0원 제작 · 명품수학 중1상)", 90, 1775);
+    ctx.textAlign = "right";
+    ctx.fillText("좋아요 & 구독 🌿", 990, 1775);
+
+    // YouTube Shorts Safe Zone Overlay
+    if (showSafeZone) {
+      ctx.save();
+      ctx.fillStyle = "rgba(239, 68, 68, 0.20)";
+      ctx.fillRect(0, 0, W, 115);
+      ctx.fillRect(0, 1690, W, 230);
+      ctx.fillRect(920, 880, 160, 810);
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([14, 10]);
+      ctx.strokeRect(45, 115, 875, 1575);
+      ctx.font = "800 26px sans-serif";
+      ctx.fillStyle = "#ef4444";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ YouTube Shorts Safe Zone (UI 영역 피하기)", W / 2, 76);
+      ctx.restore();
+    }
+  }
+
+  function createStudio(opts) {
+    const canvas = typeof opts.canvas === "string" ? document.getElementById(opts.canvas) : opts.canvas;
+    const ctx = canvas.getContext("2d");
+    canvas.width = W;
+    canvas.height = H;
+
+    let story = opts.story;
+    let skinId = opts.skinId || "greenboard";
+    let showSafeZone = !!opts.safeZone;
+    let sfxEnabled = opts.sfx !== false;
+    let ttsEnabled = !!opts.tts;
+    let t = 0;
+    let playing = opts.autoplay !== false;
+    let lastTs = performance.now();
+    let lastSceneIdx = -1;
+    let recording = false;
+
+    function speakText(txt) {
+      if (!ttsEnabled || !global.speechSynthesis) return;
+      try {
+        global.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = "ko-KR";
+        u.rate = 1.08;
+        global.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function getSceneIndexAt(sec) {
+      const sc = story.scenes || [];
+      let idx = 0;
+      for (let i = 0; i < sc.length; i++) {
+        if (sec >= sc[i].start) idx = i;
+      }
+      return idx;
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      if (playing) {
+        t += dt;
+        const dur = story.duration || 28;
+        if (t >= dur) {
+          t = 0;
+          lastSceneIdx = -1;
+          if (opts.loop === false) playing = false;
+        }
+        const curScene = getSceneIndexAt(t);
+        if (curScene !== lastSceneIdx) {
+          lastSceneIdx = curScene;
+          const sc = (story.scenes || [])[curScene];
+          if (sc && sfxEnabled && !recording) playSFX(sc.sfx || "tick");
+          if (sc && ttsEnabled && !recording) speakText(sc.headline + ". " + (sc.lines || []).join(". "));
+        }
+      }
+      renderFrame(ctx, story, skinId, t, showSafeZone);
+      if (opts.onTick) opts.onTick(t, story.duration || 28, playing);
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+
+    return {
+      setStory: function (newStory) {
+        story = newStory;
+        t = 0;
+        lastSceneIdx = -1;
+        playing = true;
+        if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {}
+      },
+      setSkin: function (id) { if (SKINS[id]) skinId = id; },
+      setSafeZone: function (v) { showSafeZone = !!v; },
+      setSfx: function (v) { sfxEnabled = !!v; if (v) getAudioCtx(); },
+      setTts: function (v) {
+        ttsEnabled = !!v;
+        if (!v && global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {}
+      },
+      play: function () { playing = true; getAudioCtx(); },
+      pause: function () { playing = false; if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {} },
+      togglePlay: function () { if (playing) this.pause(); else this.play(); return playing; },
+      restart: function () { t = 0; lastSceneIdx = -1; playing = true; getAudioCtx(); },
+      seek: function (sec) { t = Math.max(0, Math.min(story.duration || 28, sec)); lastSceneIdx = getSceneIndexAt(t); },
+      exportWebm: function (onStatus) {
+        if (recording) return;
+        if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+          if (onStatus) onStatus("이 브라우저에서는 MediaRecorder 녹화가 지원되지 않습니다.");
+          return;
+        }
+        recording = true;
+        t = 0;
+        lastSceneIdx = -1;
+        playing = true;
+        const stream = canvas.captureStream(60);
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+        const chunks = [];
+        rec.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = function () {
+          recording = false;
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = (story.slug || story.id) + "-shorts.webm";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          if (onStatus) onStatus("✅ 무료 .webm 저장 완료: " + a.download);
+        };
+        rec.start();
+        const durMs = ((story.duration || 28) * 1000) + 150;
+        if (onStatus) onStatus("⏺ 60fps 무료 녹화 중 (" + (story.duration || 28) + "초)...");
+        setTimeout(function () {
+          if (rec.state !== "inactive") rec.stop();
+        }, durMs);
+      }
+    };
+  }
+
+  global.MgsShortsEngine = {
+    W: W,
+    H: H,
+    SKINS: SKINS,
+    playSFX: playSFX,
+    renderFrame: renderFrame,
+    createStudio: createStudio
+  };
+})(window);
+
+</script>
+<script>
+const stories = window.MGS_STORIES || [];
+let currentStory = stories.find(s => s.id === "mgs-20") || stories[0];
+let unitFilter = "all";
+let sfxOn = true, ttsOn = false, safeOn = false;
+const statusMsg = document.getElementById("statusMsg");
+const seekBar = document.getElementById("seekBar");
+const playBtn = document.getElementById("playBtn");
+
+function updateOrigPanel(s) {
+  document.getElementById("origPage").textContent = s.bookPages;
+  document.getElementById("origText").textContent = s.originalText;
+  seekBar.max = s.duration || 28;
+}
+updateOrigPanel(currentStory);
+
+const studio = window.MgsShortsEngine.createStudio({
+  canvas: "shortsCanvas",
+  story: currentStory,
+  skinId: "greenboard",
+  sfx: true,
+  tts: false,
+  onTick: function (t, dur, playing) {
+    seekBar.value = t.toFixed(1);
+    playBtn.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+  }
+});
+
+function renderCards() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const grid = document.getElementById("cardGrid");
+  grid.innerHTML = "";
+  stories.filter(function (s) {
+    if (unitFilter !== "all" && String(s.unitNo) !== unitFilter) return false;
+    if (!q) return true;
+    return (s.title + " " + s.hookTitle + " " + s.badge + " " + s.originalText).toLowerCase().includes(q);
+  }).forEach(function (s) {
+    const card = document.createElement("div");
+    card.className = "ep-card" + (s.id === currentStory.id ? " current" : "");
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="pill">EP.${s.epNo} · 책 ${s.bookPages}쪽</span>
+        <span style="font-size:11px;color:#fbbf24;font-weight:800">${s.badge}</span>
+      </div>
+      <div style="font-size:16px;font-weight:900;color:#ecfdf5">${s.title}</div>
+      <div style="font-size:12px;color:#a7f3d0;line-height:1.45">${s.hookTitle}</div>
+      <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px">
+        <button class="btn play-ep" style="flex:1">▶ 바로 재생</button>
+        <a class="btn sec" style="display:none" href="${s.slug}.html">개별 페이지 ↗</a>
+      </div>`;
+    card.querySelector(".play-ep").onclick = function () {
+      currentStory = s;
+      studio.setStory(s);
+      updateOrigPanel(s);
+      statusMsg.textContent = "▶ EP." + s.epNo + " " + s.title + " 재생 중";
+      renderCards();
+    };
+    grid.appendChild(card);
+  });
+}
+renderCards();
+
+document.querySelectorAll(".unit-btn").forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll(".unit-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    unitFilter = b.dataset.unit;
+    renderCards();
+  };
+});
+document.getElementById("searchBox").oninput = renderCards;
+playBtn.onclick = function () { studio.togglePlay(); };
+document.getElementById("restartBtn").onclick = function () { studio.restart(); };
+seekBar.oninput = function (e) { studio.seek(parseFloat(e.target.value)); };
+document.getElementById("safeBtn").onclick = function (e) { safeOn = !safeOn; studio.setSafeZone(safeOn); e.target.classList.toggle("active", safeOn); };
+document.getElementById("sfxBtn").onclick = function (e) { sfxOn = !sfxOn; studio.setSfx(sfxOn); e.target.textContent = sfxOn ? "🔊 효과음 ON" : "🔇 효과음 OFF"; };
+document.getElementById("ttsBtn").onclick = function (e) { ttsOn = !ttsOn; studio.setTts(ttsOn); e.target.textContent = ttsOn ? "🎙 음성 ON" : "🎙 음성 OFF"; };
+document.querySelectorAll(".skin-btn").forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll(".skin-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    studio.setSkin(b.dataset.skin);
+  };
+});
+document.getElementById("recBtn").onclick = function () {
+  studio.exportWebm(function (msg) { statusMsg.textContent = msg; });
+};
+</script>
+</body>
+</html>

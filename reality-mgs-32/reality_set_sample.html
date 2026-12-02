@@ -750,6 +750,82 @@ function drawInstructorPlate(x, y, w, h, t) {
   ctx.restore();
 }
 
+function wrapTextLinesS(str, maxW, px, weight, family) {
+  ctx.font = `${weight} ${px}px ${family}`;
+  const rawParagraphs = String(str || "").split(/\r?\n/);
+  const lines = [];
+  for (const para of rawParagraphs) {
+    const words = para.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) continue;
+    let cur = "";
+    for (const w of words) {
+      const cand = cur ? cur + " " + w : w;
+      if (ctx.measureText(cand).width <= maxW) {
+        cur = cand;
+      } else {
+        if (cur) lines.push(cur);
+        if (ctx.measureText(w).width <= maxW) {
+          cur = w;
+        } else {
+          let part = "";
+          for (const ch of w) {
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else {
+              if (part) lines.push(part);
+              part = ch;
+            }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines;
+}
+
+function drawFitLineS(text, x, y, maxW, maxPx, minPx, weight = "900", family = "'Malgun Gothic', sans-serif") {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if (!s) return;
+  let px = maxPx;
+  while (px > minPx) {
+    ctx.font = `${weight} ${px}px ${family}`;
+    if (ctx.measureText(s).width <= maxW) break;
+    px--;
+  }
+  ctx.font = `${weight} ${px}px ${family}`;
+  ctx.fillText(s, x, y, maxW);
+}
+
+function drawWrappedBoxTextS(text, cx, cy, maxW, maxH, maxPx, minPx, maxLines = 3, weight = "900", family = "'Malgun Gothic', sans-serif") {
+  const s = String(text || "").trim();
+  if (!s) return;
+  let bestPx = minPx;
+  let bestLines = wrapTextLinesS(s, maxW, minPx, weight, family);
+  for (let px = maxPx; px >= minPx; px--) {
+    const ls = wrapTextLinesS(s, maxW, px, weight, family);
+    const lh = px * 1.28;
+    const fits = ls.length <= maxLines && (ls.length * lh) <= maxH && ls.every(l => {
+      ctx.font = `${weight} ${px}px ${family}`;
+      return ctx.measureText(l).width <= maxW;
+    });
+    if (fits) {
+      bestPx = px;
+      bestLines = ls;
+      break;
+    }
+  }
+  const lh = Math.min(bestPx * 1.28, maxH / Math.max(1, bestLines.length));
+  const startY = cy - ((bestLines.length - 1) * lh) / 2;
+  ctx.save();
+  ctx.font = `${weight} ${bestPx}px ${family}`;
+  ctx.textBaseline = "middle";
+  bestLines.forEach((line, i) => {
+    ctx.fillText(line, cx, startY + i * lh, maxW);
+  });
+  ctx.restore();
+}
+
 function drawLevelVisual(lv, beatIdx, beatProgress, t, boxY, boxH) {
   const cy = boxY + boxH * 0.47;
   const accent = PERSONAS[lv].accent;
@@ -765,8 +841,8 @@ function drawLevelVisual(lv, beatIdx, beatProgress, t, boxY, boxH) {
       roundRect(ctx, 110, cy - 115, 500, 230, 28, true, true);
       ctx.fillStyle = "#ffd166"; ctx.font = "900 92px 'Malgun Gothic', serif";
       ctx.fillText("集合", W / 2, cy + 4);
-      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 28px 'Malgun Gothic', sans-serif";
-      ctx.fillText("“운동장 모여라 집합!” = 모임의 시작", W / 2, cy + 72);
+      ctx.fillStyle = "#6ee7b7";
+      drawFitLineS("“운동장 모여라 집합!” = 모임의 시작", W / 2, cy + 72, 464, 26, 15, "900", "'Malgun Gothic', sans-serif");
     } else if (beatIdx === 1) {
       ctx.fillStyle = "rgba(6, 28, 22, 0.86)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3.5;
       roundRect(ctx, 88, cy - 110, 245, 205, 22, true, true);
@@ -774,21 +850,21 @@ function drawLevelVisual(lv, beatIdx, beatProgress, t, boxY, boxH) {
       ctx.fillStyle = "#6ee7b7"; ctx.font = "900 84px 'Malgun Gothic', serif";
       ctx.fillText("集", 210, cy - 8);
       ctx.fillStyle = "#ffd166"; ctx.fillText("合", 510, cy - 8);
-      ctx.fillStyle = "#fff"; ctx.font = "800 24px 'Malgun Gothic', sans-serif";
-      ctx.fillText("모을 집 (한데 모으기)", 210, cy + 52);
-      ctx.fillText("합할 합 (여럿이 합함)", 510, cy + 52);
+      ctx.fillStyle = "#fff";
+      drawFitLineS("모을 집 (한데 모으기)", 210, cy + 52, 220, 22, 13, "800", "'Malgun Gothic', sans-serif");
+      drawFitLineS("합할 합 (여럿이 합함)", 510, cy + 52, 220, 22, 13, "800", "'Malgun Gothic', sans-serif");
     } else if (beatIdx === 2) {
       ctx.fillStyle = "rgba(44, 10, 22, 0.88)"; ctx.strokeStyle = "#ff2e63"; ctx.lineWidth = 4;
       roundRect(ctx, 90, cy - 115, 540, 230, 26, true, true);
-      ctx.fillStyle = "#ff4d79"; ctx.font = "900 38px 'Malgun Gothic', sans-serif";
-      ctx.fillText("🌸 ‘예쁜 꽃들의 모임’ ❌", W / 2, cy - 28);
-      ctx.fillStyle = "#fecdd3"; ctx.font = "800 26px 'Malgun Gothic', sans-serif";
-      ctx.fillText("사람마다 기준이 다르면 집합 NO!", W / 2, cy + 36);
+      ctx.fillStyle = "#ff4d79";
+      drawFitLineS("🌸 ‘예쁜 꽃들의 모임’ ❌", W / 2, cy - 28, 500, 36, 18, "900", "'Malgun Gothic', sans-serif");
+      ctx.fillStyle = "#fecdd3";
+      drawFitLineS("사람마다 기준이 다르면 집합 NO!", W / 2, cy + 36, 500, 25, 15, "800", "'Malgun Gothic', sans-serif");
     } else if (beatIdx === 3) {
       ctx.fillStyle = "rgba(6, 36, 26, 0.9)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4;
       roundRect(ctx, 84, cy - 120, 552, 240, 26, true, true);
-      ctx.fillStyle = "#34d399"; ctx.font = "900 32px 'Malgun Gothic', sans-serif";
-      ctx.fillText("⭕ ‘10보다 작은 자연수의 짝수’", W / 2, cy - 44);
+      ctx.fillStyle = "#34d399";
+      drawFitLineS("⭕ ‘10보다 작은 자연수의 짝수’", W / 2, cy - 44, 512, 30, 16, "900", "'Malgun Gothic', sans-serif");
       ["2", "4", "6", "8"].forEach((n, idx) => {
         const px = 195 + idx * 110;
         ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(px, cy + 38, 32, 0, Math.PI * 2); ctx.fill();
@@ -796,87 +872,82 @@ function drawLevelVisual(lv, beatIdx, beatProgress, t, boxY, boxH) {
       });
     } else {
       ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4.5; ctx.fillStyle = "rgba(6, 28, 22, 0.84)";
-      ctx.beginPath(); ctx.ellipse(W / 2 - 40, cy, 175, 115, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 32px sans-serif";
-      ctx.fillText("2, 4, 6, 8  (쏙!)", W / 2 - 40, cy + 12);
-      ctx.fillStyle = "#ff4d79"; ctx.font = "900 34px sans-serif";
-      ctx.fillText("5 ❌ (바깥)", W / 2 + 210, cy + 12);
+      ctx.beginPath(); ctx.ellipse(W / 2 - 60, cy, 168, 110, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#6ee7b7";
+      drawFitLineS("2, 4, 6, 8  (쏙!)", W / 2 - 60, cy + 12, 290, 30, 16, "900", "sans-serif");
+      ctx.fillStyle = "#ff4d79";
+      drawFitLineS("5 ❌ (바깥)", W / 2 + 195, cy + 12, 165, 30, 16, "900", "sans-serif");
     }
   } else if (lv === "LV2") {
     // Clean school-exam textbook & symbolic notation visuals
     if (beatIdx === 0) {
       ctx.fillStyle = "rgba(8, 22, 44, 0.88)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
       roundRect(ctx, 84, cy - 115, 552, 230, 22, true, true);
-      ctx.fillStyle = "#38bdf8"; ctx.font = "900 34px sans-serif";
-      ctx.fillText("📘 내신 서술형 1번 핵심 마스터", W / 2, cy - 34);
-      ctx.fillStyle = "#e0f2fe"; ctx.font = "800 28px sans-serif";
-      ctx.fillText("① 정의   ② 두 가지 표현법   ③ ∈ / ∉", W / 2, cy + 36);
+      ctx.fillStyle = "#38bdf8"; drawFitLineS("📘 내신 서술형 1번 핵심 마스터", W / 2, cy - 34, 512, 32, 16, "900", "sans-serif");
+      ctx.fillStyle = "#e0f2fe"; drawFitLineS("① 정의   ② 두 가지 표현법   ③ ∈ / ∉", W / 2, cy + 36, 512, 26, 15, "800", "sans-serif");
     } else if (beatIdx === 1) {
       ctx.fillStyle = "rgba(8, 22, 44, 0.88)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
       roundRect(ctx, 78, cy - 125, 564, 245, 22, true, true);
-      ctx.fillStyle = "#7dd3fc"; ctx.font = "900 34px sans-serif";
-      ctx.fillText("집합(Set) = 범위가 확정된 모임", W / 2, cy - 42);
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 34px sans-serif";
-      ctx.fillText("원소(Element) = 집합을 이루는 대상", W / 2, cy + 28);
-      ctx.fillStyle = "#cbd5e1"; ctx.font = "700 24px sans-serif";
-      ctx.fillText("예: A = {2, 4, 6, 8} 의 원소는 2, 4, 6, 8", W / 2, cy + 84);
+      ctx.fillStyle = "#7dd3fc"; drawFitLineS("집합(Set) = 범위가 확정된 모임", W / 2, cy - 42, 520, 32, 16, "900", "sans-serif");
+      ctx.fillStyle = "#ffd166"; drawFitLineS("원소(Element) = 집합을 이루는 대상", W / 2, cy + 28, 520, 32, 16, "900", "sans-serif");
+      ctx.fillStyle = "#cbd5e1"; drawFitLineS("예: A = {2, 4, 6, 8} 의 원소는 2, 4, 6, 8", W / 2, cy + 84, 520, 24, 14, "700", "sans-serif");
     } else if (beatIdx === 2) {
       ctx.fillStyle = "rgba(8, 22, 44, 0.9)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
       roundRect(ctx, 72, cy - 135, 576, 118, 18, true, true);
-      ctx.fillStyle = "#38bdf8"; ctx.font = "900 26px sans-serif"; ctx.fillText("① 원소나열법", W / 2, cy - 90);
-      ctx.fillStyle = "#fff"; ctx.font = "900 34px sans-serif"; ctx.fillText("A = { 2, 4, 6, 8 }", W / 2, cy - 42);
+      ctx.fillStyle = "#38bdf8"; drawFitLineS("① 원소나열법", W / 2, cy - 90, 536, 26, 15, "900", "sans-serif");
+      ctx.fillStyle = "#fff"; drawFitLineS("A = { 2, 4, 6, 8 }", W / 2, cy - 42, 536, 34, 16, "900", "sans-serif");
 
       ctx.fillStyle = "rgba(16, 40, 56, 0.92)"; ctx.strokeStyle = "#ffd166";
       roundRect(ctx, 72, cy + 12, 576, 128, 18, true, true);
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 26px sans-serif"; ctx.fillText("② 조건제시법", W / 2, cy + 56);
-      ctx.fillStyle = "#fff"; ctx.font = "900 26px sans-serif"; ctx.fillText("A = { x | x는 10 미만의 양의 짝수 }", W / 2, cy + 106);
+      ctx.fillStyle = "#ffd166"; drawFitLineS("② 조건제시법", W / 2, cy + 56, 536, 26, 15, "900", "sans-serif");
+      ctx.fillStyle = "#fff"; drawFitLineS("A = { x | x는 10 미만의 양의 짝수 }", W / 2, cy + 106, 536, 26, 14, "900", "sans-serif");
     } else if (beatIdx === 3) {
       ctx.fillStyle = "rgba(8, 22, 44, 0.9)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
       roundRect(ctx, 76, cy - 130, 568, 255, 22, true, true);
-      ctx.fillStyle = "#34d399"; ctx.font = "900 42px sans-serif"; ctx.fillText("2 ∈ A   (원소로 속함)", W / 2, cy - 52);
-      ctx.fillStyle = "#ff4d79"; ctx.fillText("5 ∉ A   (원소 아님)", W / 2, cy + 16);
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 36px sans-serif"; ctx.fillText("n(A) = 4   (원소의 개수)", W / 2, cy + 84);
+      ctx.fillStyle = "#34d399"; drawFitLineS("2 ∈ A   (원소로 속함)", W / 2, cy - 52, 524, 38, 18, "900", "sans-serif");
+      ctx.fillStyle = "#ff4d79"; drawFitLineS("5 ∉ A   (원소 아님)", W / 2, cy + 16, 524, 38, 18, "900", "sans-serif");
+      ctx.fillStyle = "#ffd166"; drawFitLineS("n(A) = 4   (원소의 개수)", W / 2, cy + 84, 524, 34, 16, "900", "sans-serif");
     } else {
       ctx.fillStyle = "rgba(8, 22, 44, 0.92)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
       roundRect(ctx, 74, cy - 125, 572, 245, 22, true, true);
-      ctx.fillStyle = "#ff4d79"; ctx.font = "900 34px sans-serif"; ctx.fillText("{1, 1, 2} ❌ → 중복 표기 금지 → {1, 2}", W / 2, cy - 42);
-      ctx.fillStyle = "#38bdf8"; ctx.fillText("{2, 4, 6} = {6, 4, 2} ⭕ (순서 무관!)", W / 2, cy + 28);
-      ctx.fillStyle = "#cbd5e1"; ctx.font = "800 23px sans-serif"; ctx.fillText("내신 서술형 감점 방지 100% 체크!", W / 2, cy + 84);
+      ctx.fillStyle = "#ff4d79"; drawFitLineS("{1, 1, 2} ❌ → 중복 표기 금지 → {1, 2}", W / 2, cy - 42, 532, 30, 15, "900", "sans-serif");
+      ctx.fillStyle = "#38bdf8"; drawFitLineS("{2, 4, 6} = {6, 4, 2} ⭕ (순서 무관!)", W / 2, cy + 28, 532, 30, 15, "900", "sans-serif");
+      ctx.fillStyle = "#cbd5e1"; drawFitLineS("내신 서술형 감점 방지 100% 체크!", W / 2, cy + 84, 532, 23, 14, "800", "sans-serif");
     }
   } else {
     // LV3 Star-Instructor High-Speed HUD & Exam Trap Scanner
     if (beatIdx === 0) {
       ctx.fillStyle = "rgba(24, 14, 6, 0.9)"; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 4.5;
       roundRect(ctx, 84, cy - 115, 552, 230, 24, true, true);
-      ctx.fillStyle = "#ff4d79"; ctx.font = "900 42px sans-serif"; ctx.fillText("⏱ 30초 풀이 ❌ → 3초 컷 ⚡", W / 2, cy - 28);
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 30px sans-serif"; ctx.fillText("일타 강사의 집합 킬러 스캔!", W / 2, cy + 44);
+      ctx.fillStyle = "#ff4d79"; drawFitLineS("⏱ 30초 풀이 ❌ → 3초 컷 ⚡", W / 2, cy - 28, 512, 38, 18, "900", "sans-serif");
+      ctx.fillStyle = "#ffd166"; drawFitLineS("일타 강사의 집합 킬러 스캔!", W / 2, cy + 44, 512, 28, 15, "900", "sans-serif");
     } else if (beatIdx === 1) {
       ctx.fillStyle = "rgba(38, 8, 18, 0.9)"; ctx.strokeStyle = "#ff2e63"; ctx.lineWidth = 4;
       roundRect(ctx, 68, cy - 140, 584, 280, 22, true, true);
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 28px sans-serif"; ctx.fillText("🔥 0.1초 형용사 스캔 소거기", W / 2, cy - 88);
+      ctx.fillStyle = "#ffd166"; drawFitLineS("🔥 0.1초 형용사 스캔 소거기", W / 2, cy - 88, 540, 28, 15, "900", "sans-serif");
       const bads = ["① 큰 수의 모임  ❌", "② 예쁜 꽃의 모임 ❌", "③ 0에 가까운 수 ❌", "④ 착한 학생들  ❌"];
       bads.forEach((txt, i) => {
-        ctx.fillStyle = "#fda4af"; ctx.font = "800 28px sans-serif";
-        ctx.fillText(txt, W / 2, cy - 30 + i * 44);
+        ctx.fillStyle = "#fda4af";
+        drawFitLineS(txt, W / 2, cy - 30 + i * 44, 540, 26, 15, "800", "sans-serif");
       });
     } else if (beatIdx === 2) {
       ctx.fillStyle = "rgba(18, 28, 12, 0.92)"; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 4.5;
       roundRect(ctx, 70, cy - 125, 580, 245, 22, true, true);
-      ctx.fillStyle = "#ff4d79"; ctx.font = "900 28px sans-serif"; ctx.fillText("⚠ 최상급 함정 주의!", W / 2, cy - 62);
-      ctx.fillStyle = "#ffffff"; ctx.font = "900 32px sans-serif"; ctx.fillText("“가장 큰 한 자리 자연수”", W / 2, cy - 6);
-      ctx.fillStyle = "#34d399"; ctx.font = "900 42px sans-serif"; ctx.fillText("= { 9 }  ⭕ 무조건 집합!", W / 2, cy + 62);
+      ctx.fillStyle = "#ff4d79"; drawFitLineS("⚠ 최상급 함정 주의!", W / 2, cy - 62, 540, 28, 15, "900", "sans-serif");
+      ctx.fillStyle = "#ffffff"; drawFitLineS("“가장 큰 한 자리 자연수”", W / 2, cy - 6, 540, 32, 16, "900", "sans-serif");
+      ctx.fillStyle = "#34d399"; drawFitLineS("= { 9 }  ⭕ 무조건 집합!", W / 2, cy + 62, 540, 38, 18, "900", "sans-serif");
     } else if (beatIdx === 3) {
       ctx.fillStyle = "rgba(14, 16, 36, 0.92)"; ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 4;
       roundRect(ctx, 64, cy - 135, 592, 265, 22, true, true);
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 28px sans-serif"; ctx.fillText("⚔ 2번째 킬러 낚시 (중괄호 유무!)", W / 2, cy - 78);
-      ctx.fillStyle = "#34d399"; ctx.font = "900 38px sans-serif"; ctx.fillText("2  ∈  A    (원소 ↔ 집합)", W / 2, cy - 12);
-      ctx.fillStyle = "#00f0ff"; ctx.font = "900 38px sans-serif"; ctx.fillText("{2}  ⊂  A   (집합 ↔ 집합)", W / 2, cy + 52);
-      ctx.fillStyle = "#fda4af"; ctx.font = "800 23px sans-serif"; ctx.fillText("중괄호 { } 붙으면 ∈ 아니라 ⊂ 로 바뀐다!", W / 2, cy + 102);
+      ctx.fillStyle = "#ffd166"; drawFitLineS("⚔ 2번째 킬러 낚시 (중괄호 유무!)", W / 2, cy - 78, 552, 28, 15, "900", "sans-serif");
+      ctx.fillStyle = "#34d399"; drawFitLineS("2  ∈  A    (원소 ↔ 집합)", W / 2, cy - 12, 552, 34, 16, "900", "sans-serif");
+      ctx.fillStyle = "#00f0ff"; drawFitLineS("{2}  ⊂  A   (집합 ↔ 집합)", W / 2, cy + 52, 552, 34, 16, "900", "sans-serif");
+      ctx.fillStyle = "#fda4af"; drawFitLineS("중괄호 { } 붙으면 ∈ 아니라 ⊂ 로 바뀐다!", W / 2, cy + 102, 552, 23, 14, "800", "sans-serif");
     } else {
       ctx.fillStyle = "rgba(24, 14, 6, 0.92)"; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 4.5;
       roundRect(ctx, 64, cy - 115, 592, 230, 24, true, true);
-      ctx.fillStyle = "#ffd166"; ctx.font = "900 36px sans-serif"; ctx.fillText("⚡ 일타 3콤보 = 10초 올킬!", W / 2, cy - 34);
-      ctx.fillStyle = "#ffffff"; ctx.font = "800 26px sans-serif"; ctx.fillText("① 형용사 소거  ② 최상급 ⭕  ③ ∈ vs ⊂", W / 2, cy + 36);
+      ctx.fillStyle = "#ffd166"; drawFitLineS("⚡ 일타 3콤보 = 10초 올킬!", W / 2, cy - 34, 552, 34, 16, "900", "sans-serif");
+      ctx.fillStyle = "#ffffff"; drawFitLineS("① 형용사 소거  ② 최상급 ⭕  ③ ∈ vs ⊂", W / 2, cy + 36, 552, 26, 14, "800", "sans-serif");
     }
   }
   ctx.restore();
@@ -901,26 +972,26 @@ function renderFrame(t) {
 
   if (viewMode === "REALITY_AR") {
     drawInstructorPlate(0, 0, W, H, t);
-    drawLevelVisual(persona, idx, prog, t, 420, 560);
+    drawLevelVisual(persona, idx, prog, t, 390, 550);
   } else if (viewMode === "DUAL_ANALYSIS") {
-    drawInstructorPlate(0, 0, W, 460, t);
+    drawInstructorPlate(0, 0, W, 404, t);
     // Dedicated enlarged dark blackboard bottom panel
     ctx.fillStyle = "#06111c";
-    ctx.fillRect(0, 460, W, H - 460);
-    drawNeonLine(0, 460, W, 460, p.accent, 5);
-    ctx.fillStyle = p.accent; ctx.font = "900 22px sans-serif"; ctx.textAlign = "left";
-    ctx.fillText("🧪 확대 판서 분석실 · " + p.badge, 42, 505);
-    drawLevelVisual(persona, idx, prog, t, 500, 420);
+    ctx.fillRect(0, 404, W, H - 404);
+    drawNeonLine(0, 404, W, 404, p.accent, 5);
+    ctx.fillStyle = p.accent; ctx.textAlign = "left";
+    drawFitLineS("🧪 확대 판서 분석실 · " + p.badge, 36, 438, W - 72, 20, 13, "900", "sans-serif");
+    drawLevelVisual(persona, idx, prog, t, 452, 380);
     // Structured bottom checklist cards inside dual mode
     p.checklist.forEach((chk, i) => {
-      const y = 890 + i * 38;
-      ctx.fillStyle = "#cbd5e1"; ctx.font = "800 22px sans-serif"; ctx.textAlign = "left";
-      ctx.fillText("✔ " + chk, 48, y);
+      const y = 868 + i * 36;
+      ctx.fillStyle = "#cbd5e1"; ctx.textAlign = "left";
+      drawFitLineS("✔ " + chk, 36, y, W - 72, 20, 13, "800", "sans-serif");
     });
   } else {
     // PURE_3D: Full-bleed 3D wireframe + depth visualization
     drawPure3DBackdrop(t, p.accent);
-    drawLevelVisual(persona, idx, prog, t, 260, 680);
+    drawLevelVisual(persona, idx, prog, t, 250, 660);
   }
 
   // Bottom HUD Subtitle Chip
@@ -928,16 +999,14 @@ function renderFrame(t) {
   ctx.fillStyle = "rgba(6, 12, 24, 0.90)";
   ctx.strokeStyle = p.accent;
   ctx.lineWidth = 2.5;
-  roundRect(ctx, 40, 1020, W - 80, 106, 18, true, true);
+  roundRect(ctx, 32, 998, W - 64, 146, 18, true, true);
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "900 26px 'Malgun Gothic', sans-serif";
-  ctx.fillText(beat.sub, W / 2, 1082);
+  drawWrappedBoxTextS(beat.sub || "", W / 2, 1071, 616, 130, 25, 16, 4, "900", "'Malgun Gothic', sans-serif");
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#94a3b8";
-  ctx.font = "800 21px 'Malgun Gothic', sans-serif";
-  ctx.fillText("@리얼리티일타_수학 · " + p.badge + " · " + viewMode, 44, 1178);
+  drawFitLineS("@리얼리티일타_수학 · " + p.badge + " · " + viewMode, 36, 1184, W - 72, 19, 13, "800", "'Malgun Gothic', sans-serif");
   ctx.restore();
 }
 

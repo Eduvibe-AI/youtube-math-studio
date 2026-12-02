@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[공통수학2] 무리함수 & 직선 교점 개수 (0·1·2개) 레이저 스캔 | 3D Shorts Studio</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-studio: #04060d;
+      --bg-panel: #0b1020;
+      --bg-card: #11182d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #00F0FF;
+      --orange: #FF6B00;
+      --violet: #A855F7;
+      --gold: #FFD700;
+      --emerald: #10B981;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #0e1630 0%, #04060d 62%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .studio-shell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    /* 9:16 Vertical Shorts Stage */
+    .stage-wrapper {
+      position: relative;
+      height: min(90vh, 860px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #060913;
+      box-shadow:
+        0 0 0 1px rgba(0, 240, 255, 0.22),
+        0 24px 80px rgba(0, 0, 0, 0.85),
+        0 0 60px rgba(0, 240, 255, 0.08);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .stage-wrapper canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #gl-canvas {
+      z-index: 1;
+    }
+
+    #hud-canvas {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* YouTube Shorts Safe Zone Overlay (Preview Only, excluded from WebM export) */
+    #safe-zone-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #safe-zone-overlay.visible {
+      opacity: 1;
+    }
+
+    .sz-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10%;
+      background: rgba(239, 68, 68, 0.14);
+      border-bottom: 1.5px dashed rgba(248, 113, 113, 0.75);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      letter-spacing: 0.04em;
+    }
+
+    .sz-right {
+      position: absolute;
+      right: 0;
+      bottom: 20%;
+      width: 16%;
+      height: 40%;
+      background: rgba(245, 158, 11, 0.14);
+      border-left: 1.5px dashed rgba(251, 191, 36, 0.75);
+      border-top: 1.5px dashed rgba(251, 191, 36, 0.75);
+      border-bottom: 1.5px dashed rgba(251, 191, 36, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 10px 0;
+    }
+
+    .sz-icon-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.8);
+      background: rgba(245, 158, 11, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .sz-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 20%;
+      background: rgba(239, 68, 68, 0.16);
+      border-top: 1.5px dashed rgba(248, 113, 113, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 10px 16px;
+      gap: 6px;
+    }
+
+    .sz-bottom-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      letter-spacing: 0.03em;
+    }
+
+    .sz-bottom-bar {
+      width: 68%;
+      height: 10px;
+      border-radius: 5px;
+      background: rgba(248, 113, 113, 0.25);
+    }
+
+    .sz-bottom-bar.short {
+      width: 44%;
+    }
+
+    .sz-safe-frame {
+      position: absolute;
+      top: 10%;
+      left: 4%;
+      right: 16%;
+      bottom: 20%;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      border-radius: 10px;
+    }
+
+    .sz-safe-tag {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(6, 78, 59, 0.55);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* External Studio Control Panel */
+    .control-panel {
+      width: 390px;
+      max-width: 100%;
+      background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .ratio-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .panel-title {
+      font-size: 18.5px;
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-subtitle {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .math-pill {
+      font-family: 'JetBrains Mono', monospace;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    /* Timeline Block */
+    .timeline-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .time-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chapter-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .timecode {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .scrubber-wrap {
+      position: relative;
+      padding: 4px 0;
+    }
+
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    .chapter-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chip-btn {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .chip-btn:hover {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: rgba(0, 240, 255, 0.4);
+      color: #ffffff;
+    }
+
+    .chip-btn.active {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
+    }
+
+    /* Transport Controls */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: #17213b;
+      border-color: rgba(148, 163, 184, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+      border-color: rgba(0, 240, 255, 0.45);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 150, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #19d4ff 0%, #1a84ff 100%);
+      border-color: rgba(0, 240, 255, 0.8);
+    }
+
+    .btn-toggle.on {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.65);
+      color: #e9d5ff;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Export / Record Section */
+    .export-box {
+      background: linear-gradient(180deg, rgba(255, 107, 0, 0.08) 0%, rgba(17, 24, 45, 0.9) 100%);
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .export-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .export-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fed7aa;
+    }
+
+    .rec-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .rec-status.recording {
+      color: #fca5a5;
+    }
+
+    .rec-status.recording .rec-dot {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .export-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-rec {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-rec:hover {
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+    }
+
+    .btn-rec.active {
+      background: #991b1b;
+      border-color: #fca5a5;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-auto-rec {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      border-color: rgba(251, 146, 60, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-auto-rec:hover {
+      background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+    }
+
+    .export-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .math-facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .fact-item {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fact-k {
+      color: var(--text-dim);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .fact-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+
+    .fact-v.cyan { color: var(--cyan); }
+    .fact-v.violet { color: #d8b4fe; }
+    .fact-v.orange { color: #fdba74; }
+    .fact-v.gold { color: var(--gold); }
+
+    @media (max-width: 920px) {
+      body {
+        padding: 14px;
+      }
+      .studio-shell {
+        flex-direction: column;
+        gap: 18px;
+      }
+      .stage-wrapper {
+        height: min(76vh, 720px);
+      }
+      .control-panel {
+        width: min(100%, 440px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- 9:16 Vertical Shorts Stage (Clean Render Area) -->
+    <div class="stage-wrapper" id="stage-wrapper">
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="hud-canvas"></canvas>
+
+      <!-- YouTube Shorts Safe Zone Guide (Preview Only) -->
+      <div id="safe-zone-overlay" aria-hidden="true">
+        <div class="sz-top">TOP UI / STATUS BAR DEAD ZONE</div>
+        <div class="sz-safe-frame">
+          <div class="sz-safe-tag">SHORTS SAFE ZONE</div>
+        </div>
+        <div class="sz-right">
+          <div class="sz-icon-dot">👍</div>
+          <div class="sz-icon-dot">💬</div>
+          <div class="sz-icon-dot">↗</div>
+          <div class="sz-icon-dot">🎵</div>
+        </div>
+        <div class="sz-bottom">
+          <div class="sz-bottom-label">BOTTOM CAPTION / CHANNEL DEAD ZONE</div>
+          <div class="sz-bottom-bar"></div>
+          <div class="sz-bottom-bar short"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- External Studio Control Panel -->
+    <aside class="control-panel">
+      <div class="panel-header">
+        <div class="badge-row">
+          <span class="studio-badge">Season 2 · EP.02</span>
+          <span class="ratio-badge">9:16 · 60fps</span>
+        </div>
+        <h1 class="panel-title">[공통수학2] 무리함수 & 직선 교점 스캔</h1>
+        <p class="panel-subtitle">
+          <span class="math-pill">y = √(2(x+2))</span> 와 <span class="math-pill">y = ½x + k</span>의 교점 개수(0·1·2개)를 실시간 해 풀이로 스캔합니다.
+        </p>
+      </div>
+
+      <!-- Timeline & Scrubber -->
+      <div class="timeline-box">
+        <div class="time-header">
+          <span class="chapter-label" id="chapter-label">01 · Hook — 판별식 함정 3초 스캔</span>
+          <span class="timecode" id="timecode">00.0s / 30.0s</span>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" class="scrubber" id="scrubber" min="0" max="30" step="0.02" value="0" />
+        </div>
+        <div class="chapter-chips">
+          <button class="chip-btn active" data-seek="0">0s 훅</button>
+          <button class="chip-btn" data-seek="3">3s k&lt;1 함정</button>
+          <button class="chip-btn" data-seek="8">8s 교점 2개</button>
+          <button class="chip-btn" data-seek="15">15s 접선·0개</button>
+          <button class="chip-btn" data-seek="21">21s 3D 요약</button>
+          <button class="chip-btn" data-seek="28">28s 루프</button>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-play">⏸ 일시정지</button>
+        <button class="btn" id="btn-restart">↺ 처음부터</button>
+        <button class="btn btn-toggle on" id="btn-loop">🔁 루프 ON</button>
+      </div>
+
+      <!-- Audio & Safe Zone Toggles -->
+      <div class="toggle-grid">
+        <button class="btn btn-toggle" id="btn-sound">🔇 사운드 OFF</button>
+        <button class="btn btn-toggle" id="btn-safezone">📐 Safe Zone</button>
+      </div>
+
+      <!-- Mathematical Coordinates Reference -->
+      <div class="math-facts">
+        <div class="fact-item">
+          <span class="fact-k">무리함수 시작점</span>
+          <span class="fact-v violet">S(-2, 0) · x ≥ -2</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-k">시작점 통과 경계</span>
+          <span class="fact-v orange">k = 1 → (-2,0), (6,4)</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-k">교점 2개 구간</span>
+          <span class="fact-v cyan">1 ≤ k &lt; 2 (2개)</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-k">접점 (D = 0) / 0개</span>
+          <span class="fact-v gold">k = 2 (0,2) · k &gt; 2</span>
+        </div>
+      </div>
+
+      <!-- One-Click WebM Export -->
+      <div class="export-box">
+        <div class="export-head">
+          <span class="export-title">🎬 WebM 영상 내보내기 (1080×1920)</span>
+          <span class="rec-status" id="rec-status">
+            <span class="rec-dot"></span>
+            <span id="rec-timer">대기</span>
+          </span>
+        </div>
+        <div class="export-btns">
+          <button class="btn btn-rec" id="btn-rec">● 녹화 시작</button>
+          <button class="btn btn-auto-rec" id="btn-auto-rec">⚡ 30초 자동녹화</button>
+        </div>
+        <p class="export-note">
+          3D WebGL 장면 + 실시간 교점 좌표 + 한글 키네틱 자막을 합성해 <strong>shorts-s2-2-irrational-scan.webm</strong>으로 저장합니다. (Safe Zone 제외)
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+    import { EffectComposer } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. CONSTANTS, COORDINATE MAPPING & EXACT ANALYTICAL SOLVER
+    // =========================================================================
+    const DURATION = 30.0;
+    const SLOPE = 0.5;
+    const LINE_ANGLE = Math.atan(SLOPE);
+
+    // Uniform 3D world scale so slopes, angles, and tangency remain 100% exact
+    const MATH_SCALE = 0.32;
+    const MATH_OX = 2.2;
+    const MATH_OY = 1.2;
+
+    const toWorldX = (mx) => (mx - MATH_OX) * MATH_SCALE;
+    const toWorldY = (my) => (my - MATH_OY) * MATH_SCALE;
+    const toWorld = (mx, my, z = 0) => new THREE.Vector3(toWorldX(mx), toWorldY(my), z);
+
+    const fIrrational = (x) => (x >= -2 ? Math.sqrt(2 * (x + 2)) : 0);
+    const fLine = (x, k) => SLOPE * x + k;
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const easeInOutCubic = (t) => {
+      const c = clamp01(t);
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    };
+    const easeOutBack = (t) => {
+      const c = clamp01(t);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    };
+    const windowFade = (t, start, end, fadeIn = 0.35, fadeOut = 0.35) => {
+      if (t < start || t > end) return 0;
+      const a = smoothstep(start, start + fadeIn, t);
+      const b = 1 - smoothstep(end - fadeOut, end, t);
+      return a * b;
+    };
+
+    /**
+     * Exact analytical solver for sqrt(2*(x + 2)) = 0.5*x + k with x >= -2 and 0.5*x + k >= 0.
+     * Squaring: 0.25*x^2 + (k - 2)*x + (k^2 - 4) = 0  <=>  x^2 + 4(k - 2)x + 4(k^2 - 4) = 0
+     * Discriminant / 4: Delta' = 4(k - 2)^2 - 4(k^2 - 4) = 16(2 - k).
+     * Roots of quadratic: x = 2(2 - k) +/- 4*sqrt(2 - k).
+     */
+    function solveIntersections(k) {
+      const EPS = 0.004;
+      const deltaPrime = 16 * (2 - k);
+
+      if (k > 2 + EPS) {
+        return {
+          count: 0,
+          points: [],
+          ghost: null,
+          regime: 'ZERO',
+          regimeLabel: 'k > 2  (D < 0 · 만남 없음)',
+          deltaPrime,
+        };
+      }
+
+      if (Math.abs(k - 2) <= EPS) {
+        return {
+          count: 1,
+          points: [{ x: 0, y: 2, tag: 'T', isTangent: true }],
+          ghost: null,
+          regime: 'TANGENT',
+          regimeLabel: 'k = 2  (D = 0 · 접점)',
+          deltaPrime: 0,
+        };
+      }
+
+      const u = Math.sqrt(Math.max(0, 2 - k));
+      const xPlus = 2 * (2 - k) + 4 * u;
+      const yPlus = fLine(xPlus, k);
+      const xMinus = 2 * (2 - k) - 4 * u;
+      const yMinus = fLine(xMinus, k);
+
+      if (Math.abs(k - 1) <= EPS) {
+        return {
+          count: 2,
+          points: [
+            { x: -2, y: 0, tag: 'P₁', isStart: true },
+            { x: 6, y: 4, tag: 'P₂' },
+          ],
+          ghost: null,
+          regime: 'START_DOUBLE',
+          regimeLabel: 'k = 1  (시작점 통과 · 2개)',
+          deltaPrime,
+        };
+      }
+
+      if (k > 1 + EPS) {
+        return {
+          count: 2,
+          points: [
+            { x: xMinus, y: yMinus, tag: 'P₁' },
+            { x: xPlus, y: yPlus, tag: 'P₂' },
+          ],
+          ghost: null,
+          regime: 'DOUBLE',
+          regimeLabel: '1 < k < 2  (서로 다른 두 실근)',
+          deltaPrime,
+        };
+      }
+
+      // k < 1: xMinus satisfies y = -sqrt(2*(x+2)) < 0, violating 0.5x + k >= 0!
+      return {
+        count: 1,
+        points: [{ x: xPlus, y: yPlus, tag: 'P₁' }],
+        ghost: { x: xMinus, y: yMinus },
+        regime: 'SINGLE_LOWER',
+        regimeLabel: 'k < 1  (D > 0 허근 함정 · 1개)',
+        deltaPrime,
+      };
+    }
+
+    // =========================================================================
+    // 2. 30-SECOND k(t) CHOREOGRAPHY (SEAMLESS LOOP: t = 0.0 === t = 30.0)
+    // =========================================================================
+    const kKeyframes = [
+      { t: 0.0,  k: 1.40 },
+      { t: 1.1,  k: 1.78 },
+      { t: 2.1,  k: 1.08 },
+      { t: 3.0,  k: 0.20 },
+      { t: 3.6,  k: 0.20 },
+      { t: 6.7,  k: 1.00 }, // Hits exact start point (-2, 0) & (6, 4) -> 1 -> 2!
+      { t: 8.1,  k: 1.00 },
+      { t: 14.0, k: 1.85 }, // Smooth glide through Double-Hit zone
+      { t: 15.1, k: 2.00 }, // Locks at exact tangency (0, 2)
+      { t: 18.0, k: 2.00 },
+      { t: 19.7, k: 2.60 }, // Zero intersection zone
+      { t: 21.0, k: 2.60 },
+      { t: 22.8, k: 1.40 }, // Sweeps back for 3D Orbit Finale
+      { t: 28.0, k: 1.40 },
+      { t: 30.0, k: 1.40 }, // Exact match with t = 0.0
+    ];
+
+    function getKAtTime(t) {
+      let i = 0;
+      while (i < kKeyframes.length - 2 && t > kKeyframes[i + 1].t) {
+        i++;
+      }
+      const a = kKeyframes[i];
+      const b = kKeyframes[i + 1];
+      const u = easeInOutCubic((t - a.t) / Math.max(0.0001, b.t - a.t));
+      return lerp(a.k, b.k, u);
+    }
+
+    // =========================================================================
+    // 3. DOM ELEMENTS & CANVAS SETUP
+    // =========================================================================
+    const stageEl = document.getElementById('stage-wrapper');
+    const glCanvas = document.getElementById('gl-canvas');
+    const hudCanvas = document.getElementById('hud-canvas');
+    const hudCtx = hudCanvas.getContext('2d');
+    const safeZoneEl = document.getElementById('safe-zone-overlay');
+
+    const btnPlay = document.getElementById('btn-play');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnLoop = document.getElementById('btn-loop');
+    const btnSound = document.getElementById('btn-sound');
+    const btnSafezone = document.getElementById('btn-safezone');
+    const btnRec = document.getElementById('btn-rec');
+    const btnAutoRec = document.getElementById('btn-auto-rec');
+    const scrubber = document.getElementById('scrubber');
+    const timecodeEl = document.getElementById('timecode');
+    const chapterLabelEl = document.getElementById('chapter-label');
+    const recStatusEl = document.getElementById('rec-status');
+    const recTimerEl = document.getElementById('rec-timer');
+    const chipBtns = Array.from(document.querySelectorAll('.chip-btn'));
+
+    // Offscreen Full-HD 9:16 composite canvas for clean WebM export
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = 1080;
+    exportCanvas.height = 1920;
+    const exportCtx = exportCanvas.getContext('2d');
+
+    // =========================================================================
+    // 4. PROCEDURAL WEB AUDIO API SOUND ENGINE (DISTINCT 0 / 1 / 2 CHIMES)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.destNode = null;
+        this.enabled = false;
+        this.triggered = new Set();
+        this.lastCount = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.36;
+        this.masterGain.connect(this.ctx.destination);
+
+        if (this.ctx.createMediaStreamDestination) {
+          this.destNode = this.ctx.createMediaStreamDestination();
+          this.masterGain.connect(this.destNode);
+        }
+      }
+
+      setEnabled(on) {
+        this.enabled = on;
+        if (on) {
+          this.init();
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          this.glassSnap(880, 0.14);
+        }
+      }
+
+      resetTriggers(initialCount = null) {
+        this.triggered.clear();
+        this.lastCount = initialCount;
+      }
+
+      whoosh(duration = 0.65, peakFreq = 900) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.55;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 2.2;
+        filter.frequency.setValueAtTime(160, now);
+        filter.frequency.exponentialRampToValueAtTime(peakFreq, now + duration * 0.45);
+        filter.frequency.exponentialRampToValueAtTime(180, now + duration);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + duration * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start(now);
+        noise.stop(now + duration);
+      }
+
+      glassSnap(freq = 1046.5, vol = 0.22) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.08);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2.0, now);
+
+        const g2 = this.ctx.createGain();
+        g2.gain.value = 0.24;
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
+
+        osc.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.4);
+        osc2.stop(now + 0.4);
+      }
+
+      chime(notes = [523.25, 659.25, 783.99, 1046.5], vol = 0.14, step = 0.055) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const start = now + idx * step;
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.0008, start);
+          gain.gain.linearRampToValueAtTime(vol, start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0006, start + 0.95);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(start);
+          osc.stop(start + 1.0);
+        });
+      }
+
+      playCountSwitch(newCount, regime) {
+        if (!this.enabled || !this.ctx) return;
+        if (newCount === 2) {
+          // Crisp ascending dual-spark chime (2 intersections!)
+          this.chime([659.25, 987.77, 1318.5], 0.15, 0.045);
+        } else if (newCount === 1) {
+          if (regime === 'TANGENT') {
+            // Pure golden harmonic tangency ping
+            this.chime([880, 1174.66], 0.17, 0.035);
+          } else {
+            // Single lower intersection tone
+            this.glassSnap(587.33, 0.22);
+          }
+        } else {
+          // 0 intersections: soft descending muted drop
+          this.chime([440, 311.13], 0.13, 0.07);
+        }
+      }
+
+      processTimeline(t, prevT, currentCount, regime) {
+        if (this.lastCount === null) {
+          this.lastCount = currentCount;
+        } else if (currentCount !== this.lastCount) {
+          this.playCountSwitch(currentCount, regime);
+          this.lastCount = currentCount;
+        }
+
+        if (!this.enabled) return;
+        const cues = [
+          { id: 'hook_in', time: 0.06, fn: () => this.whoosh(0.55, 1150) },
+          { id: 'lower_in', time: 3.1, fn: () => this.whoosh(0.55, 720) },
+          { id: 'tangency_lock', time: 15.1, fn: () => this.glassSnap(1174.66, 0.24) },
+          { id: 'finale_orbit', time: 21.1, fn: () => this.whoosh(0.75, 980) },
+          { id: 'finale_chord', time: 22.8, fn: () => this.chime([523.25, 659.25, 783.99, 1046.5], 0.13, 0.055) },
+          { id: 'loop_reset', time: 28.2, fn: () => this.whoosh(0.6, 650) },
+        ];
+
+        for (const cue of cues) {
+          if (!this.triggered.has(cue.id) && prevT <= cue.time && t >= cue.time) {
+            this.triggered.add(cue.id);
+            cue.fn();
+          }
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 5. THREE.JS SCENE, CAMERA, RENDERER & BLOOM POST-PROCESSING
+    // =========================================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060913);
+    scene.fog = new THREE.FogExp2(0x060913, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(42, 9 / 16, 0.1, 100);
+    camera.position.set(0.0, 0.0, 11.8);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    let composer = null;
+    let bloomPass = null;
+    let useBloom = true;
+    try {
+      composer = new EffectComposer(renderer);
+      const renderPass = new RenderPass(scene, camera);
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(540, 960), 0.7, 0.46, 0.22);
+      const outputPass = new OutputPass();
+      composer.addPass(renderPass);
+      composer.addPass(bloomPass);
+      composer.addPass(outputPass);
+    } catch (err) {
+      console.warn('Bloom post-processing fallback active:', err);
+      useBloom = false;
+    }
+
+    // Studio Lighting
+    scene.add(new THREE.AmbientLight(0x8ba3d4, 0.7));
+    scene.add(new THREE.HemisphereLight(0x38bdf8, 0x1e1b4b, 0.85));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(4, 6, 8);
+    scene.add(keyLight);
+
+    const cyanPoint = new THREE.PointLight(0x00f0ff, 2.2, 18);
+    cyanPoint.position.set(1.0, 1.2, 3.5);
+    scene.add(cyanPoint);
+
+    const orangePoint = new THREE.PointLight(0xff6b00, 2.0, 16);
+    orangePoint.position.set(-0.5, 0.0, 3.0);
+    scene.add(orangePoint);
+
+    const violetPoint = new THREE.PointLight(0xa855f7, 1.8, 14);
+    violetPoint.position.set(toWorldX(-2), toWorldY(0), 2.5);
+    scene.add(violetPoint);
+
+    // =========================================================================
+    // 6. COSMIC COORDINATE GRID, AXES & FLOATING PARTICLES
+    // =========================================================================
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // Subtle XY Backdrop Grid aligned to math origin (0, 0)
+    const xyGrid = new THREE.GridHelper(12, 24, 0x1e3a5f, 0x0f1c33);
+    xyGrid.rotation.x = Math.PI / 2;
+    xyGrid.position.set(toWorldX(2), toWorldY(1), -0.1);
+    xyGrid.material.transparent = true;
+    xyGrid.material.opacity = 0.34;
+    worldGroup.add(xyGrid);
+
+    // Deep Cosmic Floor Grid for 3D perspective depth
+    const floorGrid = new THREE.GridHelper(26, 36, 0x1d4ed8, 0x0b152b);
+    floorGrid.position.set(0, -2.5, 0);
+    floorGrid.material.transparent = true;
+    floorGrid.material.opacity = 0.28;
+    worldGroup.add(floorGrid);
+
+    const makeAxisLine = (p1, p2, color, opacity = 0.65) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+      return new THREE.Line(geo, mat);
+    };
+
+    const xAxisBase = makeAxisLine(toWorld(-4.0, 0, 0), toWorld(10.8, 0, 0), 0x64748b, 0.72);
+    const yAxisBase = makeAxisLine(toWorld(0, -3.5, 0), toWorld(0, 6.2, 0), 0x64748b, 0.72);
+    worldGroup.add(xAxisBase, yAxisBase);
+
+    // Tick marks along x-axis (-2, 2, 4, 6, 8) and y-axis (1, 2, 3, 4)
+    [-2, 2, 4, 6, 8].forEach((tx) => {
+      worldGroup.add(makeAxisLine(
+        toWorld(tx, -0.22, 0.01),
+        toWorld(tx, 0.22, 0.01),
+        tx === -2 ? 0xa855f7 : 0x475569,
+        tx === -2 ? 0.95 : 0.65
+      ));
+    });
+    [1, 2, 3, 4].forEach((ty) => {
+      worldGroup.add(makeAxisLine(
+        toWorld(-0.22, ty, 0.01),
+        toWorld(0.22, ty, 0.01),
+        ty === 1 || ty === 2 ? 0xffd700 : 0x475569,
+        ty === 1 || ty === 2 ? 0.95 : 0.6
+      ));
+    });
+
+    // Floating Cosmic Particles
+    const createGlowParticleTexture = () => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.28, 'rgba(255,255,255,0.65)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    };
+
+    const particleCount = 520;
+    const pPositions = new Float32Array(particleCount * 3);
+    const pColors = new Float32Array(particleCount * 3);
+    const pPalette = [
+      new THREE.Color(0x00f0ff),
+      new THREE.Color(0xa855f7),
+      new THREE.Color(0xffd700),
+      new THREE.Color(0xff6b00),
+    ];
+    for (let i = 0; i < particleCount; i++) {
+      pPositions[i * 3 + 0] = (Math.random() - 0.5) * 20;
+      pPositions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+      pPositions[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2.5;
+      const col = pPalette[i % pPalette.length];
+      pColors[i * 3 + 0] = col.r;
+      pColors[i * 3 + 1] = col.g;
+      pColors[i * 3 + 2] = col.b;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.14,
+      map: createGlowParticleTexture(),
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    // =========================================================================
+    // 7. HERO IRRATIONAL CURVE: y = sqrt(2*(x + 2)), x in [-2, 10.2]
+    //    + GHOST EXTRAPOLATED LOWER PARABOLA BRANCH y = -sqrt(2*(x + 2))
+    // =========================================================================
+    const curvePoints = [];
+    const X_START = -2.0;
+    const X_END = 10.2;
+    const SAMPLES = 220;
+    for (let i = 0; i <= SAMPLES; i++) {
+      // Cluster samples slightly closer to x = -2 where curvature is sharpest!
+      const u = i / SAMPLES;
+      const x = lerp(X_START, X_END, u * u * 0.65 + u * 0.35);
+      curvePoints.push(toWorld(x, fIrrational(x), 0));
+    }
+    const irrationalSpline = new THREE.CatmullRomCurve3(curvePoints);
+
+    const coreTubeGeo = new THREE.TubeGeometry(irrationalSpline, 220, 0.045, 16, false);
+    const coreTubeMat = new THREE.MeshStandardMaterial({
+      color: 0x00f0ff,
+      emissive: 0x00f0ff,
+      emissiveIntensity: 2.1,
+      roughness: 0.15,
+      metalness: 0.2,
+    });
+    const coreTube = new THREE.Mesh(coreTubeGeo, coreTubeMat);
+    worldGroup.add(coreTube);
+
+    const sheathTubeGeo = new THREE.TubeGeometry(irrationalSpline, 220, 0.095, 16, false);
+    const sheathTubeMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const sheathTube = new THREE.Mesh(sheathTubeGeo, sheathTubeMat);
+    worldGroup.add(sheathTube);
+
+    // Subtle Ghost Lower Branch (-sqrt(2*(x+2))) to visualize why D > 0 is a trap when k < 1
+    const ghostPoints = [];
+    for (let i = 0; i <= 100; i++) {
+      const u = i / 100;
+      const x = lerp(-2.0, 5.5, u * u * 0.6 + u * 0.4);
+      ghostPoints.push(toWorld(x, -fIrrational(x), -0.02));
+    }
+    const ghostCurveGeo = new THREE.BufferGeometry().setFromPoints(ghostPoints);
+    const ghostCurveMat = new THREE.LineDashedMaterial({
+      color: 0xa855f7,
+      dashSize: 0.12,
+      gapSize: 0.08,
+      transparent: true,
+      opacity: 0.32,
+    });
+    const ghostCurveLine = new THREE.Line(ghostCurveGeo, ghostCurveMat);
+    ghostCurveLine.computeLineDistances();
+    worldGroup.add(ghostCurveLine);
+
+    // Traveling energy orb along the cyan curve
+    const travelerOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    const travelerHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15, 20, 20),
+      new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    travelerOrb.add(travelerHalo);
+    worldGroup.add(travelerOrb);
+
+    // =========================================================================
+    // 8. STARTING POINT S(-2, 0) & SHARED RING / NODE HELPERS
+    // =========================================================================
+    const makeRing = (radius, tube, color, opacity = 0.85) =>
+      new THREE.Mesh(
+        new THREE.TorusGeometry(radius, tube, 16, 64),
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+
+    const makeGlowNode = (colorHex, radius = 0.095) => {
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 0.52, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      const sphereMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 2.5,
+        roughness: 0.12,
+        transparent: true,
+        opacity: 0.85,
+      });
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 28, 28), sphereMat);
+      const halo = makeRing(radius * 1.95, 0.014, colorHex, 0.88);
+      const pulseRing = makeRing(radius * 2.3, 0.012, colorHex, 0.6);
+      g.add(core, sphere, halo, pulseRing);
+      g.userData = { sphere, sphereMat, halo, pulseRing };
+      return g;
+    };
+
+    // Violet Start Point S(-2, 0)
+    const startNode = makeGlowNode(0xa855f7, 0.092);
+    startNode.position.copy(toWorld(-2, 0, 0.02));
+    worldGroup.add(startNode);
+
+    // =========================================================================
+    // 9. NEON ORANGE SCANNING LASER LINE (y = 0.5x + k) + VOLUMETRIC SHEET
+    // =========================================================================
+    const LASER_LEN = 7.4;
+    const laserGroup = new THREE.Group();
+    laserGroup.rotation.z = LINE_ANGLE;
+    worldGroup.add(laserGroup);
+
+    const laserCoreMat = new THREE.MeshStandardMaterial({
+      color: 0xff6b00,
+      emissive: 0xff6b00,
+      emissiveIntensity: 2.6,
+      roughness: 0.1,
+    });
+    const laserCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.024, 0.024, LASER_LEN, 16),
+      laserCoreMat
+    );
+    laserCore.rotation.z = Math.PI / 2;
+
+    const laserSheath = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.068, 0.068, LASER_LEN, 16),
+      new THREE.MeshBasicMaterial({
+        color: 0xff8c24,
+        transparent: true,
+        opacity: 0.28,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    laserSheath.rotation.z = Math.PI / 2;
+
+    // Translucent 3D laser ribbon plane (gives gorgeous depth during 3D orbit!)
+    const laserSheetMat = new THREE.MeshBasicMaterial({
+      color: 0xff6b00,
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const laserSheet = new THREE.Mesh(new THREE.PlaneGeometry(LASER_LEN, 0.58), laserSheetMat);
+    laserSheet.rotation.x = Math.PI / 2;
+
+    laserGroup.add(laserCore, laserSheath, laserSheet);
+
+    function positionLineGroup(group, k, zOffset = 0) {
+      // Line y = 0.5x + k passes through math (2.6, 0.5*2.6 + k) near horizontal center of curve
+      const anchorX = 2.6;
+      const anchorY = fLine(anchorX, k);
+      group.position.copy(toWorld(anchorX, anchorY, zOffset));
+    }
+
+    // =========================================================================
+    // 10. LIVE INTERSECTION SPHERES (P1, P2), GHOST ROOT & DROP STEMS
+    // =========================================================================
+    const hitNode1 = makeGlowNode(0x00f0ff, 0.095);
+    const hitNode2 = makeGlowNode(0xffd700, 0.095);
+    worldGroup.add(hitNode1, hitNode2);
+
+    // Ghost extraneous root marker (when k < 1)
+    const ghostHitGroup = new THREE.Group();
+    const ghostHitRing = makeRing(0.16, 0.016, 0xef4444, 0.85);
+    const ghostCross1 = makeAxisLine(new THREE.Vector3(-0.09, -0.09, 0), new THREE.Vector3(0.09, 0.09, 0), 0xf87171, 0.9);
+    const ghostCross2 = makeAxisLine(new THREE.Vector3(-0.09, 0.09, 0), new THREE.Vector3(0.09, -0.09, 0), 0xf87171, 0.9);
+    ghostHitGroup.add(ghostHitRing, ghostCross1, ghostCross2);
+    worldGroup.add(ghostHitGroup);
+
+    // Shockwave burst rings for k=1 start hit & k=2 tangent lock
+    const shockwaveRing = makeRing(0.24, 0.018, 0xffd700, 0.0);
+    worldGroup.add(shockwaveRing);
+
+    // =========================================================================
+    // 11. CRITICAL BOUNDARY LINES (k=1, k=2) & GLASSMORPHIC 1 <= k < 2 ZONE
+    // =========================================================================
+    const makeBoundaryLine = (kVal, colorHex) => {
+      const g = new THREE.Group();
+      g.rotation.z = LINE_ANGLE;
+      positionLineGroup(g, kVal, -0.015);
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, LASER_LEN, 12), mat);
+      beam.rotation.z = Math.PI / 2;
+      g.add(beam);
+      g.userData = { mat };
+      worldGroup.add(g);
+      return g;
+    };
+
+    const critLineK1 = makeBoundaryLine(1.0, 0xffd700);
+    const critLineK2 = makeBoundaryLine(2.0, 0xffd700);
+
+    // Translucent Glassmorphic 3D Slab spanning y = 0.5x + 1 to y = 0.5x + 2
+    // Perpendicular distance between y = 0.5x + 1 and y = 0.5x + 2:
+    // d = |2 - 1| / sqrt(1 + 0.5^2) = 1 / sqrt(1.25) = 2 / sqrt(5) in math units!
+    const perpThicknessWorld = (1.0 / Math.sqrt(1.25)) * MATH_SCALE;
+    const zoneSlabGeo = new THREE.BoxGeometry(LASER_LEN * 0.92, perpThicknessWorld, 0.44);
+    const zoneSlabMat = new THREE.MeshPhysicalMaterial({
+      color: 0x00f0ff,
+      emissive: 0x00a8cc,
+      emissiveIntensity: 0.35,
+      roughness: 0.14,
+      metalness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+    });
+    const zoneSlabEdgesMat = new THREE.LineBasicMaterial({
+      color: 0xffd700,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const zoneSlabGroup = new THREE.Group();
+    zoneSlabGroup.rotation.z = LINE_ANGLE;
+    positionLineGroup(zoneSlabGroup, 1.5, -0.02);
+    const zoneSlabMesh = new THREE.Mesh(zoneSlabGeo, zoneSlabMat);
+    const zoneSlabEdges = new THREE.LineSegments(new THREE.EdgesGeometry(zoneSlabGeo), zoneSlabEdgesMat);
+    zoneSlabGroup.add(zoneSlabMesh, zoneSlabEdges);
+    worldGroup.add(zoneSlabGroup);
+
+    // Tangent Highlight Node T(0, 2)
+    const tangentRefNode = makeGlowNode(0xffd700, 0.085);
+    tangentRefNode.position.copy(toWorld(0, 2, 0.02));
+    worldGroup.add(tangentRefNode);
+
+    // =========================================================================
+    // 12. 30-SECOND CAMERA CHOREOGRAPHY (SEAMLESS LOOP: t = 0.0 === t = 30.0)
+    // =========================================================================
+    const cameraKeyframes = [
+      { t: 0.0,  pos: [0.0,  0.0,  11.6], look: [-0.08, 0.05, 0.0] },
+      { t: 2.6,  pos: [0.35, 0.1,  12.2], look: [0.22,  0.12, 0.0] },
+      { t: 5.5,  pos: [0.25, 0.15, 12.1], look: [0.18,  0.12, 0.0] },
+      { t: 8.0,  pos: [-0.2, 0.1,  11.5], look: [-0.15, 0.08, 0.0] },
+      { t: 13.5, pos: [-0.6, 0.25, 10.6], look: [-0.4,  0.12, 0.0] },
+      { t: 16.5, pos: [-1.1, 0.5,  9.5],  look: [-0.65, 0.18, 0.0] }, // Zoomed in on tangency (0, 2)
+      { t: 19.8, pos: [-0.4, 0.35, 11.4], look: [-0.2,  0.15, 0.0] },
+      { t: 22.8, pos: [3.2, -2.0,  11.0], look: [-0.1,  0.1,  0.0] }, // 3D Perspective Orbit!
+      { t: 26.2, pos: [-2.6, 2.1,  11.2], look: [-0.1,  0.1,  0.0] },
+      { t: 28.2, pos: [-1.1, 0.8,  11.5], look: [-0.1,  0.08, 0.0] },
+      { t: 30.0, pos: [0.0,  0.0,  11.6], look: [-0.08, 0.05, 0.0] }, // Exact match with t = 0.0
+    ];
+
+    const camPosVec = new THREE.Vector3();
+    const camLookVec = new THREE.Vector3();
+
+    function updateCamera(t) {
+      let i = 0;
+      while (i < cameraKeyframes.length - 2 && t > cameraKeyframes[i + 1].t) {
+        i++;
+      }
+      const k0 = cameraKeyframes[i];
+      const k1 = cameraKeyframes[i + 1];
+      const localT = easeInOutCubic((t - k0.t) / (k1.t - k0.t));
+
+      camPosVec.set(
+        lerp(k0.pos[0], k1.pos[0], localT),
+        lerp(k0.pos[1], k1.pos[1], localT),
+        lerp(k0.pos[2], k1.pos[2], localT)
+      );
+      camLookVec.set(
+        lerp(k0.look[0], k1.look[0], localT),
+        lerp(k0.look[1], k1.look[1], localT),
+        lerp(k0.look[2], k1.look[2], localT)
+      );
+
+      // Periodic floating breath (0 at t=0 and t=30 for exact seamless loop)
+      const phase = (t / DURATION) * Math.PI * 2;
+      camPosVec.x += Math.sin(phase * 2) * 0.08;
+      camPosVec.y += Math.sin(phase * 3) * 0.06;
+
+      camera.position.copy(camPosVec);
+      camera.lookAt(camLookVec);
+    }
+
+    // =========================================================================
+    // 13. SCENE TIMELINE ANIMATION UPDATE
+    // =========================================================================
+    let currentK = 1.4;
+    let currentSolution = solveIntersections(currentK);
+
+    function updateScene(t) {
+      updateCamera(t);
+
+      // Seamless periodic particle drift
+      const loopAngle = (t / DURATION) * Math.PI * 2;
+      particles.rotation.y = Math.sin(loopAngle) * 0.16;
+      particles.rotation.x = Math.cos(loopAngle) * 0.08;
+
+      // Exact live k & analytical intersections
+      currentK = getKAtTime(t);
+      currentSolution = solveIntersections(currentK);
+
+      // Position scanning neon laser line
+      positionLineGroup(laserGroup, currentK, 0.01);
+
+      // Curve & Laser emissive dynamics
+      const tangencyBoost = windowFade(t, 15.0, 18.0, 0.25, 0.4) * 0.9;
+      const startHitBoost = windowFade(t, 6.6, 8.1, 0.2, 0.35) * 0.7;
+      const finaleBoost = windowFade(t, 22.0, 27.8, 0.4, 0.6) * 0.55;
+
+      coreTubeMat.emissiveIntensity = 1.95 + Math.sin(loopAngle * 6) * 0.2 + finaleBoost;
+      laserCoreMat.emissiveIntensity = 2.4 + tangencyBoost + startHitBoost;
+      if (bloomPass) {
+        bloomPass.strength = 0.68 + tangencyBoost * 0.22 + startHitBoost * 0.18;
+      }
+
+      // Traveling orb along irrational curve (periodic over 30s)
+      const orbU = ((t / DURATION) * 4) % 1;
+      travelerOrb.position.copy(irrationalSpline.getPointAt(orbU));
+
+      // Violet Start Node S(-2, 0)
+      startNode.userData.halo.rotation.z = t * 1.6;
+      const startPulse = 1 + startHitBoost * 0.4 + Math.sin(loopAngle * 8) * 0.08;
+      startNode.scale.setScalar(startPulse);
+      startNode.userData.pulseRing.scale.setScalar(1 + ((t * 0.8) % 1) * 0.85);
+      startNode.userData.pulseRing.material.opacity = (1 - ((t * 0.8) % 1)) * (0.4 + startHitBoost * 0.5);
+
+      // Update live intersection nodes P1, P2
+      const pts = currentSolution.points;
+      const nodes = [hitNode1, hitNode2];
+      nodes.forEach((node, idx) => {
+        if (idx < pts.length) {
+          const pt = pts[idx];
+          node.visible = true;
+          node.position.copy(toWorld(pt.x, pt.y, 0.03));
+
+          const colHex = pt.isTangent ? 0xffd700 : (pt.isStart ? 0xa855f7 : (pts.length === 2 ? 0x00f0ff : 0xff6b00));
+          node.userData.sphereMat.color.setHex(colHex);
+          node.userData.sphereMat.emissive.setHex(colHex);
+          node.userData.halo.material.color.setHex(colHex);
+          node.userData.pulseRing.material.color.setHex(colHex);
+
+          node.userData.halo.rotation.z = (idx === 0 ? 1 : -1) * t * 2.4;
+          const ringPhase = (t * 1.1 + idx * 0.5) % 1;
+          node.userData.pulseRing.scale.setScalar(1 + ringPhase * 1.0);
+          node.userData.pulseRing.material.opacity = (1 - ringPhase) * 0.72;
+          node.scale.setScalar(pt.isTangent ? 1.22 : 1.0);
+        } else {
+          node.visible = false;
+        }
+      });
+
+      // Ghost extraneous root marker when k < 1
+      if (currentSolution.ghost && t >= 2.6 && t <= 7.0) {
+        ghostHitGroup.visible = true;
+        ghostHitGroup.position.copy(toWorld(currentSolution.ghost.x, currentSolution.ghost.y, 0.02));
+        ghostHitRing.rotation.z = -t * 1.8;
+        ghostCurveMat.opacity = 0.42;
+      } else {
+        ghostHitGroup.visible = false;
+        ghostCurveMat.opacity = windowFade(t, 2.5, 8.2, 0.4, 0.6) * 0.32 + 0.08;
+      }
+
+      // Shockwave ring on start-point hit (6.7-7.8s) and tangency lock (15.1-16.5s)
+      const startShock = clamp01((t - 6.7) / 0.9);
+      const tanShock = clamp01((t - 15.1) / 1.0);
+      if (t >= 6.7 && t <= 7.6) {
+        shockwaveRing.visible = true;
+        shockwaveRing.position.copy(toWorld(-2, 0, 0.03));
+        shockwaveRing.material.color.setHex(0xa855f7);
+        shockwaveRing.scale.setScalar(0.5 + easeOutCubic(startShock) * 2.8);
+        shockwaveRing.material.opacity = (1 - startShock) * 0.9;
+      } else if (t >= 15.1 && t <= 16.2) {
+        shockwaveRing.visible = true;
+        shockwaveRing.position.copy(toWorld(0, 2, 0.03));
+        shockwaveRing.material.color.setHex(0xffd700);
+        shockwaveRing.scale.setScalar(0.5 + easeOutCubic(tanShock) * 3.0);
+        shockwaveRing.material.opacity = (1 - tanShock) * 0.95;
+      } else {
+        shockwaveRing.visible = false;
+      }
+
+      // Critical Boundary Lines (k=1 and k=2) & Glassmorphic 1 <= k < 2 Slab
+      const slabVis = Math.max(
+        windowFade(t, 8.2, 15.2, 0.5, 0.6) * 0.55,
+        windowFade(t, 21.4, 28.4, 0.5, 0.6) * 0.95
+      );
+      zoneSlabGroup.visible = slabVis > 0.01;
+      zoneSlabMat.opacity = slabVis * 0.24;
+      zoneSlabEdgesMat.opacity = slabVis * 0.72;
+
+      const k1Vis = Math.max(
+        windowFade(t, 6.7, 15.0, 0.3, 0.6) * 0.45,
+        windowFade(t, 21.4, 28.4, 0.4, 0.6) * 0.92
+      );
+      const k2Vis = Math.max(
+        windowFade(t, 15.0, 20.8, 0.3, 0.6) * 0.5,
+        windowFade(t, 21.4, 28.4, 0.4, 0.6) * 0.92
+      );
+      critLineK1.userData.mat.opacity = k1Vis;
+      critLineK2.userData.mat.opacity = k2Vis;
+
+      // Tangent Reference Node T(0, 2)
+      const tanNodeVis = Math.max(
+        windowFade(t, 15.0, 20.8, 0.3, 0.5),
+        windowFade(t, 21.6, 28.2, 0.4, 0.5)
+      );
+      tangentRefNode.visible = tanNodeVis > 0.01;
+      tangentRefNode.scale.setScalar(Math.max(0.001, easeOutBack(clamp01(tanNodeVis))));
+      tangentRefNode.userData.halo.rotation.z = t * 2.0;
+    }
+
+    // =========================================================================
+    // 14. 2D HUD OVERLAY CANVAS (SUBTITLES, LIVE SOLVER HUD, k-BAR & BADGES)
+    // =========================================================================
+    const tempProj = new THREE.Vector3();
+    function projectToHUD(worldVec, w, h) {
+      tempProj.copy(worldVec).project(camera);
+      return {
+        x: (tempProj.x * 0.5 + 0.5) * w,
+        y: (-tempProj.y * 0.5 + 0.5) * h,
+        visible: tempProj.z < 1.0,
+      };
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawFloatingBadge(ctx, pos, text, accentColor, alpha, w, scale = 1.0) {
+      if (alpha <= 0.01 || !pos.visible) return;
+      ctx.save();
+      ctx.globalAlpha = clamp01(alpha);
+      const fontSize = Math.round(w * 0.031 * scale);
+      ctx.font = `800 ${fontSize}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      const metrics = ctx.measureText(text);
+      const padX = fontSize * 0.55;
+      const padY = fontSize * 0.34;
+      const bw = metrics.width + padX * 2;
+      const bh = fontSize + padY * 2;
+      const bx = pos.x - bw / 2;
+      const by = pos.y - bh / 2;
+
+      ctx.shadowColor = accentColor;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = 'rgba(6, 10, 24, 0.86)';
+      drawRoundedRect(ctx, bx, by, bw, bh, bh * 0.42);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = Math.max(1.4, w * 0.0028);
+      ctx.strokeStyle = accentColor;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, pos.x, pos.y + 1);
+      ctx.restore();
+    }
+
+    // Synced Korean Subtitles Script
+    const subtitles = [
+      { start: 0.1,  end: 2.9,  top: '무리함수와 직선 위치 관계', main: '판별식만 쓰면 함정! 교점 개수 3초 스캔', accent: '#FF6B00' },
+      { start: 3.1,  end: 6.4,  top: 'k < 1 구간 (y = ½x + k)', main: '판별식 D > 0이어도 교점은 1개!', accent: '#A855F7' },
+      { start: 6.5,  end: 8.1,  top: '시작점 (-2, 0) 통과 순간', main: 'k = 1 → 교점: 1개 → 2개!', accent: '#FFD700' },
+      { start: 8.2,  end: 14.8, top: '두 점 P₁, P₂가 만나는 황금 구간', main: '교점 2개 구간: 1 ≤ k < 2', accent: '#00F0FF' },
+      { start: 15.0, end: 18.0, top: '판별식 D = 0 · 접점 (0, 2)', main: 'D = 0 → 접점 1개! (k = 2)', accent: '#FFD700' },
+      { start: 18.1, end: 20.9, top: 'k > 2 구간 (직선이 곡선 위)', main: '교점: 0개! (만남 없음)', accent: '#EF4444' },
+      { start: 21.1, end: 28.0, top: '무리함수 · 직선 교점 3초 컷 공식', main: '시작점 k=1, 접점 k=2 두 경계만 찾으세요!', accent: '#FFD700' },
+    ];
+
+    function renderVerticalKBar(ctx, k, w, h) {
+      const barX = w * 0.075;
+      const barTop = h * 0.27;
+      const barBot = h * 0.56;
+      const barH = barBot - barTop;
+      const barW = w * 0.022;
+
+      const kMin = 0.0;
+      const kMax = 2.8;
+      const kToY = (kv) => barBot - clamp01((kv - kMin) / (kMax - kMin)) * barH;
+
+      ctx.save();
+      // Glass card backing for k-axis bar
+      const cardX = barX - w * 0.024;
+      const cardY = barTop - h * 0.032;
+      const cardW = w * 0.148;
+      const cardH = barH + h * 0.058;
+      ctx.fillStyle = 'rgba(6, 10, 24, 0.72)';
+      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, w * 0.024);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, w * 0.002);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.stroke();
+
+      // Title "k축"
+      ctx.font = `800 ${Math.round(w * 0.026)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('k축 범위', cardX + cardW / 2, cardY + h * 0.017);
+
+      // Base track
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      drawRoundedRect(ctx, barX, barTop, barW, barH, barW / 2);
+      ctx.fill();
+
+      // Highlighted 1 <= k < 2 zone (2 intersections!)
+      const yK2 = kToY(2.0);
+      const yK1 = kToY(1.0);
+      const zoneGrad = ctx.createLinearGradient(0, yK2, 0, yK1);
+      zoneGrad.addColorStop(0, '#FFD700');
+      zoneGrad.addColorStop(1, '#00F0FF');
+      ctx.fillStyle = zoneGrad;
+      ctx.shadowColor = 'rgba(0, 240, 255, 0.6)';
+      ctx.shadowBlur = 10;
+      drawRoundedRect(ctx, barX, yK2, barW, yK1 - yK2, barW / 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Labels for k=2, 2개, k=1
+      ctx.textAlign = 'left';
+      ctx.font = `800 ${Math.round(w * 0.024)}px 'JetBrains Mono', sans-serif`;
+      ctx.fillStyle = '#FFD700';
+      ctx.fillText('k=2', barX + barW + w * 0.012, yK2);
+
+      ctx.fillStyle = '#00F0FF';
+      ctx.font = `800 ${Math.round(w * 0.023)}px 'Pretendard', sans-serif`;
+      ctx.fillText('2개', barX + barW + w * 0.012, (yK1 + yK2) / 2);
+
+      ctx.fillStyle = '#C084FC';
+      ctx.font = `800 ${Math.round(w * 0.024)}px 'JetBrains Mono', sans-serif`;
+      ctx.fillText('k=1', barX + barW + w * 0.012, yK1);
+
+      // Live k needle
+      const curY = kToY(k);
+      const countCol = currentSolution.count === 2 ? '#00F0FF' : (currentSolution.count === 1 ? '#FFD700' : '#F87171');
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = countCol;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(barX + barW / 2, curY, barW * 0.68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.8, w * 0.003);
+      ctx.strokeStyle = countCol;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderHUD(t, targetCtx, w, h, clearFirst = true) {
+      if (clearFirst) {
+        targetCtx.clearRect(0, 0, w, h);
+      }
+
+      // 1. Subtle Top/Bottom Cinematic Gradient Vignette
+      const topGrad = targetCtx.createLinearGradient(0, 0, 0, h * 0.24);
+      topGrad.addColorStop(0, 'rgba(4, 6, 15, 0.78)');
+      topGrad.addColorStop(1, 'rgba(4, 6, 15, 0)');
+      targetCtx.fillStyle = topGrad;
+      targetCtx.fillRect(0, 0, w, h * 0.24);
+
+      const botGrad = targetCtx.createLinearGradient(0, h * 0.70, 0, h);
+      botGrad.addColorStop(0, 'rgba(4, 6, 15, 0)');
+      botGrad.addColorStop(1, 'rgba(4, 6, 15, 0.84)');
+      targetCtx.fillStyle = botGrad;
+      targetCtx.fillRect(0, h * 0.70, w, h * 0.30);
+
+      // 2. Top Safe-Zone Equation Header Pill (y = 10.6%)
+      targetCtx.save();
+      const pillW = w * 0.74;
+      const pillH = h * 0.042;
+      const pillX = (w - pillW) / 2;
+      const pillY = h * 0.106;
+
+      targetCtx.fillStyle = 'rgba(10, 16, 36, 0.80)';
+      drawRoundedRect(targetCtx, pillX, pillY, pillW, pillH, pillH / 2);
+      targetCtx.fill();
+      targetCtx.lineWidth = Math.max(1.2, w * 0.0024);
+      targetCtx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+      targetCtx.stroke();
+
+      targetCtx.font = `800 ${Math.round(w * 0.032)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      targetCtx.fillStyle = '#00F0FF';
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText('y = √(2(x+2))   vs   y = ½x + k', w / 2, pillY + pillH / 2 + 1);
+      targetCtx.restore();
+
+      // 3. Live Analytical Counter HUD (k = ... | 교점: 0/1/2개) at y = 16.0%
+      const cnt = currentSolution.count;
+      const cntAccent = cnt === 2 ? '#00F0FF' : (currentSolution.regime === 'TANGENT' ? '#FFD700' : (cnt === 1 ? '#FF8C24' : '#F87171'));
+      targetCtx.save();
+      const cw = w * 0.74;
+      const ch = h * 0.068;
+      const cx = (w - cw) / 2;
+      const cy = h * 0.158;
+
+      targetCtx.shadowColor = cntAccent;
+      targetCtx.shadowBlur = 16;
+      targetCtx.fillStyle = 'rgba(8, 14, 32, 0.88)';
+      drawRoundedRect(targetCtx, cx, cy, cw, ch, w * 0.028);
+      targetCtx.fill();
+
+      targetCtx.shadowBlur = 0;
+      targetCtx.lineWidth = Math.max(1.6, w * 0.003);
+      targetCtx.strokeStyle = cntAccent;
+      targetCtx.stroke();
+
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.font = `900 ${Math.round(w * 0.042)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.fillText(`k = ${currentK.toFixed(2)}  |  교점: ${cnt}개`, w / 2, cy + ch * 0.38);
+
+      targetCtx.font = `700 ${Math.round(w * 0.027)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      targetCtx.fillStyle = cntAccent;
+      targetCtx.fillText(currentSolution.regimeLabel, w / 2, cy + ch * 0.76);
+      targetCtx.restore();
+
+      // 4. Vertical k-axis Range Bar on left Safe Zone
+      renderVerticalKBar(targetCtx, currentK, w, h);
+
+      // 5. Finale Range Summary Card during 21.5–28.0s
+      const finaleAlpha = windowFade(t, 21.5, 28.0, 0.45, 0.55);
+      if (finaleAlpha > 0.01) {
+        targetCtx.save();
+        targetCtx.globalAlpha = finaleAlpha;
+        const fcw = w * 0.62;
+        const fch = h * 0.068;
+        const fcx = w * 0.24;
+        const fcy = h * 0.238;
+
+        targetCtx.fillStyle = 'rgba(10, 18, 40, 0.88)';
+        drawRoundedRect(targetCtx, fcx, fcy, fcw, fch, w * 0.025);
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.5, w * 0.003);
+        targetCtx.strokeStyle = '#FFD700';
+        targetCtx.stroke();
+
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.font = `800 ${Math.round(w * 0.032)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#FFD700';
+        targetCtx.fillText('1 ≤ k < 2  ⇒  교점 2개!', fcx + fcw / 2, fcy + fch * 0.36);
+        targetCtx.font = `700 ${Math.round(w * 0.026)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#cbd5e1';
+        targetCtx.fillText('경계① 시작점 k=1  ·  경계② 접점 k=2', fcx + fcw / 2, fcy + fch * 0.74);
+        targetCtx.restore();
+      }
+
+      // 6. 3D-Projected Floating Coordinate Badges
+      // Start point S(-2, 0)
+      const sPos = projectToHUD(toWorld(-2, -0.58, 0.04), w, h);
+      drawFloatingBadge(targetCtx, sPos, 'S(-2, 0)', '#A855F7', 0.92, w, 0.9);
+
+      // Live Intersection Badges P1, P2 (or T(0, 2))
+      const pts = currentSolution.points;
+      pts.forEach((pt, idx) => {
+        // Offset vertically to avoid overlapping S(-2, 0) near start or each other near tangency
+        const dy = pt.isTangent
+          ? 0.72
+          : (pt.isStart || (idx === 0 && pt.x < -1.4) ? 0.72 : (idx === 0 ? -0.68 : 0.72));
+        const proj = projectToHUD(toWorld(pt.x, pt.y + dy, 0.05), w, h);
+        const label = pt.isTangent
+          ? 'T(0, 2) 접점'
+          : `${pt.tag}(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
+        const col = pt.isTangent ? '#FFD700' : (pt.isStart ? '#A855F7' : (pts.length === 2 ? '#00F0FF' : '#FF6B00'));
+        drawFloatingBadge(targetCtx, proj, label, col, 0.96, w, 0.92);
+      });
+
+      // Ghost extraneous root badge when k < 1
+      if (currentSolution.ghost && t >= 2.7 && t <= 6.8) {
+        const gPos = projectToHUD(toWorld(currentSolution.ghost.x, currentSolution.ghost.y - 0.65, 0.02), w, h);
+        drawFloatingBadge(targetCtx, gPos, '허근 제외 (y < 0)', '#EF4444', 0.88, w, 0.84);
+      }
+
+      // Critical Boundary Labels during Finale (21.6–28.0s)
+      if (finaleAlpha > 0.05) {
+        const pK1 = projectToHUD(toWorld(4.6, fLine(4.6, 1.0) - 0.55, 0.03), w, h);
+        const pK2 = projectToHUD(toWorld(3.8, fLine(3.8, 2.0) + 0.55, 0.03), w, h);
+        drawFloatingBadge(targetCtx, pK1, 'k = 1 (시작점)', '#FFD700', finaleAlpha, w, 0.86);
+        drawFloatingBadge(targetCtx, pK2, 'k = 2 (접선)', '#FFD700', finaleAlpha, w, 0.86);
+      }
+
+      // 7. Synced Kinetic Korean Subtitles (Positioned at y = 72.5%, inside Shorts Safe Zone)
+      for (const sub of subtitles) {
+        if (t >= sub.start && t <= sub.end) {
+          const alpha = windowFade(t, sub.start, sub.end, 0.22, 0.22);
+          const popT = easeOutBack(clamp01((t - sub.start) / 0.26));
+          const slideY = (1 - popT) * (h * 0.015);
+
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha;
+          const centerY = h * 0.725 + slideY;
+
+          targetCtx.font = `700 ${Math.round(w * 0.036)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.shadowColor = 'rgba(0,0,0,0.92)';
+          targetCtx.shadowBlur = 12;
+          targetCtx.fillStyle = '#e2e8f0';
+          targetCtx.fillText(sub.top, w / 2, centerY - h * 0.036);
+
+          const mainFontSize = Math.round(w * 0.048);
+          targetCtx.font = `900 ${mainFontSize}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+          const mWidth = targetCtx.measureText(sub.main).width;
+          const padX = w * 0.046;
+          const padY = h * 0.014;
+          const boxW = Math.min(w * 0.88, mWidth + padX * 2);
+          const boxH = mainFontSize + padY * 2;
+
+          targetCtx.shadowColor = sub.accent;
+          targetCtx.shadowBlur = 22;
+          targetCtx.fillStyle = 'rgba(6, 10, 24, 0.88)';
+          drawRoundedRect(targetCtx, (w - boxW) / 2, centerY - boxH / 2 + h * 0.012, boxW, boxH, boxH * 0.34);
+          targetCtx.fill();
+
+          targetCtx.shadowBlur = 0;
+          targetCtx.lineWidth = Math.max(2, w * 0.004);
+          targetCtx.strokeStyle = sub.accent;
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.shadowColor = sub.accent;
+          targetCtx.shadowBlur = 10;
+          targetCtx.fillText(sub.main, w / 2, centerY + h * 0.014);
+          targetCtx.restore();
+        }
+      }
+
+      // 8. Ultra-thin Progress Hairline at bottom
+      targetCtx.fillStyle = 'rgba(255,255,255,0.12)';
+      targetCtx.fillRect(0, h - 4, w, 4);
+      targetCtx.fillStyle = '#00F0FF';
+      targetCtx.fillRect(0, h - 4, w * (t / DURATION), 4);
+    }
+
+    // =========================================================================
+    // 15. RESIZE HANDLING (CRISP HIGH-DPI 9:16 STAGE)
+    // =========================================================================
+    function handleResize() {
+      const rect = stageEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(180, Math.round(rect.width));
+      const h = Math.max(320, Math.round(rect.height));
+
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      if (composer) {
+        composer.setPixelRatio(dpr);
+        composer.setSize(w, h);
+      }
+      if (bloomPass) {
+        bloomPass.setSize(w, h);
+      }
+
+      hudCanvas.width = Math.round(w * dpr);
+      hudCanvas.height = Math.round(h * dpr);
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // =========================================================================
+    // 16. TIMELINE STATE, CHAPTER UI & CONTROLS
+    // =========================================================================
+    let currentTime = 0.0;
+    let isPlaying = true;
+    let isLooping = true;
+    let isScrubbing = false;
+    let lastTimestamp = performance.now();
+
+    const chapters = [
+      { start: 0,  end: 3,  label: '01 · Hook — 판별식 함정 3초 스캔', seek: 0 },
+      { start: 3,  end: 8,  label: '02 · k < 1 함정 & 시작점 k=1 돌파', seek: 3 },
+      { start: 8,  end: 15, label: '03 · 교점 2개 구간 (1 ≤ k < 2)', seek: 8 },
+      { start: 15, end: 21, label: '04 · 접선 (k=2, D=0) & 0개 구간', seek: 15 },
+      { start: 21, end: 28, label: '05 · 3D 시점 경계 요약 피날레', seek: 21 },
+      { start: 28, end: 30, label: '06 · Seamless Loop Reset', seek: 28 },
+    ];
+
+    function updateUIControls(t) {
+      if (!isScrubbing) {
+        scrubber.value = t.toFixed(2);
+      }
+      timecodeEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / 30.0s`;
+
+      let activeIdx = 0;
+      for (let i = 0; i < chapters.length; i++) {
+        if (t >= chapters[i].start) activeIdx = i;
+      }
+      chapterLabelEl.textContent = chapters[activeIdx].label;
+      chipBtns.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === activeIdx);
+      });
+    }
+
+    function setPlaying(play) {
+      isPlaying = play;
+      btnPlay.textContent = isPlaying ? '⏸ 일시정지' : '▶ 재생';
+    }
+
+    btnPlay.addEventListener('click', () => setPlaying(!isPlaying));
+    btnRestart.addEventListener('click', () => {
+      currentTime = 0;
+      sound.resetTriggers(solveIntersections(getKAtTime(0)).count);
+      setPlaying(true);
+    });
+    btnLoop.addEventListener('click', () => {
+      isLooping = !isLooping;
+      btnLoop.classList.toggle('on', isLooping);
+      btnLoop.textContent = isLooping ? '🔁 루프 ON' : '🔁 루프 OFF';
+    });
+    btnSound.addEventListener('click', () => {
+      const next = !sound.enabled;
+      sound.setEnabled(next);
+      btnSound.classList.toggle('on', next);
+      btnSound.textContent = next ? '🔊 사운드 ON' : '🔇 사운드 OFF';
+    });
+    btnSafezone.addEventListener('click', () => {
+      const next = !safeZoneEl.classList.contains('visible');
+      safeZoneEl.classList.toggle('visible', next);
+      btnSafezone.classList.toggle('on', next);
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      isScrubbing = true;
+      currentTime = parseFloat(e.target.value);
+      sound.resetTriggers(solveIntersections(getKAtTime(currentTime)).count);
+      updateUIControls(currentTime);
+    });
+    scrubber.addEventListener('change', () => {
+      isScrubbing = false;
+    });
+
+    chipBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTime = parseFloat(btn.dataset.seek);
+        sound.resetTriggers(solveIntersections(getKAtTime(currentTime)).count);
+        updateUIControls(currentTime);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        setPlaying(!isPlaying);
+      }
+    });
+
+    // =========================================================================
+    // 17. ONE-CLICK WEBM VIDEO RECORDER (1080x1920 WEBGL + HUD COMPOSITE)
+    // =========================================================================
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let autoRecordMode = false;
+    let recStartWall = 0;
+
+    function pickSupportedMimeType() {
+      const candidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+      ];
+      for (const type of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(type)) {
+          return type;
+        }
+      }
+      return '';
+    }
+
+    function startRecording(auto30s = false) {
+      if (!window.MediaRecorder || !exportCanvas.captureStream) {
+        alert('이 브라우저는 MediaRecorder WebM 녹화를 지원하지 않습니다. Chrome 또는 Edge를 사용해 주세요.');
+        return;
+      }
+
+      autoRecordMode = auto30s;
+      if (auto30s) {
+        currentTime = 0;
+        sound.resetTriggers(solveIntersections(getKAtTime(0)).count);
+        setPlaying(true);
+      }
+
+      const videoStream = exportCanvas.captureStream(60);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (sound.enabled && sound.destNode && sound.destNode.stream) {
+        tracks.push(...sound.destNode.stream.getAudioTracks());
+      }
+      const combinedStream = new MediaStream(tracks);
+
+      const mimeType = pickSupportedMimeType();
+      const options = mimeType
+        ? { mimeType, videoBitsPerSecond: 12_000_000 }
+        : { videoBitsPerSecond: 12_000_000 };
+
+      recordedChunks = [];
+      try {
+        mediaRecorder = new MediaRecorder(combinedStream, options);
+      } catch (err) {
+        console.error('MediaRecorder init failed:', err);
+        alert('녹화 초기화에 실패했습니다: ' + err.message);
+        return;
+      }
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'shorts-s2-2-irrational-scan.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        isRecording = false;
+        autoRecordMode = false;
+        recStatusEl.classList.remove('recording');
+        recTimerEl.textContent = '저장 완료!';
+        btnRec.classList.remove('active');
+        btnRec.textContent = '● 녹화 시작';
+        btnAutoRec.disabled = false;
+        setTimeout(() => {
+          if (!isRecording) recTimerEl.textContent = '대기';
+        }, 3000);
+      };
+
+      mediaRecorder.start(200);
+      isRecording = true;
+      recStartWall = performance.now();
+      recStatusEl.classList.add('recording');
+      btnRec.classList.add('active');
+      btnRec.textContent = '■ 녹화 중지';
+      btnAutoRec.disabled = true;
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && isRecording && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    btnRec.addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      else startRecording(false);
+    });
+
+    btnAutoRec.addEventListener('click', () => {
+      if (!isRecording) startRecording(true);
+    });
+
+    // =========================================================================
+    // 18. MAIN 60FPS ANIMATION & COMPOSITE LOOP
+    // =========================================================================
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+
+      const prevT = currentTime;
+      if (isPlaying && !isScrubbing) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          if (autoRecordMode && isRecording) {
+            currentTime = DURATION;
+            stopRecording();
+          }
+          if (isLooping) {
+            currentTime = currentTime % DURATION;
+            sound.resetTriggers(solveIntersections(getKAtTime(currentTime)).count);
+          } else {
+            currentTime = DURATION;
+            setPlaying(false);
+          }
+        }
+      }
+
+      // 1. Update 3D Scene & Exact Solver
+      updateScene(currentTime);
+
+      // 2. Process Timeline & Distinct 0/1/2 Count-Switch Audio SFX
+      if (isPlaying && !isScrubbing) {
+        sound.processTimeline(currentTime, prevT, currentSolution.count, currentSolution.regime);
+      }
+
+      // 3. Render WebGL (Bloom with safe fallback)
+      if (useBloom && composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+
+      // 4. Render 2D HUD (Live Solver HUD, k-Bar, 3D-Projected Badges, Subtitles)
+      renderHUD(currentTime, hudCtx, hudCanvas.width, hudCanvas.height);
+
+      // 5. Composite onto 1080x1920 Export Canvas when Recording
+      if (isRecording) {
+        exportCtx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
+        exportCtx.drawImage(glCanvas, 0, 0, exportCanvas.width, exportCanvas.height);
+        renderHUD(currentTime, exportCtx, exportCanvas.width, exportCanvas.height, false);
+
+        const elapsed = (now - recStartWall) / 1000;
+        recTimerEl.textContent = autoRecordMode
+          ? `REC ${currentTime.toFixed(1)}s / 30s`
+          : `REC ${elapsed.toFixed(1)}s`;
+      }
+
+      // 6. Update Studio Controls
+      updateUIControls(currentTime);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[공통수학2] 역함수 y=x 3D 유리거울 180° 공중 플립 | 3D Shorts Studio</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-studio: #04060d;
+      --bg-panel: #0b1020;
+      --bg-card: #11182d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #00F0FF;
+      --orange: #FF6B00;
+      --violet: #A855F7;
+      --gold: #FFD700;
+      --emerald: #10B981;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #0e1630 0%, #04060d 62%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .studio-shell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    /* 9:16 Vertical Shorts Stage */
+    .stage-wrapper {
+      position: relative;
+      height: min(90vh, 860px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #060913;
+      box-shadow:
+        0 0 0 1px rgba(0, 240, 255, 0.22),
+        0 24px 80px rgba(0, 0, 0, 0.85),
+        0 0 60px rgba(0, 240, 255, 0.08);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .stage-wrapper canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #gl-canvas {
+      z-index: 1;
+    }
+
+    #hud-canvas {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* YouTube Shorts Safe Zone Overlay (Preview Only, excluded from WebM export) */
+    #safe-zone-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #safe-zone-overlay.visible {
+      opacity: 1;
+    }
+
+    .sz-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10%;
+      background: rgba(239, 68, 68, 0.14);
+      border-bottom: 1.5px dashed rgba(248, 113, 113, 0.75);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      letter-spacing: 0.04em;
+    }
+
+    .sz-right {
+      position: absolute;
+      right: 0;
+      bottom: 20%;
+      width: 16%;
+      height: 40%;
+      background: rgba(245, 158, 11, 0.14);
+      border-left: 1.5px dashed rgba(251, 191, 36, 0.75);
+      border-top: 1.5px dashed rgba(251, 191, 36, 0.75);
+      border-bottom: 1.5px dashed rgba(251, 191, 36, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 10px 0;
+    }
+
+    .sz-icon-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.8);
+      background: rgba(245, 158, 11, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .sz-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 20%;
+      background: rgba(239, 68, 68, 0.16);
+      border-top: 1.5px dashed rgba(248, 113, 113, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 10px 16px;
+      gap: 6px;
+    }
+
+    .sz-bottom-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      letter-spacing: 0.03em;
+    }
+
+    .sz-bottom-bar {
+      width: 68%;
+      height: 10px;
+      border-radius: 5px;
+      background: rgba(248, 113, 113, 0.25);
+    }
+
+    .sz-bottom-bar.short {
+      width: 44%;
+    }
+
+    .sz-safe-frame {
+      position: absolute;
+      top: 10%;
+      left: 4%;
+      right: 16%;
+      bottom: 20%;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      border-radius: 10px;
+    }
+
+    .sz-safe-tag {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(6, 78, 59, 0.55);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* External Studio Control Panel */
+    .control-panel {
+      width: 390px;
+      max-width: 100%;
+      background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .ratio-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .panel-title {
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-subtitle {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .math-pill {
+      font-family: 'JetBrains Mono', monospace;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    /* Timeline Block */
+    .timeline-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .time-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chapter-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .timecode {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .scrubber-wrap {
+      position: relative;
+      padding: 4px 0;
+    }
+
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    .chapter-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chip-btn {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .chip-btn:hover {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: rgba(0, 240, 255, 0.4);
+      color: #ffffff;
+    }
+
+    .chip-btn.active {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
+    }
+
+    /* Transport Controls */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: #17213b;
+      border-color: rgba(148, 163, 184, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+      border-color: rgba(0, 240, 255, 0.45);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 150, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #19d4ff 0%, #1a84ff 100%);
+      border-color: rgba(0, 240, 255, 0.8);
+    }
+
+    .btn-toggle.on {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.65);
+      color: #e9d5ff;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Export / Record Section */
+    .export-box {
+      background: linear-gradient(180deg, rgba(255, 107, 0, 0.08) 0%, rgba(17, 24, 45, 0.9) 100%);
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .export-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .export-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fed7aa;
+    }
+
+    .rec-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .rec-status.recording {
+      color: #fca5a5;
+    }
+
+    .rec-status.recording .rec-dot {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .export-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-rec {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-rec:hover {
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+    }
+
+    .btn-rec.active {
+      background: #991b1b;
+      border-color: #fca5a5;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-auto-rec {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      border-color: rgba(251, 146, 60, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-auto-rec:hover {
+      background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+    }
+
+    .export-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .math-facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .fact-item {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fact-k {
+      color: var(--text-dim);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .fact-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .fact-v.cyan { color: var(--cyan); }
+    .fact-v.violet { color: #d8b4fe; }
+    .fact-v.orange { color: #fdba74; }
+    .fact-v.gold { color: var(--gold); }
+
+    @media (max-width: 920px) {
+      body {
+        padding: 14px;
+      }
+      .studio-shell {
+        flex-direction: column;
+        gap: 18px;
+      }
+      .stage-wrapper {
+        height: min(76vh, 720px);
+      }
+      .control-panel {
+        width: min(100%, 440px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- 9:16 Vertical Shorts Stage (Clean Render Area) -->
+    <div class="stage-wrapper" id="stage-wrapper">
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="hud-canvas"></canvas>
+
+      <!-- YouTube Shorts Safe Zone Guide (Preview Only) -->
+      <div id="safe-zone-overlay" aria-hidden="true">
+        <div class="sz-top">TOP UI / STATUS BAR DEAD ZONE</div>
+        <div class="sz-safe-frame">
+          <div class="sz-safe-tag">SHORTS SAFE ZONE</div>
+        </div>
+        <div class="sz-right">
+          <div class="sz-icon-dot">👍</div>
+          <div class="sz-icon-dot">💬</div>
+          <div class="sz-icon-dot">↗</div>
+          <div class="sz-icon-dot">🎵</div>
+        </div>
+        <div class="sz-bottom">
+          <div class="sz-bottom-label">BOTTOM CAPTION / CHANNEL DEAD ZONE</div>
+          <div class="sz-bottom-bar"></div>
+          <div class="sz-bottom-bar short"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- External Studio Control Panel -->
+    <aside class="control-panel">
+      <div class="panel-header">
+        <div class="badge-row">
+          <span class="studio-badge">Season 2 · EP 01</span>
+          <span class="ratio-badge">9:16 · 60fps</span>
+        </div>
+        <h1 class="panel-title">[공통수학2] 역함수 y=x 3D 유리거울 180° 공중 플립</h1>
+        <p class="panel-subtitle">
+          <span class="math-pill">f(x) = ½(x+1)² - 1</span>의 3D 대칭 회전과 <span class="math-pill">y = x</span> 유리거울 교점을 30초 시네마틱 루프로 시각화합니다.
+        </p>
+      </div>
+
+      <!-- Timeline & Scrubber -->
+      <div class="timeline-box">
+        <div class="time-header">
+          <span class="chapter-label" id="chapter-label">01 · Hook — 3D 유리거울 플립</span>
+          <span class="timecode" id="timecode">00.0s / 30.0s</span>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" class="scrubber" id="scrubber" min="0" max="30" step="0.02" value="0" />
+        </div>
+        <div class="chapter-chips">
+          <button class="chip-btn active" data-seek="0">0s 훅</button>
+          <button class="chip-btn" data-seek="3">3s 좌표스왑</button>
+          <button class="chip-btn" data-seek="9">9s 180° 플립</button>
+          <button class="chip-btn" data-seek="16">16s 교점법칙</button>
+          <button class="chip-btn" data-seek="23">23s 3초 컷</button>
+          <button class="chip-btn" data-seek="28">28s 루프</button>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-play">⏸ 일시정지</button>
+        <button class="btn" id="btn-restart">↺ 처음부터</button>
+        <button class="btn btn-toggle on" id="btn-loop">🔁 루프 ON</button>
+      </div>
+
+      <!-- Audio & Safe Zone Toggles -->
+      <div class="toggle-grid">
+        <button class="btn btn-toggle" id="btn-sound">🔇 사운드 OFF</button>
+        <button class="btn btn-toggle" id="btn-safezone">📐 Safe Zone</button>
+      </div>
+
+      <!-- Mathematical Coordinates Reference -->
+      <div class="math-facts">
+        <div class="fact-item">
+          <span class="fact-k">원함수 (x ∈ [-1, 2.2])</span>
+          <span class="fact-v cyan">f(x) = ½(x+1)² - 1</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-k">역함수 (x ∈ [-1, 4.12])</span>
+          <span class="fact-v orange">f⁻¹(x) = √(2x+2) - 1</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-k">대칭 샘플 (90° 수직)</span>
+          <span class="fact-v violet">(0.2, -0.28) ↔ (-0.28, 0.2)</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-k">y = x 위의 교점</span>
+          <span class="fact-v gold">(-1, -1) · (1, 1)</span>
+        </div>
+      </div>
+
+      <!-- One-Click WebM Export -->
+      <div class="export-box">
+        <div class="export-head">
+          <span class="export-title">🎬 WebM 영상 내보내기 (1080×1920)</span>
+          <span class="rec-status" id="rec-status">
+            <span class="rec-dot"></span>
+            <span id="rec-timer">대기</span>
+          </span>
+        </div>
+        <div class="export-btns">
+          <button class="btn btn-rec" id="btn-rec">● 녹화 시작</button>
+          <button class="btn btn-auto-rec" id="btn-auto-rec">⚡ 30초 자동녹화</button>
+        </div>
+        <p class="export-note">
+          3D WebGL 장면 + 한글 키네틱 자막 + 수학 배지를 실시간 합성해 <strong>shorts-s2-1-inverse-flip.webm</strong>으로 저장합니다. (Safe Zone 가이드는 제외됨)
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+    import { EffectComposer } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. CONSTANTS & EXACT MATHEMATICAL DEFINITIONS
+    // =========================================================================
+    const DURATION = 30.0;
+    const INV_SQRT2 = Math.SQRT1_2; // 1 / sqrt(2) ≈ 0.7071067811865476
+    const MIRROR_AXIS = new THREE.Vector3(INV_SQRT2, INV_SQRT2, 0);
+
+    // Original strictly increasing curve: f(x) = 0.5 * (x + 1)^2 - 1 for x in [-1, 2.2]
+    const f = (x) => 0.5 * (x + 1) * (x + 1) - 1;
+    // Exact inverse curve: f^-1(x) = sqrt(2 * (x + 1)) - 1 for x in [-1, 4.12]
+    const fInv = (x) => Math.sqrt(Math.max(0, 2 * (x + 1))) - 1;
+
+    // Sample reflection pair: (a, b) = (0.2, -0.28) on f(x) and (b, a) = (-0.28, 0.2) on f^-1(x)
+    const SAMPLE_A = 0.2;
+    const SAMPLE_B = f(SAMPLE_A); // -0.28 exact
+    const P_ORIG = new THREE.Vector3(SAMPLE_A, SAMPLE_B, 0);
+    const P_INV = new THREE.Vector3(SAMPLE_B, SAMPLE_A, 0);
+    const P_MID = new THREE.Vector3((SAMPLE_A + SAMPLE_B) * 0.5, (SAMPLE_A + SAMPLE_B) * 0.5, 0); // (-0.04, -0.04, 0)
+
+    // Exact intersections on y = x: (-1, -1) and (1, 1)
+    const INTERSECT_1 = new THREE.Vector3(-1, -1, 0);
+    const INTERSECT_2 = new THREE.Vector3(1, 1, 0);
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const easeInOutCubic = (t) => {
+      const c = clamp01(t);
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    };
+    const easeOutBack = (t) => {
+      const c = clamp01(t);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    };
+    const windowFade = (t, start, end, fadeIn = 0.35, fadeOut = 0.35) => {
+      if (t < start || t > end) return 0;
+      const a = smoothstep(start, start + fadeIn, t);
+      const b = 1 - smoothstep(end - fadeOut, end, t);
+      return a * b;
+    };
+
+    // =========================================================================
+    // 2. DOM ELEMENTS & CANVAS SETUP
+    // =========================================================================
+    const stageEl = document.getElementById('stage-wrapper');
+    const glCanvas = document.getElementById('gl-canvas');
+    const hudCanvas = document.getElementById('hud-canvas');
+    const hudCtx = hudCanvas.getContext('2d');
+    const safeZoneEl = document.getElementById('safe-zone-overlay');
+
+    const btnPlay = document.getElementById('btn-play');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnLoop = document.getElementById('btn-loop');
+    const btnSound = document.getElementById('btn-sound');
+    const btnSafezone = document.getElementById('btn-safezone');
+    const btnRec = document.getElementById('btn-rec');
+    const btnAutoRec = document.getElementById('btn-auto-rec');
+    const scrubber = document.getElementById('scrubber');
+    const timecodeEl = document.getElementById('timecode');
+    const chapterLabelEl = document.getElementById('chapter-label');
+    const recStatusEl = document.getElementById('rec-status');
+    const recTimerEl = document.getElementById('rec-timer');
+    const chipBtns = Array.from(document.querySelectorAll('.chip-btn'));
+
+    // Offscreen Full-HD 9:16 composite canvas for clean WebM export
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = 1080;
+    exportCanvas.height = 1920;
+    const exportCtx = exportCanvas.getContext('2d');
+
+    // =========================================================================
+    // 3. PROCEDURAL WEB AUDIO API SOUND ENGINE
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.destNode = null;
+        this.enabled = false;
+        this.triggered = new Set();
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.38;
+        this.masterGain.connect(this.ctx.destination);
+
+        if (this.ctx.createMediaStreamDestination) {
+          this.destNode = this.ctx.createMediaStreamDestination();
+          this.masterGain.connect(this.destNode);
+        }
+      }
+
+      setEnabled(on) {
+        this.enabled = on;
+        if (on) {
+          this.init();
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          this.glassSnap(987.77, 0.14);
+        }
+      }
+
+      resetTriggers() {
+        this.triggered.clear();
+      }
+
+      whoosh(duration = 0.75, peakFreq = 1050) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.6;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 2.4;
+        filter.frequency.setValueAtTime(160, now);
+        filter.frequency.exponentialRampToValueAtTime(peakFreq, now + duration * 0.45);
+        filter.frequency.exponentialRampToValueAtTime(180, now + duration);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + duration * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start(now);
+        noise.stop(now + duration);
+      }
+
+      glassSnap(freq = 1046.5, vol = 0.22) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.08);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2.0, now);
+
+        const g2 = this.ctx.createGain();
+        g2.gain.value = 0.24;
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
+
+        osc.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.4);
+        osc2.stop(now + 0.4);
+      }
+
+      chime(notes = [523.25, 659.25, 783.99, 1046.5], vol = 0.14) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const start = now + idx * 0.055;
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.0008, start);
+          gain.gain.linearRampToValueAtTime(vol, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0006, start + 1.15);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(start);
+          osc.stop(start + 1.2);
+        });
+      }
+
+      processTimeline(t, prevT) {
+        if (!this.enabled) return;
+        const cues = [
+          { id: 'hook_whoosh', time: 0.45, fn: () => this.whoosh(0.8, 1200) },
+          { id: 'hook_land', time: 1.85, fn: () => this.glassSnap(1174.66, 0.24) },
+          { id: 'swap_p', time: 3.3, fn: () => this.glassSnap(659.25, 0.22) },
+          { id: 'swap_laser', time: 4.1, fn: () => this.whoosh(0.55, 880) },
+          { id: 'swap_q', time: 4.85, fn: () => this.glassSnap(987.77, 0.24) },
+          { id: 'flip_launch', time: 10.1, fn: () => this.whoosh(1.25, 1350) },
+          { id: 'flip_mid', time: 12.1, fn: () => this.chime([587.33, 739.99, 880], 0.11) },
+          { id: 'flip_lock', time: 14.15, fn: () => this.glassSnap(1318.51, 0.26) },
+          { id: 'int_1', time: 16.4, fn: () => this.glassSnap(880, 0.24) },
+          { id: 'int_2', time: 16.9, fn: () => this.glassSnap(1174.66, 0.25) },
+          { id: 'int_chime', time: 17.5, fn: () => this.chime([523.25, 659.25, 783.99, 1046.5], 0.14) },
+          { id: 'finale_burst', time: 23.2, fn: () => this.chime([523.25, 783.99, 1046.5, 1318.5], 0.16) },
+          { id: 'loop_reset', time: 28.2, fn: () => this.whoosh(0.65, 620) },
+        ];
+
+        for (const cue of cues) {
+          if (!this.triggered.has(cue.id) && prevT <= cue.time && t >= cue.time) {
+            this.triggered.add(cue.id);
+            cue.fn();
+          }
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 4. THREE.JS SCENE, CAMERA, RENDERER & BLOOM POST-PROCESSING
+    // =========================================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060913);
+    scene.fog = new THREE.FogExp2(0x060913, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(44, 9 / 16, 0.1, 120);
+    camera.position.set(5.4, -3.2, 8.8);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    let composer = null;
+    let bloomPass = null;
+    let useBloom = true;
+    try {
+      composer = new EffectComposer(renderer);
+      const renderPass = new RenderPass(scene, camera);
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(540, 960), 0.72, 0.46, 0.22);
+      const outputPass = new OutputPass();
+      composer.addPass(renderPass);
+      composer.addPass(bloomPass);
+      composer.addPass(outputPass);
+    } catch (err) {
+      console.warn('Bloom post-processing fallback active:', err);
+      useBloom = false;
+    }
+
+    // Studio Lighting
+    const ambientLight = new THREE.AmbientLight(0x8ba3d4, 0.7);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x1e1b4b, 0.85);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    keyLight.position.set(5, 8, 9);
+    scene.add(keyLight);
+
+    const cyanPoint = new THREE.PointLight(0x00f0ff, 2.4, 22);
+    cyanPoint.position.set(1.2, 2.6, 3.5);
+    scene.add(cyanPoint);
+
+    const orangePoint = new THREE.PointLight(0xff6b00, 2.1, 20);
+    orangePoint.position.set(2.8, 1.2, 3.2);
+    scene.add(orangePoint);
+
+    const goldPoint = new THREE.PointLight(0xffd700, 2.0, 18);
+    goldPoint.position.set(0.5, 0.5, 2.6);
+    scene.add(goldPoint);
+
+    // =========================================================================
+    // 5. COSMIC COORDINATE GRID, AXES & FLOATING PARTICLES
+    // =========================================================================
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // Subtle XY Backdrop Grid centered on (1, 1, -0.14) with 1-unit cells
+    const xyGrid = new THREE.GridHelper(14, 14, 0x1e3a5f, 0x0f1c33);
+    xyGrid.rotation.x = Math.PI / 2;
+    xyGrid.position.set(1, 1, -0.14);
+    xyGrid.material.transparent = true;
+    xyGrid.material.opacity = 0.34;
+    worldGroup.add(xyGrid);
+
+    // Deep Cosmic Floor Grid for 3D perspective depth
+    const floorGrid = new THREE.GridHelper(28, 28, 0x1d4ed8, 0x0b152b);
+    floorGrid.position.set(1.2, -3.3, 0);
+    floorGrid.material.transparent = true;
+    floorGrid.material.opacity = 0.25;
+    worldGroup.add(floorGrid);
+
+    const makeAxisLine = (p1, p2, color, opacity = 0.65) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+      return new THREE.Line(geo, mat);
+    };
+
+    const xAxisBase = makeAxisLine(new THREE.Vector3(-2.4, 0, 0), new THREE.Vector3(4.8, 0, 0), 0x64748b, 0.72);
+    const yAxisBase = makeAxisLine(new THREE.Vector3(0, -2.4, 0), new THREE.Vector3(0, 4.8, 0), 0x64748b, 0.72);
+    worldGroup.add(xAxisBase, yAxisBase);
+
+    // Tick marks at integer coordinates along X and Y axes
+    [-1, 1, 2, 3, 4].forEach((val) => {
+      const col = Math.abs(val) === 1 ? 0xffd700 : 0x475569;
+      worldGroup.add(makeAxisLine(new THREE.Vector3(val, -0.09, 0.01), new THREE.Vector3(val, 0.09, 0.01), col, 0.8));
+      worldGroup.add(makeAxisLine(new THREE.Vector3(-0.09, val, 0.01), new THREE.Vector3(0.09, val, 0.01), col, 0.8));
+    });
+
+    // Floating Cosmic Particle Depth Field
+    const createGlowParticleTexture = () => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.28, 'rgba(255,255,255,0.65)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    };
+
+    const particleCount = 520;
+    const pPositions = new Float32Array(particleCount * 3);
+    const pColors = new Float32Array(particleCount * 3);
+    const pPalette = [
+      new THREE.Color(0x00f0ff),
+      new THREE.Color(0xff6b00),
+      new THREE.Color(0xffd700),
+      new THREE.Color(0xa855f7),
+    ];
+    for (let i = 0; i < particleCount; i++) {
+      pPositions[i * 3 + 0] = (Math.random() - 0.4) * 20;
+      pPositions[i * 3 + 1] = (Math.random() - 0.4) * 18;
+      pPositions[i * 3 + 2] = (Math.random() - 0.5) * 14 - 2.0;
+      const col = pPalette[i % pPalette.length];
+      pColors[i * 3 + 0] = col.r;
+      pColors[i * 3 + 1] = col.g;
+      pColors[i * 3 + 2] = col.b;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.14,
+      map: createGlowParticleTexture(),
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    // =========================================================================
+    // 6. TRANSLUCENT 3D GLASS MIRROR WALL ALONG y = x
+    // =========================================================================
+    const mirrorGroup = new THREE.Group();
+    // Diagonal span u in [-1.85, 4.55] -> midpoint (1.35, 1.35, 0), length 6.4 * sqrt(2)
+    const MIRROR_MID = 1.35;
+    const MIRROR_LEN = 6.4 * Math.SQRT2;
+    const MIRROR_DEPTH = 2.4;
+
+    mirrorGroup.position.set(MIRROR_MID, MIRROR_MID, 0);
+    mirrorGroup.rotation.z = Math.PI / 4;
+    worldGroup.add(mirrorGroup);
+
+    const glassWallGeo = new THREE.BoxGeometry(MIRROR_LEN, 0.038, MIRROR_DEPTH);
+    const glassWallMat = new THREE.MeshPhysicalMaterial({
+      color: 0x7dd3fc,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.22,
+      roughness: 0.06,
+      metalness: 0.12,
+      transmission: 0.48,
+      ior: 1.5,
+      reflectivity: 0.95,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    });
+    const glassWall = new THREE.Mesh(glassWallGeo, glassWallMat);
+    mirrorGroup.add(glassWall);
+
+    const glassEdgesGeo = new THREE.EdgesGeometry(glassWallGeo);
+    const glassEdgesMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.72,
+    });
+    const glassEdges = new THREE.LineSegments(glassEdgesGeo, glassEdgesMat);
+    mirrorGroup.add(glassEdges);
+
+    // Depth ribs along Z inside the glass mirror wall so 3D depth reads instantly
+    for (let rz = -0.8; rz <= 0.81; rz += 0.4) {
+      if (Math.abs(rz) < 0.01) continue;
+      const rib = makeAxisLine(
+        new THREE.Vector3(-MIRROR_LEN / 2, 0, rz),
+        new THREE.Vector3(MIRROR_LEN / 2, 0, rz),
+        0x38bdf8,
+        0.22
+      );
+      mirrorGroup.add(rib);
+    }
+
+    // Core glowing y = x mirror axis rod (at z = 0)
+    const mirrorRodGeo = new THREE.CylinderGeometry(0.022, 0.022, MIRROR_LEN, 16);
+    mirrorRodGeo.rotateZ(Math.PI / 2);
+    const mirrorRodMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 1.6,
+      roughness: 0.15,
+    });
+    const mirrorRod = new THREE.Mesh(mirrorRodGeo, mirrorRodMat);
+    mirrorGroup.add(mirrorRod);
+
+    // =========================================================================
+    // 7. HERO CURVES: f(x) = 0.5(x+1)^2 - 1 AND f^-1(x) = sqrt(2(x+1)) - 1
+    // =========================================================================
+    const SAMPLES = 180;
+    const origPoints = [];
+    for (let i = 0; i <= SAMPLES; i++) {
+      const x = lerp(-1.0, 2.2, i / SAMPLES);
+      origPoints.push(new THREE.Vector3(x, f(x), 0));
+    }
+    const origSpline = new THREE.CatmullRomCurve3(origPoints);
+
+    // Dense quadratic parameterization near x = -1 for exact smooth vertical tangent at (-1, -1)
+    const invPoints = [];
+    for (let i = 0; i <= SAMPLES; i++) {
+      const s = i / SAMPLES;
+      const x = -1.0 + 5.12 * s * s; // x in [-1, 4.12], fInv(x) = 3.2*s - 1
+      invPoints.push(new THREE.Vector3(x, fInv(x), 0));
+    }
+    const invSpline = new THREE.CatmullRomCurve3(invPoints);
+
+    // Original f(x) Cyan Neon Tube + Sheath
+    const origCoreGeo = new THREE.TubeGeometry(origSpline, 220, 0.048, 16, false);
+    const origCoreMat = new THREE.MeshStandardMaterial({
+      color: 0x00f0ff,
+      emissive: 0x00f0ff,
+      emissiveIntensity: 2.1,
+      roughness: 0.15,
+      metalness: 0.2,
+    });
+    const origCoreTube = new THREE.Mesh(origCoreGeo, origCoreMat);
+    worldGroup.add(origCoreTube);
+
+    const origSheathGeo = new THREE.TubeGeometry(origSpline, 220, 0.098, 16, false);
+    const origSheathMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const origSheathTube = new THREE.Mesh(origSheathGeo, origSheathMat);
+    worldGroup.add(origSheathTube);
+
+    // Inverse f^-1(x) Electric Orange/Gold Neon Tube + Sheath
+    const invCoreGeo = new THREE.TubeGeometry(invSpline, 220, 0.048, 16, false);
+    const invCoreMat = new THREE.MeshStandardMaterial({
+      color: 0xff8a00,
+      emissive: 0xff6b00,
+      emissiveIntensity: 2.1,
+      roughness: 0.15,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 1.0,
+    });
+    const invCoreTube = new THREE.Mesh(invCoreGeo, invCoreMat);
+    worldGroup.add(invCoreTube);
+
+    const invSheathGeo = new THREE.TubeGeometry(invSpline, 220, 0.098, 16, false);
+    const invSheathMat = new THREE.MeshBasicMaterial({
+      color: 0xffd700,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const invSheathTube = new THREE.Mesh(invSheathGeo, invSheathMat);
+    worldGroup.add(invSheathTube);
+
+    // Traveling energy orbs along f(x) and f^-1(x)
+    const makeTravelerOrb = (haloColor) => {
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.088, 22, 22),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.17, 18, 18),
+        new THREE.MeshBasicMaterial({
+          color: haloColor,
+          transparent: true,
+          opacity: 0.45,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      orb.add(halo);
+      return orb;
+    };
+
+    const origOrb = makeTravelerOrb(0x00f0ff);
+    const invOrb = makeTravelerOrb(0xffb300);
+    worldGroup.add(origOrb, invOrb);
+
+    // =========================================================================
+    // 8. TRUE 180° 3D SPATIAL FLIP GROUP AROUND UNIT AXIS (1/√2, 1/√2, 0)
+    // =========================================================================
+    const flipGroup = new THREE.Group();
+    worldGroup.add(flipGroup);
+
+    const flipCoreMat = new THREE.MeshStandardMaterial({
+      color: 0x00f0ff,
+      emissive: 0x00f0ff,
+      emissiveIntensity: 2.5,
+      roughness: 0.12,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const flipCoreMesh = new THREE.Mesh(origCoreGeo, flipCoreMat);
+    flipGroup.add(flipCoreMesh);
+
+    const flipSheathMat = new THREE.MeshBasicMaterial({
+      color: 0xc084fc,
+      transparent: true,
+      opacity: 0.32,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const flipSheathMesh = new THREE.Mesh(origSheathGeo, flipSheathMat);
+    flipGroup.add(flipSheathMesh);
+
+    // Lagged ghost afterimage trails during the 3D spatial flip
+    const flipGhosts = [];
+    for (let g = 0; g < 4; g++) {
+      const gGroup = new THREE.Group();
+      const gMat = new THREE.MeshBasicMaterial({
+        color: g % 2 === 0 ? 0x00f0ff : 0xff9f43,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const gMesh = new THREE.Mesh(origCoreGeo, gMat);
+      gGroup.add(gMesh);
+      worldGroup.add(gGroup);
+      flipGhosts.push({ group: gGroup, mat: gMat });
+    }
+
+    // =========================================================================
+    // 9. COORDINATE SWAP (a, b) <-> (b, a) & PERPENDICULAR SYMMETRY LASER
+    // =========================================================================
+    const makeRing = (radius, tube, color, opacity = 0.85) => {
+      return new THREE.Mesh(
+        new THREE.TorusGeometry(radius, tube, 16, 64),
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+    };
+
+    const makeNode = (pos, colorHex, radius = 0.115) => {
+      const g = new THREE.Group();
+      g.position.copy(pos);
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 28, 28),
+        new THREE.MeshStandardMaterial({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: 2.5,
+          roughness: 0.12,
+        })
+      );
+      const halo = makeRing(radius * 1.95, 0.014, colorHex, 0.85);
+      const shock = makeRing(radius * 2.4, 0.01, colorHex, 0.65);
+      g.add(sphere, halo, shock);
+      g.userData = { halo, shock };
+      return g;
+    };
+
+    const sampleOrigNode = makeNode(P_ORIG, 0x00f0ff, 0.088);
+    const sampleInvNode = makeNode(P_INV, 0xff8a00, 0.088);
+    const sampleMidNode = makeNode(P_MID, 0x10b981, 0.062);
+    worldGroup.add(sampleOrigNode, sampleInvNode, sampleMidNode);
+
+    // Perpendicular symmetry laser from P_ORIG (0.2, -0.28) to P_INV (-0.28, 0.2)
+    const swapDist = P_ORIG.distanceTo(P_INV); // 0.48 * sqrt(2) ≈ 0.6788
+    const swapLaserGeo = new THREE.CylinderGeometry(0.017, 0.017, swapDist, 14);
+    swapLaserGeo.translate(0, swapDist / 2, 0); // anchored at bottom for clean extrusion from P_ORIG -> P_INV
+    const swapLaserMat = new THREE.MeshBasicMaterial({
+      color: 0xc084fc,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const swapLaser = new THREE.Mesh(swapLaserGeo, swapLaserMat);
+    swapLaser.position.copy(P_ORIG);
+    // Direction from P_ORIG to P_INV is (-1/sqrt(2), +1/sqrt(2), 0), which is +45 deg from +Y
+    swapLaser.rotation.z = Math.PI / 4;
+    worldGroup.add(swapLaser);
+
+    // Exact 90° right-angle corner marker at P_MID on y = x
+    const raSize = 0.11;
+    const uDiag = new THREE.Vector3(INV_SQRT2, INV_SQRT2, 0).multiplyScalar(raSize);
+    const uPerp = new THREE.Vector3(-INV_SQRT2, INV_SQRT2, 0).multiplyScalar(raSize);
+    const raCorner1 = P_MID.clone().add(uDiag);
+    const raCorner2 = P_MID.clone().add(uDiag).add(uPerp);
+    const raCorner3 = P_MID.clone().add(uPerp);
+    const rightAngleGeo = new THREE.BufferGeometry().setFromPoints([
+      raCorner1.setZ(0.02),
+      raCorner2.setZ(0.02),
+      raCorner3.setZ(0.02),
+    ]);
+    const rightAngleMat = new THREE.LineBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0,
+    });
+    const rightAngleMarker = new THREE.Line(rightAngleGeo, rightAngleMat);
+    worldGroup.add(rightAngleMarker);
+
+    // =========================================================================
+    // 10. EXACT INTERSECTIONS (-1, -1) & (1, 1) ON y = x
+    // =========================================================================
+    const intersectNode1 = makeNode(INTERSECT_1, 0xffd700, 0.13);
+    const intersectNode2 = makeNode(INTERSECT_2, 0xffd700, 0.13);
+    worldGroup.add(intersectNode1, intersectNode2);
+
+    // =========================================================================
+    // 11. 30-SECOND CAMERA CHOREOGRAPHY (SEAMLESS LOOP: t=0 === t=30)
+    // =========================================================================
+    const cameraKeyframes = [
+      { t: 0.0,  pos: [5.4, -3.2, 8.8],  look: [1.1, 1.0, 0.0] },   // Hook low-angle sweep
+      { t: 2.7,  pos: [1.7, 0.7, 12.6],  look: [1.35, 1.15, 0.0] }, // Hook full reveal
+      { t: 3.4,  pos: [0.55, -0.35, 6.0], look: [-0.04, -0.04, 0.0] }, // Close-up on (a,b) <-> (b,a)
+      { t: 8.6,  pos: [-0.6, 0.6, 6.2],  look: [-0.04, -0.04, 0.0] },
+      { t: 10.0, pos: [8.4, -2.4, 10.4], look: [1.25, 1.25, 0.0] }, // 3D perspective for 180° flip
+      { t: 13.0, pos: [6.8, 3.8, 10.6],  look: [1.3, 1.2, 0.0] },
+      { t: 15.8, pos: [3.2, 4.6, 11.2],  look: [1.0, 1.0, 0.0] },
+      { t: 16.8, pos: [-2.6, 3.6, 10.8], look: [0.45, 0.45, 0.0] }, // Intersection Law across y=x
+      { t: 22.4, pos: [2.8, 3.4, 11.4],  look: [0.65, 0.65, 0.0] },
+      { t: 23.6, pos: [1.55, 1.05, 14.2], look: [1.55, 1.05, 0.0] }, // Finale symmetrical hero frame
+      { t: 27.6, pos: [2.8, -0.35, 13.4], look: [1.5, 1.05, 0.0] },
+      { t: 30.0, pos: [5.4, -3.2, 8.8],  look: [1.1, 1.0, 0.0] },   // Seamless loop reset
+    ];
+
+    const camPosVec = new THREE.Vector3();
+    const camLookVec = new THREE.Vector3();
+
+    function updateCamera(t) {
+      let i = 0;
+      while (i < cameraKeyframes.length - 2 && t > cameraKeyframes[i + 1].t) {
+        i++;
+      }
+      const k0 = cameraKeyframes[i];
+      const k1 = cameraKeyframes[i + 1];
+      const localT = easeInOutCubic((t - k0.t) / (k1.t - k0.t));
+
+      camPosVec.set(
+        lerp(k0.pos[0], k1.pos[0], localT),
+        lerp(k0.pos[1], k1.pos[1], localT),
+        lerp(k0.pos[2], k1.pos[2], localT)
+      );
+      camLookVec.set(
+        lerp(k0.look[0], k1.look[0], localT),
+        lerp(k0.look[1], k1.look[1], localT),
+        lerp(k0.look[2], k1.look[2], localT)
+      );
+
+      // Periodic 30s floating breath for seamless loop
+      const phase = (t / DURATION) * Math.PI * 2;
+      camPosVec.x += Math.sin(phase * 2) * 0.08;
+      camPosVec.y += Math.cos(phase * 3) * 0.06;
+
+      camera.position.copy(camPosVec);
+      camera.lookAt(camLookVec);
+    }
+
+    // =========================================================================
+    // 12. SCENE TIMELINE ANIMATION UPDATE (t=0.0s === t=30.0s)
+    // =========================================================================
+    const tmpColorCyan = new THREE.Color(0x00f0ff);
+    const tmpColorOrange = new THREE.Color(0xff7b00);
+    const tmpColorGold = new THREE.Color(0xffd700);
+    const tmpColorMix = new THREE.Color();
+
+    function updateScene(t) {
+      updateCamera(t);
+
+      const loopAngle = (t / DURATION) * Math.PI * 2;
+      particles.rotation.y = Math.sin(loopAngle) * 0.16;
+      particles.rotation.x = Math.cos(loopAngle) * 0.08;
+
+      // Seamless integer-cycle pulse
+      const pulse = 1.9 + Math.sin(loopAngle * 16) * 0.25;
+      const hookFlash = windowFade(t, 1.5, 2.9, 0.25, 0.5) * 0.8;
+      const intFlash = windowFade(t, 16.2, 22.8, 0.4, 0.6) * 0.65;
+      const finaleFlash = windowFade(t, 23.0, 27.9, 0.4, 0.8) * 0.8;
+
+      origCoreMat.emissiveIntensity = pulse + hookFlash * 0.6 + finaleFlash * 0.65;
+      invCoreMat.emissiveIntensity = pulse + hookFlash + finaleFlash * 0.75;
+
+      // Mirror glass wall highlight when intersections or flip happen
+      const mirrorBoost = Math.max(
+        windowFade(t, 0.4, 2.8, 0.3, 0.4) * 0.5,
+        windowFade(t, 9.6, 15.6, 0.5, 0.6) * 0.7,
+        windowFade(t, 16.2, 27.8, 0.4, 0.7) * 0.9
+      );
+      glassWallMat.opacity = 0.20 + mirrorBoost * 0.12;
+      glassWallMat.emissiveIntensity = 0.2 + mirrorBoost * 0.42;
+      mirrorRodMat.emissiveIntensity = 1.4 + mirrorBoost * 1.4;
+
+      if (bloomPass) {
+        bloomPass.strength = 0.68 + hookFlash * 0.18 + intFlash * 0.2 + finaleFlash * 0.24;
+      }
+
+      // Traveling energy orbs (integer cycles over 30s for seamless loop)
+      const orbU1 = (t * (4 / DURATION)) % 1;
+      origOrb.position.copy(origSpline.getPointAt(orbU1));
+
+      // --- Inverse curve visibility (appears via Hook flip at 1.6s, fades out cleanly by 29.5s) ---
+      const invVis = windowFade(t, 1.45, 29.4, 0.45, 0.9);
+      invCoreTube.visible = invVis > 0.01;
+      invSheathTube.visible = invVis > 0.01;
+      invOrb.visible = invVis > 0.15;
+      invCoreMat.opacity = invVis;
+      invSheathMat.opacity = 0.22 * invVis;
+      if (invOrb.visible) {
+        const orbU2 = (t * (4 / DURATION) + 0.5) % 1;
+        invOrb.position.copy(invSpline.getPointAt(orbU2));
+      }
+
+      // --- 180° 3D Mirror Flip around unit axis (1/√2, 1/√2, 0) ---
+      // Active in two dramatic beats: fast Hook flip (0.45-1.95s) and Hero 3D Flip (10.0-14.4s)
+      let flipActive = false;
+      let flipFrac = 0;
+      let flipAlpha = 1;
+
+      if (t >= 0.45 && t <= 2.05) {
+        flipActive = true;
+        flipFrac = easeInOutCubic((t - 0.45) / 1.4);
+        flipAlpha = windowFade(t, 0.45, 2.05, 0.12, 0.2);
+      } else if (t >= 10.0 && t <= 14.6) {
+        flipActive = true;
+        flipFrac = easeInOutCubic((t - 10.0) / 4.1);
+        flipAlpha = windowFade(t, 10.0, 14.6, 0.22, 0.4);
+      }
+
+      flipGroup.visible = flipActive && flipAlpha > 0.01;
+      if (flipGroup.visible) {
+        const angle = flipFrac * Math.PI; // 0 -> 180 deg around (1/√2, 1/√2, 0)
+        flipGroup.quaternion.identity();
+        flipGroup.rotateOnAxis(MIRROR_AXIS, angle);
+
+        tmpColorMix.copy(tmpColorCyan).lerp(tmpColorOrange, flipFrac);
+        flipCoreMat.color.copy(tmpColorMix);
+        flipCoreMat.emissive.copy(tmpColorMix);
+        flipCoreMat.opacity = flipAlpha;
+        flipSheathMat.opacity = 0.34 * flipAlpha;
+
+        // Lagged ribbon ghost trails
+        flipGhosts.forEach((gh, idx) => {
+          const lagFrac = clamp01(flipFrac - (idx + 1) * 0.055);
+          const lagAngle = lagFrac * Math.PI;
+          gh.group.visible = flipFrac > 0.04 && flipFrac < 0.99;
+          gh.group.quaternion.identity();
+          gh.group.rotateOnAxis(MIRROR_AXIS, lagAngle);
+          gh.mat.opacity = flipAlpha * (0.24 - idx * 0.05) * Math.sin(flipFrac * Math.PI);
+        });
+      } else {
+        flipGhosts.forEach((gh) => { gh.group.visible = false; });
+      }
+
+      // --- 3–9s (+ Finale): Sample pair (0.2, -0.28) <-> (-0.28, 0.2) & 90° Laser ---
+      const swapVis = Math.max(
+        windowFade(t, 3.1, 9.2, 0.35, 0.55),
+        windowFade(t, 23.2, 28.4, 0.45, 0.75) * 0.85
+      );
+      const laserGrow = t >= 23.0 ? 1.0 : easeOutCubic(clamp01((t - 4.0) / 0.95));
+      const pNodeA = t >= 23.0 ? swapVis : windowFade(t, 3.1, 9.2, 0.3, 0.55);
+      const qNodeA = t >= 23.0 ? swapVis : windowFade(t, 4.75, 9.2, 0.3, 0.55);
+
+      sampleOrigNode.visible = pNodeA > 0.01;
+      sampleOrigNode.scale.setScalar(Math.max(0.001, easeOutBack(clamp01(pNodeA))));
+      sampleOrigNode.userData.halo.rotation.z = loopAngle * 6;
+
+      sampleInvNode.visible = qNodeA > 0.01;
+      sampleInvNode.scale.setScalar(Math.max(0.001, easeOutBack(clamp01(qNodeA))));
+      sampleInvNode.userData.halo.rotation.z = -loopAngle * 6;
+
+      const midVis = swapVis * clamp01((laserGrow - 0.35) * 2.5);
+      sampleMidNode.visible = midVis > 0.01;
+      sampleMidNode.scale.setScalar(Math.max(0.001, midVis));
+
+      swapLaser.visible = swapVis > 0.01 && laserGrow > 0.01;
+      swapLaser.scale.set(1, Math.max(0.001, laserGrow), 1);
+      swapLaserMat.opacity = swapVis * 0.78;
+      rightAngleMat.opacity = midVis * 0.95;
+
+      // --- Intersection Nodes (-1, -1) & (1, 1) on y = x ---
+      const intVis = Math.max(
+        windowFade(t, 1.8, 2.85, 0.22, 0.35) * 0.85,
+        windowFade(t, 16.1, 28.9, 0.4, 0.85)
+      );
+      const intBoost = Math.max(
+        windowFade(t, 16.3, 22.8, 0.4, 0.5),
+        windowFade(t, 23.2, 27.9, 0.4, 0.7)
+      );
+
+      [intersectNode1, intersectNode2].forEach((node, idx) => {
+        node.visible = intVis > 0.01;
+        const s = easeOutBack(clamp01(intVis)) * (1 + intBoost * 0.18);
+        node.scale.setScalar(Math.max(0.001, s));
+        node.userData.halo.rotation.z = loopAngle * (idx === 0 ? 8 : -8);
+        // Periodic shockwave expansion
+        const wave = ((t * 0.9 + idx * 0.45) % 1);
+        node.userData.shock.scale.setScalar(1.0 + wave * 1.65);
+        node.userData.shock.material.opacity = (1 - wave) * (0.35 + intBoost * 0.55) * intVis;
+      });
+    }
+
+    // =========================================================================
+    // 13. 2D HUD OVERLAY CANVAS (SUBTITLES, 3D CALLOUTS & FORMULA CARDS)
+    // =========================================================================
+    const tempProj = new THREE.Vector3();
+    function projectToHUD(worldVec, w, h) {
+      tempProj.copy(worldVec).project(camera);
+      return {
+        x: (tempProj.x * 0.5 + 0.5) * w,
+        y: (-tempProj.y * 0.5 + 0.5) * h,
+        visible: tempProj.z < 1.0,
+      };
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawFloatingBadge(ctx, pos, text, accentColor, alpha, w, scale = 1.0) {
+      if (alpha <= 0.01 || !pos.visible) return;
+      ctx.save();
+      ctx.globalAlpha = clamp01(alpha);
+      const fontSize = Math.round(w * 0.034 * scale);
+      ctx.font = `800 ${fontSize}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      const metrics = ctx.measureText(text);
+      const padX = fontSize * 0.62;
+      const padY = fontSize * 0.35;
+      const bw = metrics.width + padX * 2;
+      const bh = fontSize + padY * 2;
+      const bx = pos.x - bw / 2;
+      const by = pos.y - bh / 2;
+
+      ctx.shadowColor = accentColor;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = 'rgba(6, 10, 24, 0.86)';
+      drawRoundedRect(ctx, bx, by, bw, bh, bh * 0.45);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = Math.max(1.5, w * 0.003);
+      ctx.strokeStyle = accentColor;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, pos.x, pos.y + 1);
+      ctx.restore();
+    }
+
+    // Subtitles script (Korean, Shorts-safe positioning at y = 72.5%)
+    const subtitles = [
+      { start: 0.15, end: 2.85, top: '역함수 교점? 식 바꾸지 말고', main: '3D 거울로 뒤집으세요!', accent: '#00F0FF' },
+      { start: 3.15, end: 5.95, top: 'y = x 대칭의 절대 원리', main: '(a, b) ↔ (b, a) 좌표 스왑!', accent: '#C084FC' },
+      { start: 6.05, end: 8.85, top: '유리거울과 90° 수직 이등분', main: '(0.2, -0.28) ↔ (-0.28, 0.2)', accent: '#10B981' },
+      { start: 9.15, end: 12.25, top: '단위축 (1/√2, 1/√2, 0) 회전', main: '180° 3D 공중 플립!', accent: '#00F0FF' },
+      { start: 12.35, end: 15.85, top: '+Z 공간을 날아 그대로 착지', main: 'f(x) → f⁻¹(x) 완벽 일치!', accent: '#FF6B00' },
+      { start: 16.1, end: 19.4, top: '증가함수 역함수 교점 법칙', main: 'f(x) = f⁻¹(x) ⇔ f(x) = x', accent: '#FFD700' },
+      { start: 19.55, end: 22.85, top: '½(x+1)² - 1 = x 풀면 끝!', main: '교점 (-1, -1), (1, 1) 바로 컷!', accent: '#FFD700' },
+      { start: 23.1, end: 27.9, top: '공통수학2 역함수 킬러 공식', main: '역함수 교점 = y=x 위의 점! 3초 컷', accent: '#00F0FF' },
+    ];
+
+    function renderHUD(t, targetCtx, w, h, clearFirst = true) {
+      if (clearFirst) {
+        targetCtx.clearRect(0, 0, w, h);
+      }
+
+      // 1. Subtle Top/Bottom Cinematic Gradient Vignette
+      const topGrad = targetCtx.createLinearGradient(0, 0, 0, h * 0.22);
+      topGrad.addColorStop(0, 'rgba(4, 6, 15, 0.74)');
+      topGrad.addColorStop(1, 'rgba(4, 6, 15, 0)');
+      targetCtx.fillStyle = topGrad;
+      targetCtx.fillRect(0, 0, w, h * 0.22);
+
+      const botGrad = targetCtx.createLinearGradient(0, h * 0.72, 0, h);
+      botGrad.addColorStop(0, 'rgba(4, 6, 15, 0)');
+      botGrad.addColorStop(1, 'rgba(4, 6, 15, 0.84)');
+      targetCtx.fillStyle = botGrad;
+      targetCtx.fillRect(0, h * 0.72, w, h * 0.28);
+
+      // 2. Top Safe-Zone Header Pill (y = 10.8% inside Shorts Safe Zone)
+      const headerAlpha = 1 - windowFade(t, 29.2, 30.0, 0.2, 0.4) * 0.15;
+      targetCtx.save();
+      targetCtx.globalAlpha = headerAlpha;
+      const pillW = w * 0.72;
+      const pillH = h * 0.044;
+      const pillX = (w - pillW) / 2;
+      const pillY = h * 0.108;
+
+      targetCtx.fillStyle = 'rgba(10, 16, 36, 0.78)';
+      drawRoundedRect(targetCtx, pillX, pillY, pillW, pillH, pillH / 2);
+      targetCtx.fill();
+      targetCtx.lineWidth = Math.max(1.2, w * 0.0024);
+      targetCtx.strokeStyle = 'rgba(0, 240, 255, 0.42)';
+      targetCtx.stroke();
+
+      targetCtx.font = `800 ${Math.round(w * 0.033)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      targetCtx.fillStyle = '#00F0FF';
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText('f(x) = ½(x+1)² - 1   ⇄   y = x 대칭', w / 2, pillY + pillH / 2 + 1);
+      targetCtx.restore();
+
+      // 3. Flip Axis Card during 9–16s
+      const flipCardA = windowFade(t, 9.6, 15.6, 0.4, 0.45);
+      if (flipCardA > 0.01) {
+        targetCtx.save();
+        targetCtx.globalAlpha = flipCardA;
+        const cw = w * 0.72;
+        const ch = h * 0.068;
+        const cx = (w - cw) / 2;
+        const cy = h * 0.168;
+
+        targetCtx.fillStyle = 'rgba(8, 14, 32, 0.85)';
+        drawRoundedRect(targetCtx, cx, cy, cw, ch, w * 0.03);
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.5, w * 0.0028);
+        targetCtx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        targetCtx.stroke();
+
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.font = `800 ${Math.round(w * 0.034)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#38BDF8';
+        targetCtx.fillText('회전축 u = (1/√2, 1/√2, 0) · θ = 180°', w / 2, cy + ch * 0.5);
+        targetCtx.restore();
+      }
+
+      // 4. Intersection Law Formula Card during 16–23s
+      const lawAlpha = windowFade(t, 16.3, 22.8, 0.45, 0.5);
+      if (lawAlpha > 0.01) {
+        targetCtx.save();
+        targetCtx.globalAlpha = lawAlpha;
+        const cw = w * 0.78;
+        const ch = h * 0.095;
+        const cx = (w - cw) / 2;
+        const cy = h * 0.168;
+
+        targetCtx.fillStyle = 'rgba(8, 14, 32, 0.88)';
+        drawRoundedRect(targetCtx, cx, cy, cw, ch, w * 0.032);
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(1.6, w * 0.003);
+        targetCtx.strokeStyle = 'rgba(255, 215, 0, 0.68)';
+        targetCtx.stroke();
+
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.font = `800 ${Math.round(w * 0.036)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#FFD700';
+        targetCtx.fillText('증가함수 교점 ⇒ f(x) = x', w / 2, cy + ch * 0.34);
+
+        targetCtx.font = `700 ${Math.round(w * 0.033)}px 'JetBrains Mono', sans-serif`;
+        targetCtx.fillStyle = '#e2e8f0';
+        targetCtx.fillText('½(x + 1)² - 1 = x  ⇒  x = -1, +1', w / 2, cy + ch * 0.71);
+        targetCtx.restore();
+      }
+
+      // 5. Finale Punchline Card (23.2–28.2s)
+      const finaleAlpha = windowFade(t, 23.3, 28.2, 0.45, 0.55);
+      if (finaleAlpha > 0.01) {
+        targetCtx.save();
+        targetCtx.globalAlpha = finaleAlpha;
+        const pop = easeOutBack(clamp01((t - 23.3) / 0.45));
+        const cw = w * 0.78 * (0.9 + 0.1 * pop);
+        const ch = h * 0.092;
+        const cx = (w - cw) / 2;
+        const cy = h * 0.168;
+
+        targetCtx.shadowColor = 'rgba(0, 240, 255, 0.38)';
+        targetCtx.shadowBlur = 24;
+        targetCtx.fillStyle = 'rgba(10, 18, 40, 0.9)';
+        drawRoundedRect(targetCtx, cx, cy, cw, ch, w * 0.036);
+        targetCtx.fill();
+
+        targetCtx.shadowBlur = 0;
+        targetCtx.lineWidth = Math.max(2, w * 0.0038);
+        targetCtx.strokeStyle = '#FFD700';
+        targetCtx.stroke();
+
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.font = `900 ${Math.round(w * 0.043)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+        targetCtx.fillStyle = '#FFD700';
+        targetCtx.fillText('역함수 교점 = y=x 위의 점!', w / 2, cy + ch * 0.36);
+
+        targetCtx.font = `800 ${Math.round(w * 0.035)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+        targetCtx.fillStyle = '#00F0FF';
+        targetCtx.fillText('f(x) = f⁻¹(x)  ⇒  (-1, -1), (1, 1)', w / 2, cy + ch * 0.72);
+        targetCtx.restore();
+      }
+
+      // 6. 3D-Projected Floating Math Callout Badges
+      // Mirror label "y = x"
+      const mirrorBadgeA = Math.max(
+        windowFade(t, 0.6, 2.7, 0.3, 0.3),
+        windowFade(t, 15.8, 27.8, 0.4, 0.5)
+      );
+      if (mirrorBadgeA > 0.01) {
+        const pm = projectToHUD(new THREE.Vector3(3.15, 3.15, 0.25), w, h);
+        drawFloatingBadge(targetCtx, pm, 'y = x 유리거울', '#38BDF8', mirrorBadgeA, w, 0.92);
+      }
+
+      // Curve labels f(x) and f^-1(x)
+      const curveBadgeA = Math.max(
+        windowFade(t, 1.5, 2.8, 0.25, 0.3),
+        windowFade(t, 13.8, 27.6, 0.4, 0.5)
+      );
+      if (curveBadgeA > 0.01) {
+        const pf = projectToHUD(new THREE.Vector3(1.85, f(1.85) + 0.55, 0), w, h);
+        const pfi = projectToHUD(new THREE.Vector3(3.45, fInv(3.45) - 0.55, 0), w, h);
+        drawFloatingBadge(targetCtx, pf, 'f(x)', '#00F0FF', curveBadgeA, w, 0.96);
+        drawFloatingBadge(targetCtx, pfi, 'f⁻¹(x)', '#FF6B00', curveBadgeA, w, 0.96);
+      }
+
+      // Coordinate Swap badges (0.2, -0.28) and (-0.28, 0.2) and 90°
+      const pBadgeA = windowFade(t, 3.25, 9.1, 0.3, 0.45);
+      if (pBadgeA > 0.01) {
+        const pp = projectToHUD(new THREE.Vector3(0.42, -0.58, 0.1), w, h);
+        drawFloatingBadge(targetCtx, pp, 'P (0.2, -0.28)', '#00F0FF', pBadgeA, w, 0.92);
+      }
+      const qBadgeA = windowFade(t, 4.85, 9.1, 0.3, 0.45);
+      if (qBadgeA > 0.01) {
+        const pq = projectToHUD(new THREE.Vector3(-0.56, 0.52, 0.1), w, h);
+        drawFloatingBadge(targetCtx, pq, 'Q (-0.28, 0.2)', '#FF6B00', qBadgeA, w, 0.92);
+        const pm90 = projectToHUD(new THREE.Vector3(0.18, 0.22, 0.1), w, h);
+        drawFloatingBadge(targetCtx, pm90, '90° 수직', '#10B981', qBadgeA, w, 0.85);
+      }
+
+      // Exact Intersection Badges (-1, -1) and (1, 1)
+      const intBadgeA = windowFade(t, 16.4, 28.0, 0.4, 0.5);
+      if (intBadgeA > 0.01) {
+        const pi1 = projectToHUD(new THREE.Vector3(-1.0, -1.52, 0.15), w, h);
+        const pi2 = projectToHUD(new THREE.Vector3(1.0, 1.52, 0.15), w, h);
+        drawFloatingBadge(targetCtx, pi1, '(-1, -1)', '#FFD700', intBadgeA, w, 1.0);
+        drawFloatingBadge(targetCtx, pi2, '(1, 1)', '#FFD700', intBadgeA, w, 1.0);
+      }
+
+      // 7. Synced Kinetic Korean Subtitles (Positioned at y = 72.5%, safely inside Shorts Safe Zone!)
+      for (const sub of subtitles) {
+        if (t >= sub.start && t <= sub.end) {
+          const alpha = windowFade(t, sub.start, sub.end, 0.24, 0.24);
+          const popT = easeOutBack(clamp01((t - sub.start) / 0.28));
+          const slideY = (1 - popT) * (h * 0.016);
+
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha;
+          const centerY = h * 0.725 + slideY;
+
+          targetCtx.font = `700 ${Math.round(w * 0.039)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.shadowColor = 'rgba(0,0,0,0.9)';
+          targetCtx.shadowBlur = 12;
+          targetCtx.fillStyle = '#e2e8f0';
+          targetCtx.fillText(sub.top, w / 2, centerY - h * 0.036);
+
+          const mainFontSize = Math.round(w * 0.053);
+          targetCtx.font = `900 ${mainFontSize}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+          const mWidth = targetCtx.measureText(sub.main).width;
+          const padX = w * 0.052;
+          const padY = h * 0.014;
+          const boxW = Math.min(w * 0.9, mWidth + padX * 2);
+          const boxH = mainFontSize + padY * 2;
+
+          targetCtx.shadowColor = sub.accent;
+          targetCtx.shadowBlur = 22;
+          targetCtx.fillStyle = 'rgba(6, 10, 24, 0.88)';
+          drawRoundedRect(targetCtx, (w - boxW) / 2, centerY - boxH / 2 + h * 0.012, boxW, boxH, boxH * 0.34);
+          targetCtx.fill();
+
+          targetCtx.shadowBlur = 0;
+          targetCtx.lineWidth = Math.max(2, w * 0.004);
+          targetCtx.strokeStyle = sub.accent;
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.shadowColor = sub.accent;
+          targetCtx.shadowBlur = 10;
+          targetCtx.fillText(sub.main, w / 2, centerY + h * 0.014, boxW - padX * 0.6);
+          targetCtx.restore();
+        }
+      }
+
+      // 8. Ultra-thin Progress Hairline at bottom of frame
+      targetCtx.fillStyle = 'rgba(255,255,255,0.12)';
+      targetCtx.fillRect(0, h - 4, w, 4);
+      targetCtx.fillStyle = '#00F0FF';
+      targetCtx.fillRect(0, h - 4, w * (t / DURATION), 4);
+    }
+
+    // =========================================================================
+    // 14. RESIZE HANDLING (CRISP HIGH-DPI 9:16 STAGE)
+    // =========================================================================
+    function handleResize() {
+      const rect = stageEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(180, Math.round(rect.width));
+      const h = Math.max(320, Math.round(rect.height));
+
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      if (composer) {
+        composer.setPixelRatio(dpr);
+        composer.setSize(w, h);
+      }
+      if (bloomPass) {
+        bloomPass.setSize(w, h);
+      }
+
+      hudCanvas.width = Math.round(w * dpr);
+      hudCanvas.height = Math.round(h * dpr);
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // =========================================================================
+    // 15. TIMELINE STATE, CHAPTER UI & CONTROLS
+    // =========================================================================
+    let currentTime = 0.0;
+    let isPlaying = true;
+    let isLooping = true;
+    let isScrubbing = false;
+    let lastTimestamp = performance.now();
+
+    const chapters = [
+      { start: 0,  end: 3,  label: '01 · Hook — 3D 유리거울 플립', seek: 0 },
+      { start: 3,  end: 9,  label: '02 · 좌표 스왑 (a, b) ↔ (b, a)', seek: 3 },
+      { start: 9,  end: 16, label: '03 · 180° 3D 공간 플립', seek: 9 },
+      { start: 16, end: 23, label: '04 · 교점 법칙 f(x) = x', seek: 16 },
+      { start: 23, end: 28, label: '05 · 역함수 교점 3초 컷 피날레', seek: 23 },
+      { start: 28, end: 30, label: '06 · Seamless Loop Reset', seek: 28 },
+    ];
+
+    function updateUIControls(t) {
+      if (!isScrubbing) {
+        scrubber.value = t.toFixed(2);
+      }
+      timecodeEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / 30.0s`;
+
+      let activeIdx = 0;
+      for (let i = 0; i < chapters.length; i++) {
+        if (t >= chapters[i].start) activeIdx = i;
+      }
+      chapterLabelEl.textContent = chapters[activeIdx].label;
+      chipBtns.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === activeIdx);
+      });
+    }
+
+    function setPlaying(play) {
+      isPlaying = play;
+      btnPlay.textContent = isPlaying ? '⏸ 일시정지' : '▶ 재생';
+    }
+
+    btnPlay.addEventListener('click', () => setPlaying(!isPlaying));
+    btnRestart.addEventListener('click', () => {
+      currentTime = 0;
+      sound.resetTriggers();
+      setPlaying(true);
+    });
+    btnLoop.addEventListener('click', () => {
+      isLooping = !isLooping;
+      btnLoop.classList.toggle('on', isLooping);
+      btnLoop.textContent = isLooping ? '🔁 루프 ON' : '🔁 루프 OFF';
+    });
+    btnSound.addEventListener('click', () => {
+      const next = !sound.enabled;
+      sound.setEnabled(next);
+      btnSound.classList.toggle('on', next);
+      btnSound.textContent = next ? '🔊 사운드 ON' : '🔇 사운드 OFF';
+    });
+    btnSafezone.addEventListener('click', () => {
+      const next = !safeZoneEl.classList.contains('visible');
+      safeZoneEl.classList.toggle('visible', next);
+      btnSafezone.classList.toggle('on', next);
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      isScrubbing = true;
+      currentTime = parseFloat(e.target.value);
+      sound.resetTriggers();
+      updateUIControls(currentTime);
+    });
+    scrubber.addEventListener('change', () => {
+      isScrubbing = false;
+    });
+
+    chipBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTime = parseFloat(btn.dataset.seek);
+        sound.resetTriggers();
+        updateUIControls(currentTime);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        setPlaying(!isPlaying);
+      }
+    });
+
+    // =========================================================================
+    // 16. ONE-CLICK WEBM VIDEO RECORDER (WEBGL + HUD COMPOSITE)
+    // =========================================================================
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let autoRecordMode = false;
+    let recStartWall = 0;
+
+    function pickSupportedMimeType() {
+      const candidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+      ];
+      for (const type of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(type)) {
+          return type;
+        }
+      }
+      return '';
+    }
+
+    function startRecording(auto30s = false) {
+      if (!window.MediaRecorder || !exportCanvas.captureStream) {
+        alert('이 브라우저는 MediaRecorder WebM 녹화를 지원하지 않습니다. Chrome 또는 Edge를 사용해 주세요.');
+        return;
+      }
+
+      autoRecordMode = auto30s;
+      if (auto30s) {
+        currentTime = 0;
+        sound.resetTriggers();
+        setPlaying(true);
+      }
+
+      const videoStream = exportCanvas.captureStream(60);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (sound.enabled && sound.destNode && sound.destNode.stream) {
+        tracks.push(...sound.destNode.stream.getAudioTracks());
+      }
+      const combinedStream = new MediaStream(tracks);
+
+      const mimeType = pickSupportedMimeType();
+      const options = mimeType
+        ? { mimeType, videoBitsPerSecond: 12_000_000 }
+        : { videoBitsPerSecond: 12_000_000 };
+
+      recordedChunks = [];
+      try {
+        mediaRecorder = new MediaRecorder(combinedStream, options);
+      } catch (err) {
+        console.error('MediaRecorder init failed:', err);
+        alert('녹화 초기화에 실패했습니다: ' + err.message);
+        return;
+      }
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'shorts-s2-1-inverse-flip.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        isRecording = false;
+        autoRecordMode = false;
+        recStatusEl.classList.remove('recording');
+        recTimerEl.textContent = '저장 완료!';
+        btnRec.classList.remove('active');
+        btnRec.textContent = '● 녹화 시작';
+        btnAutoRec.disabled = false;
+        setTimeout(() => {
+          if (!isRecording) recTimerEl.textContent = '대기';
+        }, 3000);
+      };
+
+      mediaRecorder.start(200);
+      isRecording = true;
+      recStartWall = performance.now();
+      recStatusEl.classList.add('recording');
+      btnRec.classList.add('active');
+      btnRec.textContent = '■ 녹화 중지';
+      btnAutoRec.disabled = true;
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && isRecording && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    btnRec.addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      else startRecording(false);
+    });
+
+    btnAutoRec.addEventListener('click', () => {
+      if (!isRecording) startRecording(true);
+    });
+
+    // =========================================================================
+    // 17. MAIN 60FPS ANIMATION & COMPOSITE LOOP
+    // =========================================================================
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+
+      const prevT = currentTime;
+      if (isPlaying && !isScrubbing) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          if (autoRecordMode && isRecording) {
+            currentTime = DURATION;
+            stopRecording();
+          }
+          if (isLooping) {
+            currentTime = currentTime % DURATION;
+            sound.resetTriggers();
+          } else {
+            currentTime = DURATION;
+            setPlaying(false);
+          }
+        }
+        sound.processTimeline(currentTime, prevT);
+      }
+
+      // 1. Update 3D Scene
+      updateScene(currentTime);
+
+      // 2. Render WebGL (Bloom with safe fallback)
+      if (useBloom && composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+
+      // 3. Render 2D HUD (Subtitles, Formulas, 3D-Projected Badges)
+      renderHUD(currentTime, hudCtx, hudCanvas.width, hudCanvas.height);
+
+      // 4. Composite onto 1080x1920 Export Canvas when Recording
+      if (isRecording) {
+        exportCtx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
+        exportCtx.drawImage(glCanvas, 0, 0, exportCanvas.width, exportCanvas.height);
+        renderHUD(currentTime, exportCtx, exportCanvas.width, exportCanvas.height, false);
+
+        const elapsed = (now - recStartWall) / 1000;
+        recTimerEl.textContent = autoRecordMode
+          ? `REC ${currentTime.toFixed(1)}s / 30s`
+          : `REC ${elapsed.toFixed(1)}s`;
+      }
+
+      // 5. Update Studio Controls
+      updateUIControls(currentTime);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

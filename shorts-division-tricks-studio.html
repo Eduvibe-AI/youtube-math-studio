@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0원 나누기 5대 암산 비법 쇼츠 스튜디오 | 유튜브 스타일 자동 생성기</title>
+  <style>
+    :root {
+      --bg-studio: #04060d;
+      --bg-panel: #0b1020;
+      --bg-card: #11182d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #00F0FF;
+      --orange: #FF6B00;
+      --gold: #FFD700;
+      --emerald: #10B981;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 15%, #0e1630 0%, #04060d 62%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; overflow-x: hidden;
+    }
+    .studio-shell { display: flex; align-items: center; justify-content: center; gap: 28px; max-width: 1200px; width: 100%; }
+    .stage-wrapper {
+      position: relative; height: min(90vh, 860px); aspect-ratio: 9 / 16;
+      border-radius: 26px; overflow: hidden; background: #060913;
+      box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.25), 0 24px 80px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0; user-select: none;
+    }
+    #main-canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    #safe-zone-overlay { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+    #safe-zone-overlay.visible { opacity: 1; }
+    .sz-top { position: absolute; top: 0; left: 0; right: 0; height: 10%; background: rgba(239,68,68,0.14); border-bottom: 1.5px dashed rgba(248,113,113,0.75); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; font-size: 11px; font-weight: 700; color: #fca5a5; }
+    .sz-right { position: absolute; right: 0; top: 44%; bottom: 16%; width: 15%; background: rgba(239,68,68,0.14); border-left: 1.5px dashed rgba(248,113,113,0.75); display: flex; flex-direction: column; align-items: center; justify-content: space-around; padding: 10px 0; font-size: 15px; color: #fca5a5; }
+    .sz-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: rgba(239,68,68,0.14); border-top: 1.5px dashed rgba(248,113,113,0.75); display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; font-size: 11px; font-weight: 700; color: #fca5a5; }
+    .control-panel {
+      flex: 1; max-width: 490px; background: rgba(11, 16, 32, 0.92);
+      border: 1px solid var(--border-subtle); border-radius: 22px; padding: 20px;
+      display: flex; flex-direction: column; gap: 13px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-free { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); color: #6ee7b7; }
+    .back-link { text-decoration: none; font-size: 12px; font-weight: 700; color: #93c5fd; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); padding: 4px 10px; border-radius: 8px; }
+    h1 { font-size: 20px; font-weight: 900; background: linear-gradient(90deg, #fff, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sub { font-size: 12.5px; color: var(--text-dim); line-height: 1.45; }
+    .section-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11.5px; font-weight: 800; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    button { font-family: inherit; cursor: pointer; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.05); color: var(--text-main); font-size: 12px; font-weight: 700; padding: 8px 9px; border-radius: 10px; transition: all 0.16s ease; }
+    button:hover { background: rgba(255,255,255,0.12); }
+    button.active, button.on { background: linear-gradient(135deg, rgba(0,240,255,0.25), rgba(56,189,248,0.28)); border-color: rgba(0,240,255,0.65); color: #fff; }
+    button.primary { background: linear-gradient(135deg, #00F0FF, #38bdf8); color: #030712; border-color: transparent; font-weight: 900; }
+    button.gold-btn { background: linear-gradient(135deg, #FFD700, #FF6B00); color: #030712; border-color: transparent; font-weight: 900; }
+    .num-row { display: flex; align-items: center; gap: 8px; }
+    .num-input { width: 100%; background: #060a16; border: 1px solid rgba(0,240,255,0.3); border-radius: 9px; color: #fff; font-family: monospace; font-size: 15px; font-weight: 800; padding: 7px 10px; text-align: center; }
+    input[type="range"] { width: 100%; accent-color: #00F0FF; cursor: pointer; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 12px; font-family: monospace; color: var(--text-dim); }
+    @media (max-width: 920px) { .studio-shell { flex-direction: column; } .stage-wrapper { height: 75vh; } .control-panel { max-width: 100%; width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <div class="stage-wrapper">
+      <canvas id="main-canvas" width="1080" height="1920"></canvas>
+      <div id="safe-zone-overlay">
+        <div class="sz-top">TOP UI DEAD ZONE (10%)</div>
+        <div class="sz-right"><span>👍</span><span>👎</span><span>💬</span><span>↗️</span></div>
+        <div class="sz-bottom">BOTTOM CAPTION / TITLE SAFE ZONE (18%)</div>
+      </div>
+    </div>
+
+    <aside class="control-panel">
+      <div class="panel-header">
+        <span class="badge-free">💸 100% 0원 무료 스튜디오 · API 키 불필요</span>
+        <a class="back-link" href="shorts-studio-hub.html">← 쇼츠 허브</a>
+      </div>
+
+      <div>
+        <h1>나누기 5대 암산 비법 쇼츠 생성기</h1>
+        <p class="sub">÷5 2배 소수점, ÷25 4배 소수점, 베다수학 ÷9 누적합, 배수 쪼개기, ÷8 절반 3연타까지 세로셈 없이 1080×1920 쇼츠로 자동 제작합니다.</p>
+      </div>
+
+      <div class="section-box">
+        <div class="section-label">
+          <span>① 나누기 비법 선택 (단독 12초 / 총정리 30초)</span>
+          <span id="dur-badge" style="color:#00F0FF;">30.0s</span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="m-btn active" data-mode="all5">🔥 5종 총정리</button>
+          <button class="m-btn" data-mode="div5">① ÷5 마법</button>
+          <button class="m-btn" data-mode="div25">② ÷25 마법</button>
+          <button class="m-btn" data-mode="div9">③ ÷9 누적합</button>
+          <button class="m-btn" data-mode="split">④ 배수 쪼개기</button>
+          <button class="m-btn" data-mode="halving">⑤ ÷8 3연타</button>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-label">
+          <span>② 내 문제 숫자로 즉시 생성</span>
+          <span id="calc-preview" style="color:#FFD700;">243 ÷ 5 = 48.6</span>
+        </div>
+        <div class="num-row">
+          <input id="input-a" class="num-input" type="number" value="243" min="10" max="99999" />
+          <span style="font-weight:900; color:#A855F7;">÷</span>
+          <input id="input-b" class="num-input" type="number" value="5" min="2" max="99" />
+          <button id="btn-apply" class="primary" style="white-space:nowrap;">⚡ 적용</button>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-label"><span>③ 유튜브 인기 영상 스타일 스킨</span></div>
+        <div class="btn-grid-2">
+          <button class="skin-btn active" data-skin="paper">📝 종이+빨간펜 (1,159만뷰풍)</button>
+          <button class="skin-btn" data-skin="neon">🌌 3D 네온 다크 AR</button>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="meta-row">
+          <span id="beat-title" style="color:#fff; font-family:inherit; font-weight:700;">5가지 나누기 총정리</span>
+          <span id="timecode">00.0s / 30.0s</span>
+        </div>
+        <input id="scrubber" type="range" min="0" max="30" step="0.05" value="0" />
+        <div class="btn-grid-4">
+          <button id="btn-play" class="primary">⏸ 정지</button>
+          <button id="btn-restart">⏮ 처음</button>
+          <button id="btn-sound">🔇 소리 OFF</button>
+          <button id="btn-safe">📐 세이프존</button>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-label">
+          <span>④ 무료 Full-HD 1080×1920 영상 저장</span>
+          <span id="rec-status" style="color:#94a3b8;">대기</span>
+        </div>
+        <div class="btn-grid-2">
+          <button id="btn-rec">● 수동 녹화</button>
+          <button id="btn-autorec" class="gold-btn">⚡ 한 사이클 자동녹화</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('main-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const scrubber = document.getElementById('scrubber');
+    const timecodeEl = document.getElementById('timecode');
+    const beatTitleEl = document.getElementById('beat-title');
+    const durBadgeEl = document.getElementById('dur-badge');
+    const calcPreviewEl = document.getElementById('calc-preview');
+    const recStatusEl = document.getElementById('rec-status');
+    const inputA = document.getElementById('input-a');
+    const inputB = document.getElementById('input-b');
+    const btnApply = document.getElementById('btn-apply');
+    const btnPlay = document.getElementById('btn-play');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnSound = document.getElementById('btn-sound');
+    const btnSafe = document.getElementById('btn-safe');
+    const btnRec = document.getElementById('btn-rec');
+    const btnAutoRec = document.getElementById('btn-autorec');
+    const safeOverlay = document.getElementById('safe-zone-overlay');
+
+    let mode = 'all5';
+    let skin = 'paper';
+    let currentTime = 0, isPlaying = true, isScrubbing = false;
+    let numA = 243, numB = 5, lastNow = performance.now();
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+    const getDuration = () => (mode === 'all5' ? 30.0 : 12.0);
+
+    class SoundFX {
+      constructor() { this.ctx = null; this.master = null; this.dest = null; this.on = false; this.fired = new Set(); }
+      init() {
+        if (this.ctx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain(); this.master.gain.value = 0.5;
+        this.master.connect(this.ctx.destination);
+        this.dest = this.ctx.createMediaStreamDestination(); this.master.connect(this.dest);
+      }
+      setOn(v) { this.on = v; if (v) { this.init(); if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } }
+      reset() { this.fired.clear(); }
+      ping(f1, f2) {
+        if (!this.on || !this.ctx) return;
+        const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f1, now); o.frequency.exponentialRampToValueAtTime(f2, now + 0.12);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.15, now + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        o.connect(g); g.connect(this.master); o.start(now); o.stop(now + 0.14);
+      }
+      tickAt(key, time, target) { if (!this.fired.has(key) && Math.abs(time - target) < 0.08) { this.fired.add(key); this.ping(640, 960); } }
+    }
+    const sfx = new SoundFX();
+
+    function rr(x, y, w, h, r) {
+      const q = Math.min(r, w / 2, h / 2);
+      ctx.beginPath(); ctx.moveTo(x + q, y);
+      ctx.arcTo(x + w, y, x + w, y + h, q); ctx.arcTo(x + w, y + h, x, y + h, q);
+      ctx.arcTo(x, y + h, x, y, q); ctx.arcTo(x, y, x + w, y, q); ctx.closePath();
+    }
+
+    function drawSkinBackdrop() {
+      if (skin === 'paper') {
+        const pg = ctx.createLinearGradient(0, 0, 0, H);
+        pg.addColorStop(0, '#fcfbf7'); pg.addColorStop(1, '#ebe5d5');
+        ctx.fillStyle = pg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(148,163,184,0.14)'; ctx.lineWidth = 2;
+        for (let y = 340; y < H - 280; y += 72) { ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(W - 70, y); ctx.stroke(); }
+      } else {
+        const ng = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, H * 0.8);
+        ng.addColorStop(0, '#14193b'); ng.addColorStop(1, '#04060d');
+        ctx.fillStyle = ng; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.11)'; ctx.lineWidth = 1.5;
+        for (let gx = 90; gx < W; gx += 110) { ctx.beginPath(); ctx.moveTo(gx, 240); ctx.lineTo(gx, H - 240); ctx.stroke(); }
+        for (let gy = 260; gy < H - 240; gy += 110) { ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W - 40, gy); ctx.stroke(); }
+      }
+    }
+
+    function drawRedPen(px, py, active) {
+      if (skin !== 'paper' || !active) return;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(0.55);
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(36, -13); ctx.lineTo(36, 13); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#dc2626'; rr(36, -15, 220, 30, 10); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTopHookBanner(title, tag) {
+      const p = skin === 'paper';
+      ctx.save();
+      ctx.fillStyle = p ? '#111827' : 'rgba(8,14,32,0.9)';
+      rr(54, 150, W - 108, 138, 26); ctx.fill();
+      ctx.strokeStyle = p ? '#ef4444' : '#A855F7'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 32px sans-serif'; ctx.fillStyle = '#FFD700'; ctx.fillText(tag, W / 2, 194, W - 160);
+      ctx.font = '900 46px sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText(title, W / 2, 246, W - 150);
+      ctx.restore();
+    }
+
+    function drawBottomKinetic(topLine, mainLine, accent) {
+      const p = skin === 'paper';
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 36px sans-serif'; ctx.fillStyle = p ? '#334155' : '#cbd5e1';
+      ctx.fillText(topLine, W / 2, H * 0.725, W - 120);
+      ctx.fillStyle = p ? '#0f172a' : 'rgba(6,10,24,0.92)';
+      rr(70, H * 0.755, W - 140, 104, 28); ctx.fill();
+      ctx.strokeStyle = accent; ctx.lineWidth = 5; ctx.stroke();
+      ctx.font = '900 48px sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText(mainLine, W / 2, H * 0.755 + 54, W - 180);
+      ctx.restore();
+    }
+
+    // 1. ÷ 5 Magic (Double & Shift 1 Decimal)
+    function renderDiv5(p, a) {
+      const doubled = a * 2, res = a / 5;
+      const isPaper = skin === 'paper';
+      drawTopHookBanner('5로 나누기? 곱하기 2만 해! 🤯', '① ÷5 1초 컷 마법');
+
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 100px monospace'; ctx.fillStyle = isPaper ? '#0f172a' : '#fff';
+      ctx.fillText(`${a} ÷ 5`, W / 2, 460);
+
+      if (p > 0.2) {
+        ctx.globalAlpha = easeOut((p - 0.2) / 0.24);
+        ctx.font = '800 62px monospace'; ctx.fillStyle = isPaper ? '#dc2626' : '#00F0FF';
+        ctx.fillText(`① 2배: ${a} × 2 = ${doubled}`, W / 2, 630);
+      }
+      if (p > 0.5) {
+        ctx.globalAlpha = easeOut((p - 0.5) / 0.24);
+        ctx.font = '800 54px sans-serif'; ctx.fillStyle = '#FF6B00';
+        ctx.fillText(`② 소수점 왼쪽 1칸 이동 ⬅️`, W / 2, 760);
+      }
+      if (p > 0.74) {
+        ctx.globalAlpha = easeOut((p - 0.74) / 0.2);
+        ctx.font = '900 120px monospace'; ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        ctx.fillText(`= ${res}`, W / 2, 955);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.70, 960, p > 0.74 && p < 0.96);
+      drawBottomKinetic('2배 해서 10으로 나누면 세로셈 필요 없음!', `${a} ÷ 5 = ${res}`, '#00F0FF');
+    }
+
+    // 2. ÷ 25 Magic (x4 & Shift 2 Decimals)
+    function renderDiv25(p, a) {
+      const quad = a * 4, res = a / 25;
+      const isPaper = skin === 'paper';
+      drawTopHookBanner('25 나누기도 ×4만 하면 끝! ⚡', '② ÷25 초고속 변환');
+
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 98px monospace'; ctx.fillStyle = isPaper ? '#0f172a' : '#fff';
+      ctx.fillText(`${a} ÷ 25`, W / 2, 460);
+
+      if (p > 0.2) {
+        ctx.globalAlpha = easeOut((p - 0.2) / 0.24);
+        ctx.font = '800 60px monospace'; ctx.fillStyle = isPaper ? '#1d4ed8' : '#00F0FF';
+        ctx.fillText(`① 4배: ${a} × 4 = ${quad}`, W / 2, 630);
+      }
+      if (p > 0.5) {
+        ctx.globalAlpha = easeOut((p - 0.5) / 0.24);
+        ctx.font = '800 52px sans-serif'; ctx.fillStyle = '#FF6B00';
+        ctx.fillText(`② 소수점 왼쪽 2칸 이동 ⬅️⬅️`, W / 2, 760);
+      }
+      if (p > 0.74) {
+        ctx.globalAlpha = easeOut((p - 0.74) / 0.2);
+        ctx.font = '900 116px monospace'; ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        ctx.fillText(`= ${res}`, W / 2, 955);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.72, 960, p > 0.74 && p < 0.96);
+      drawBottomKinetic('25×4 = 100 원리! 4곱하고 두 칸 밀기', `${a} ÷ 25 = ${res}`, '#FFD700');
+    }
+
+    // 3. Vedic ÷ 9 Running Digit Sum (231 ÷ 9 = 몫 25, 나머지 6)
+    function renderDiv9(p, a) {
+      const sA = String(a);
+      const q = Math.floor(a / 9), r = a % 9;
+      const digits = [...sA].map(Number);
+      const running = [];
+      let acc = 0;
+      for (let i = 0; i < digits.length - 1; i++) {
+        acc += digits[i]; running.push(acc);
+      }
+      const rawRem = acc + digits[digits.length - 1];
+      const isPaper = skin === 'paper';
+      drawTopHookBanner('9 나누기는 더하기만 해! 🧠', '③ 베다수학 ÷9 누적합');
+
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 98px monospace'; ctx.fillStyle = isPaper ? '#0f172a' : '#fff';
+      ctx.fillText(`${a} ÷ 9`, W / 2, 455);
+
+      if (p > 0.2) {
+        ctx.globalAlpha = easeOut((p - 0.2) / 0.24);
+        ctx.font = '800 48px monospace'; ctx.fillStyle = isPaper ? '#1d4ed8' : '#00F0FF';
+        ctx.fillText(`앞자리 누적합: ${running.join(' → ')}`, W / 2, 625, W - 120);
+      }
+      if (p > 0.48) {
+        ctx.globalAlpha = easeOut((p - 0.48) / 0.24);
+        ctx.font = '800 46px monospace'; ctx.fillStyle = '#FF6B00';
+        ctx.fillText(`끝자리까지 합(나머지 후보): ${rawRem}`, W / 2, 745, W - 120);
+      }
+      if (p > 0.74) {
+        ctx.globalAlpha = easeOut((p - 0.74) / 0.2);
+        ctx.fillStyle = isPaper ? '#dcfce7' : 'rgba(16,185,129,0.22)';
+        rr(140, 860, W - 280, 145, 28); ctx.fill();
+        ctx.strokeStyle = '#10B981'; ctx.lineWidth = 6; ctx.stroke();
+        ctx.font = '900 66px sans-serif'; ctx.fillStyle = isPaper ? '#15803d' : '#FFD700';
+        ctx.fillText(`몫 ${q}  ·  나머지 ${r}`, W / 2, 935);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.74, 940, p > 0.74 && p < 0.96);
+      drawBottomKinetic('나누지 않고 숫자만 차례로 더하면 몫과 나머지!', `${a} ÷ 9 = ${q} ... ${r}`, '#A855F7');
+    }
+
+    // 4. Split into Friendly Multiples (348 ÷ 4 = (320 + 28) ÷ 4 = 87)
+    function renderSplit(p, a, b) {
+      const div = Math.max(2, Math.min(19, b));
+      let c1 = Math.floor(a / (div * 10)) * (div * 10);
+      if (c1 === 0) c1 = Math.floor(a / div) * div;
+      const c2 = a - c1;
+      const q1 = c1 / div;
+      const q2 = +(c2 / div).toFixed(2);
+      const tot = +(a / div).toFixed(2);
+      const isPaper = skin === 'paper';
+      drawTopHookBanner('깔끔한 배수로 쪼개기! ✂️', '④ 분배법칙 암산 나눗셈');
+
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 94px monospace'; ctx.fillStyle = isPaper ? '#0f172a' : '#fff';
+      ctx.fillText(`${a} ÷ ${div}`, W / 2, 460);
+
+      if (p > 0.2) {
+        ctx.globalAlpha = easeOut((p - 0.2) / 0.24);
+        ctx.font = '800 54px monospace'; ctx.fillStyle = '#FF6B00';
+        ctx.fillText(`${a} = ${c1} + ${c2}`, W / 2, 615);
+      }
+      if (p > 0.48) {
+        ctx.globalAlpha = easeOut((p - 0.48) / 0.24);
+        ctx.font = '800 52px monospace'; ctx.fillStyle = isPaper ? '#1d4ed8' : '#00F0FF';
+        ctx.fillText(`${c1}÷${div}=${q1}  |  ${c2}÷${div}=${q2}`, W / 2, 745, W - 100);
+      }
+      if (p > 0.74) {
+        ctx.globalAlpha = easeOut((p - 0.74) / 0.2);
+        ctx.font = '900 104px monospace'; ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        ctx.fillText(`= ${tot}`, W / 2, 935);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.68, 940, p > 0.74 && p < 0.96);
+      drawBottomKinetic('구구단 쉬운 배수로 가르면 암산 완료!', `${a} ÷ ${div} = ${tot}`, '#10B981');
+    }
+
+    // 5. Triple Halving for ÷ 8 (368 -> 184 -> 92 -> 46)
+    function renderHalving8(p, a) {
+      const s1 = a / 2, s2 = s1 / 2, s3 = s2 / 2;
+      const isPaper = skin === 'paper';
+      drawTopHookBanner('8로 나누기? 반씩 3번! ➗', '⑤ 절반 3연타 (÷2 → ÷2 → ÷2)');
+
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 94px monospace'; ctx.fillStyle = isPaper ? '#0f172a' : '#fff';
+      ctx.fillText(`${a} ÷ 8`, W / 2, 445);
+
+      const steps = [
+        { label: `① ÷2 : ${a} → ${s1}`, thr: 0.18, y: 590, col: '#00F0FF' },
+        { label: `② ÷2 : ${s1} → ${s2}`, thr: 0.42, y: 710, col: '#A855F7' },
+        { label: `③ ÷2 : ${s2} → ${s3}`, thr: 0.66, y: 830, col: '#FF6B00' },
+      ];
+      steps.forEach((st) => {
+        if (p > st.thr) {
+          ctx.globalAlpha = easeOut((p - st.thr) / 0.18);
+          ctx.font = '800 54px monospace';
+          ctx.fillStyle = isPaper ? '#1e293b' : st.col;
+          ctx.fillText(st.label, W / 2, st.y, W - 110);
+        }
+      });
+
+      if (p > 0.80) {
+        ctx.globalAlpha = easeOut((p - 0.80) / 0.16);
+        ctx.font = '900 110px monospace'; ctx.fillStyle = isPaper ? '#16a34a' : '#FFD700';
+        ctx.fillText(`= ${s3}`, W / 2, 985);
+      }
+      ctx.restore();
+      drawRedPen(W * 0.68, 990, p > 0.8 && p < 0.96);
+      drawBottomKinetic('8 = 2 × 2 × 2 ! 절반만 3번 쪼개면 끝', `${a} ÷ 8 = ${s3}`, '#FF6B00');
+    }
+
+    function renderFrame(t) {
+      drawSkinBackdrop();
+      const dur = getDuration();
+      if (mode === 'all5') {
+        const seg = Math.min(4, Math.floor(t / 6.0)), lp = (t - seg * 6.0) / 6.0;
+        if (seg === 0) { beatTitleEl.textContent = '1/5 · ÷5 2배 소수점'; renderDiv5(lp, numA); }
+        else if (seg === 1) { beatTitleEl.textContent = '2/5 · ÷25 4배 소수점'; renderDiv25(lp, 320); }
+        else if (seg === 2) { beatTitleEl.textContent = '3/5 · ÷9 베다 누적합'; renderDiv9(lp, 231); }
+        else if (seg === 3) { beatTitleEl.textContent = '4/5 · 배수 쪼개기'; renderSplit(lp, 348, 4); }
+        else { beatTitleEl.textContent = '5/5 · ÷8 절반 3연타'; renderHalving8(lp, 368); }
+
+        ctx.save(); ctx.fillStyle = 'rgba(15,23,42,0.85)'; rr(W - 260, 54, 206, 52, 26); ctx.fill();
+        ctx.font = '800 26px monospace'; ctx.fillStyle = '#00F0FF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`방법 ${seg + 1} / 5`, W - 157, 81); ctx.restore();
+      } else {
+        const p = clamp01(t / dur);
+        if (mode === 'div5') { beatTitleEl.textContent = '① ÷5 마법'; renderDiv5(p, numA); }
+        else if (mode === 'div25') { beatTitleEl.textContent = '② ÷25 마법'; renderDiv25(p, numA); }
+        else if (mode === 'div9') { beatTitleEl.textContent = '③ ÷9 누적합'; renderDiv9(p, numA); }
+        else if (mode === 'split') { beatTitleEl.textContent = '④ 배수 쪼개기'; renderSplit(p, numA, numB); }
+        else { beatTitleEl.textContent = '⑤ ÷8 절반 3연타'; renderHalving8(p, numA); }
+      }
+      ctx.fillStyle = 'rgba(148,163,184,0.25)'; ctx.fillRect(0, H - 8, W, 8);
+      ctx.fillStyle = skin === 'paper' ? '#dc2626' : '#A855F7'; ctx.fillRect(0, H - 8, W * (t / dur), 8);
+    }
+
+    function updatePreviewText() {
+      const divMap = { div5: 5, div25: 25, div9: 9, halving: 8 };
+      const d = divMap[mode] || numB;
+      calcPreviewEl.textContent = `${numA} ÷ ${d} = ${+(numA / d).toFixed(3)}`;
+      const dur = getDuration(); durBadgeEl.textContent = `${dur.toFixed(1)}s`; scrubber.max = String(dur);
+    }
+
+    document.querySelectorAll('.m-btn').forEach((btn) => btn.addEventListener('click', () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll('.m-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      if (mode === 'div25') { numA = 320; numB = 25; }
+      else if (mode === 'div9') { numA = 231; numB = 9; }
+      else if (mode === 'split') { numA = 348; numB = 4; }
+      else if (mode === 'halving') { numA = 368; numB = 8; }
+      else { numA = 243; numB = 5; }
+      inputA.value = String(numA); inputB.value = String(numB);
+      currentTime = 0; sfx.reset(); updatePreviewText();
+    }));
+    document.querySelectorAll('.skin-btn').forEach((btn) => btn.addEventListener('click', () => {
+      skin = btn.dataset.skin; document.querySelectorAll('.skin-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    }));
+    btnApply.addEventListener('click', () => {
+      numA = Math.max(10, Math.min(99999, parseInt(inputA.value, 10) || 243));
+      numB = Math.max(2, Math.min(99, parseInt(inputB.value, 10) || 5));
+      inputA.value = String(numA); inputB.value = String(numB);
+      currentTime = 0; sfx.reset(); updatePreviewText(); sfx.ping(640, 960);
+    });
+    const setPlaying = (p) => { isPlaying = p; btnPlay.textContent = p ? '⏸ 정지' : '▶ 재생'; };
+    canvas.addEventListener('click', () => setPlaying(!isPlaying));
+    btnPlay.addEventListener('click', () => setPlaying(!isPlaying));
+    btnRestart.addEventListener('click', () => { currentTime = 0; sfx.reset(); setPlaying(true); });
+    btnSound.addEventListener('click', () => {
+      const next = !sfx.on; sfx.setOn(next);
+      btnSound.classList.toggle('on', next); btnSound.textContent = next ? '🔊 소리 ON' : '🔇 소리 OFF';
+    });
+    btnSafe.addEventListener('click', () => { btnSafe.classList.toggle('on', safeOverlay.classList.toggle('visible')); });
+    scrubber.addEventListener('input', (e) => { isScrubbing = true; currentTime = parseFloat(e.target.value); sfx.reset(); });
+    scrubber.addEventListener('change', () => { isScrubbing = false; });
+
+    let recorder = null, chunks = [], isRec = false, autoRec = false;
+    function startRec(isAuto) {
+      if (!window.MediaRecorder || !canvas.captureStream) { alert('Chrome 또는 Edge에서 녹화할 수 있습니다.'); return; }
+      autoRec = isAuto; if (isAuto) { currentTime = 0; sfx.reset(); setPlaying(true); }
+      const tracks = [...canvas.captureStream(60).getVideoTracks()];
+      if (sfx.on && sfx.dest) tracks.push(...sfx.dest.stream.getAudioTracks());
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      chunks = []; recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 12_000_000 });
+      recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      recorder.onstop = () => {
+        const url = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        const a = document.createElement('a'); a.href = url;
+        a.download = mode === 'all5' ? 'shorts-division-5ways.webm' : `shorts-division-${mode}.webm`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        isRec = false; autoRec = false; btnRec.textContent = '● 수동 녹화'; recStatusEl.textContent = '저장 완료!';
+        setTimeout(() => { if (!isRec) recStatusEl.textContent = '대기'; }, 3000);
+      };
+      recorder.start(200); isRec = true; btnRec.textContent = '■ 녹화 중지'; recStatusEl.textContent = '녹화중...';
+    }
+    btnRec.addEventListener('click', () => { if (isRec && recorder) recorder.stop(); else startRec(false); });
+    btnAutoRec.addEventListener('click', () => { if (!isRec) startRec(true); });
+
+    updatePreviewText();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+      const dur = getDuration();
+      if (isPlaying && !isScrubbing) {
+        currentTime += dt;
+        if (currentTime >= dur) {
+          if (autoRec && isRec && recorder && recorder.state !== 'inactive') recorder.stop();
+          currentTime = currentTime % dur; sfx.reset();
+        }
+        if (mode === 'all5') [2.0, 6.2, 12.2, 18.2, 24.2, 28.5].forEach((ct, i) => sfx.tickAt(`all_${i}`, currentTime, ct));
+        else [2.0, 5.5, 9.5].forEach((ct, i) => sfx.tickAt(`s_${i}`, currentTime, ct));
+      }
+      renderFrame(currentTime);
+      if (!isScrubbing) scrubber.value = currentTime.toFixed(2);
+      timecodeEl.textContent = `${currentTime.toFixed(1).padStart(4, '0')}s / ${dur.toFixed(1)}s`;
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
