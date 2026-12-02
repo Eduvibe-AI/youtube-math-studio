@@ -477,6 +477,8 @@
       <a class="btn-back-portal" href="shorts-subtraction-tricks-studio.html" style="border-color: rgba(251, 113, 133, 0.65); color: #fecdd3; background: rgba(251, 113, 133, 0.14);">➖ 0원 빼기 5대 비법 쇼츠</a>
       <a class="btn-back-portal" href="shorts-division-tricks-studio.html" style="border-color: rgba(192, 132, 252, 0.65); color: #e9d5ff; background: rgba(192, 132, 252, 0.14);">➗ 0원 나누기 5대 비법 쇼츠</a>
       <a class="btn-back-portal" href="shorts-math-green-story-studio.html" style="border-color: rgba(52, 211, 153, 0.65); color: #6ee7b7; background: rgba(16, 185, 129, 0.16);">🌿 0원 매쓰그린스토리 (중1상 전편)</a>
+      <a class="btn-back-portal" href="reality-e5-32/index.html" style="border-color: rgba(52, 211, 153, 0.75); color: #6ee7b7; background: rgba(16, 185, 129, 0.18);">🌱 리얼리티 AR 마스터 (초5 가·나 32편·480 MP3)</a>
+      <a class="btn-back-portal" href="reality-e6-34/index.html" style="border-color: rgba(34, 211, 238, 0.75); color: #a5f3fc; background: rgba(34, 211, 238, 0.18);">🎓 리얼리티 AR 마스터 (초6 가·나 34편·510 MP3)</a>
       <a class="btn-back-portal" href="reality-mgs-32/index.html" style="border-color: rgba(0, 240, 255, 0.7); color: #67e8f9; background: rgba(0, 240, 255, 0.16);">🏆 리얼리티 AR 마스터 (중1상 32편·480 MP3)</a>
       <a class="btn-back-portal" href="reality-g2-24/index.html" style="border-color: rgba(168, 85, 247, 0.72); color: #e9d5ff; background: rgba(168, 85, 247, 0.18);">🚀 리얼리티 AR 마스터 (중2상 24편·360 MP3)</a>
       <a class="btn-back-portal" href="reality-g1b-23/index.html" style="border-color: rgba(56, 189, 248, 0.72); color: #bae6fd; background: rgba(56, 189, 248, 0.16);">📐 리얼리티 AR 마스터 (중1하 23편·345 MP3)</a>
@@ -522,6 +524,22 @@
         <span class="stat-label">로컬 MP4 + AI TTS 파이프라인</span>
         <span class="stat-val" style="color: var(--emerald);">shorts-pipeline/</span>
       </div>
+    </section>
+
+    <section id="realitySearchSection" style="margin: 18px 0 24px; padding: 20px; border-radius: 20px; background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(8, 22, 44, 0.88)); border: 1px solid rgba(56, 189, 248, 0.35); box-shadow: 0 14px 36px rgba(0,0,0,0.35);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <span class="pill" style="margin-bottom:6px;display:inline-block;">🔍 리얼리티 AR 전 학년 통합 검색</span>
+          <h2 style="font-size:1.3rem;margin:0;color:#fff;">초등 · 중등 전 편수 키워드 1초 검색 (Lv.1~3 · 3모드)</h2>
+        </div>
+        <span id="realitySearchCount" style="font-size:13px;font-weight:800;color:#67e8f9;background:rgba(0,240,255,0.12);border:1px solid rgba(0,240,255,0.35);padding:6px 14px;border-radius:999px;">로딩 중…</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <input id="realitySearchInput" type="search" placeholder="예: 피타고라스, 이차함수, 분수, 삼각비, 소인수분해, EP.07..." style="flex:1;min-width:240px;padding:12px 16px;border-radius:12px;border:1.5px solid rgba(56,189,248,0.45);background:#071122;color:#f8fafc;font-size:14px;font-weight:700;outline:none;" />
+        <button id="realitySearchReset" type="button" style="padding:11px 16px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);background:#172238;color:#cbd5e1;font-weight:800;cursor:pointer;">초기화</button>
+      </div>
+      <div id="realityGradePills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+      <div id="realitySearchResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:10px;max-height:420px;overflow-y:auto;padding-right:4px;"></div>
     </section>
 
     <section class="hero-banner" data-subject="calc" data-season="master">
@@ -804,6 +822,7 @@
     </footer>
   </div>
 
+  <script src="reality_search_index.js"></script>
   <script>
     const filterBtns = document.querySelectorAll('.filter-btn');
     const cards = document.querySelectorAll('.card');
@@ -822,6 +841,85 @@
         });
       });
     });
+
+    (function initRealitySearch() {
+      const data = Array.isArray(window.REALITY_SEARCH_INDEX) ? window.REALITY_SEARCH_INDEX : [];
+      const input = document.getElementById('realitySearchInput');
+      const resetBtn = document.getElementById('realitySearchReset');
+      const pillsBox = document.getElementById('realityGradePills');
+      const countEl = document.getElementById('realitySearchCount');
+      const resBox = document.getElementById('realitySearchResults');
+      if (!input || !pillsBox || !resBox) return;
+
+      let activeGrade = 'ALL';
+      const gradesSeen = [];
+      const gMap = {};
+      data.forEach(it => {
+        if (!gMap[it.g]) { gMap[it.g] = it; gradesSeen.push(it); }
+      });
+
+      function escHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      function renderPills() {
+        const btns = [{ g: 'ALL', gl: `🏆 전체 (${data.length}편)`, col: '#38bdf8' }].concat(
+          gradesSeen.map(x => ({ g: x.g, gl: `${x.gl} (${data.filter(d => d.g === x.g).length})`, col: x.col }))
+        );
+        pillsBox.innerHTML = btns.map(b => {
+          const on = b.g === activeGrade;
+          const st = on
+            ? `padding:5px 12px;border-radius:999px;font-size:12px;font-weight:900;cursor:pointer;border:1.5px solid ${b.col};background:${b.col};color:#04101c;`
+            : `padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;`;
+          return `<button type="button" data-rg="${escHtml(b.g)}" style="${st}">${escHtml(b.gl)}</button>`;
+        }).join('');
+        pillsBox.querySelectorAll('[data-rg]').forEach(el => {
+          el.onclick = () => { activeGrade = el.dataset.rg; renderPills(); renderList(); };
+        });
+      }
+
+      function renderList() {
+        const q = input.value.trim().toLowerCase();
+        const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+        const matches = data.filter(it => {
+          if (activeGrade !== 'ALL' && it.g !== activeGrade) return false;
+          if (!terms.length) return true;
+          const hay = `${it.gf} ${it.gl} ep.${it.ep} ${it.t} ${it.tag} ${it.hook} ${it.pg}`.toLowerCase();
+          return terms.every(tm => hay.includes(tm));
+        });
+        const shown = matches.slice(0, 60);
+        countEl.textContent = q || activeGrade !== 'ALL'
+          ? `검색 ${matches.length}편 (전체 ${data.length}편)`
+          : `전체 ${data.length}편 수록 (상위 ${shown.length}편 표시)`;
+        if (!matches.length) {
+          resBox.innerHTML = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:#94a3b8;font-weight:700;">일치하는 주제가 없습니다. 다른 키워드(예: 피타고라스, 분수, 이차함수, 확률)를 입력해 보세요.</div>`;
+          return;
+        }
+        resBox.innerHTML = shown.map(it => {
+          const base = `${it.dir}/index.html?ep=${it.ep}`;
+          return `
+            <div style="background:rgba(7,15,30,0.86);border:1px solid rgba(148,163,184,0.25);border-left:4px solid ${it.col};border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-size:11px;font-weight:900;color:${it.col};">${escHtml(it.gf)} · EP.${escHtml(it.ep)}</span>
+                <span style="font-size:11px;color:#94a3b8;font-weight:700;">책 ${escHtml(it.pg)}쪽 · ${it.dur}s</span>
+              </div>
+              <div style="font-size:14px;font-weight:900;color:#fff;line-height:1.35;">${escHtml(it.t)}</div>
+              <div style="font-size:11.5px;color:#94a3b8;line-height:1.35;">${escHtml(it.tag)}</div>
+              <div style="display:flex;gap:5px;margin-top:auto;padding-top:4px;">
+                <a href="${base}&lv=LV1" style="flex:1;text-align:center;padding:5px 0;border-radius:7px;font-size:11px;font-weight:800;text-decoration:none;background:rgba(52,211,153,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">Lv.1 입문</a>
+                <a href="${base}&lv=LV2" style="flex:1;text-align:center;padding:5px 0;border-radius:7px;font-size:11px;font-weight:800;text-decoration:none;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);">Lv.2 정석</a>
+                <a href="${base}&lv=LV3" style="flex:1;text-align:center;padding:5px 0;border-radius:7px;font-size:11px;font-weight:900;text-decoration:none;background:rgba(251,191,36,0.2);color:#fde68a;border:1px solid rgba(251,191,36,0.5);">Lv.3 3초컷</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      input.addEventListener('input', renderList);
+      resetBtn.addEventListener('click', () => { input.value = ''; activeGrade = 'ALL'; renderPills(); renderList(); });
+      renderPills();
+      renderList();
+    })();
   </script>
 </body>
 </html>
