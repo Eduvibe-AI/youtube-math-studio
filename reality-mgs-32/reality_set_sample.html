@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>[리얼리티 AR 스튜디오 V2] 집합의 이해 — Lv.1~Lv.3 수준별 음성 & 3모드 스튜디오</title>
+<style>
+  :root {
+    --bg: #04060d;
+    --panel: #0b1020;
+    --card: #11182d;
+    --border: rgba(148, 163, 184, 0.18);
+    --cyan: #00f0ff;
+    --emerald: #10b981;
+    --gold: #ffd166;
+    --red: #ff2e63;
+    --violet: #a855f7;
+    --text: #f1f5f9;
+    --dim: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 18% 12%, #0d192b 0%, #04060d 62%);
+    color: var(--text);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 18px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  a { color: inherit; text-decoration: none; }
+  header {
+    width: 100%;
+    max-width: 1240px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    background: linear-gradient(135deg, #00f0ff, #10b981);
+    color: #031510;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  h1 { font-size: 19px; font-weight: 900; letter-spacing: -0.3px; }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  .studio-shell {
+    width: 100%;
+    max-width: 1240px;
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .studio-shell { grid-template-columns: 1fr; justify-items: center; }
+  }
+
+  .stage-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .quick-pill-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(11, 16, 32, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+  }
+  .qp-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--dim);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .qp-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.24), rgba(16, 185, 129, 0.28));
+    border-color: rgba(0, 240, 255, 0.65);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 360px;
+    height: 640px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #060913;
+    border: 2.5px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(16, 185, 129, 0.12);
+    user-select: none;
+  }
+  canvas#stage { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+  .shorts-top-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.16); z-index: 6; }
+  .shorts-progress { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); }
+  .shorts-pill {
+    position: absolute; top: 14px; left: 14px; z-index: 6; pointer-events: none;
+    background: rgba(6, 12, 24, 0.76); backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 999px;
+    padding: 5px 11px; font-size: 11px; font-weight: 800; color: #e2e8f0;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+  .safe-overlay {
+    position: absolute; inset: 0; z-index: 8; pointer-events: none;
+    opacity: 0; transition: opacity 0.22s;
+  }
+  .safe-overlay.visible { opacity: 1; }
+  .sz-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 10%;
+    background: rgba(239, 68, 68, 0.16); border-bottom: 1.5px dashed rgba(248, 113, 113, 0.8);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+    font-size: 10px; font-weight: 800; color: #fca5a5;
+  }
+  .sz-right {
+    position: absolute; right: 0; bottom: 20%; width: 16%; height: 40%;
+    background: rgba(245, 158, 11, 0.16); border: 1.5px dashed rgba(251, 191, 36, 0.8); border-right: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+    font-size: 10px; color: #fde68a; font-weight: 800;
+  }
+  .sz-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 20%;
+    background: rgba(239, 68, 68, 0.16); border-top: 1.5px dashed rgba(248, 113, 113, 0.8);
+    padding: 8px 14px; font-size: 10px; font-weight: 800; color: #fca5a5;
+  }
+
+  .play-overlay {
+    position: absolute; inset: 0; z-index: 12; background: rgba(4, 8, 18, 0.44);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .play-overlay.hidden { opacity: 0; pointer-events: none; }
+  .big-play {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, #00f0ff, #10b981);
+    color: #031510; font-size: 28px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; padding-left: 4px;
+    box-shadow: 0 0 36px rgba(0, 240, 255, 0.55);
+  }
+  .play-hint {
+    background: rgba(0, 0, 0, 0.78); border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  }
+
+  .controls {
+    width: 360px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    background: #172036; border: 1px solid #2b385a; color: #e2e8f0;
+    padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .btn:hover { background: #223052; color: #fff; }
+  .btn.primary { background: linear-gradient(135deg, #00f0ff, #10b981); color: #041913; border: none; }
+  .btn.on { background: rgba(0, 240, 255, 0.16); border-color: var(--cyan); color: var(--cyan); }
+  .btn.gold { background: linear-gradient(135deg, #ffd166, #f59e0b); color: #1e1402; border: none; width: 100%; padding: 10px; font-size: 13px; }
+  .scrubber { width: 100%; accent-color: #00f0ff; cursor: pointer; }
+  .time-read { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--dim); }
+  .status-line { font-size: 11.5px; color: #6ee7b7; text-align: center; font-weight: 700; min-height: 16px; }
+
+  .side-panel { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px 20px;
+  }
+  .card-title { font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tag {
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7;
+  }
+  .persona-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .p-btn {
+    padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--dim); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all 0.16s;
+  }
+  .p-btn small { font-size: 10.5px; font-weight: 600; opacity: 0.85; }
+  .p-btn.active {
+    border-color: var(--gold); color: #fff;
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(0, 240, 255, 0.14));
+    box-shadow: 0 0 18px rgba(255, 209, 102, 0.18);
+  }
+  .tip-banner {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.28);
+    font-size: 13px; color: #a5f3fc; font-weight: 700;
+  }
+  .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  @media (max-width: 700px) { .guide-grid, .persona-grid { grid-template-columns: 1fr; } }
+  .guide-item {
+    background: rgba(17, 24, 45, 0.72); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.5; color: #cbd5e1;
+  }
+  .guide-item strong { color: #ffd166; display: block; margin-bottom: 3px; }
+
+  .beat-list { display: flex; flex-direction: column; gap: 8px; }
+  .beat-item {
+    display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start;
+    padding: 10px 12px; border-radius: 12px; background: rgba(17, 24, 45, 0.78);
+    border: 1px solid rgba(255,255,255,0.08); cursor: pointer; transition: all 0.16s;
+  }
+  .beat-item:hover { border-color: #475569; }
+  .beat-item.active { border-color: var(--cyan); background: rgba(0, 240, 255, 0.09); }
+  .beat-time {
+    font-size: 11px; font-weight: 800; color: var(--gold); background: rgba(255, 209, 102, 0.14);
+    padding: 4px 6px; border-radius: 8px; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  .beat-role { font-size: 12px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .beat-line { font-size: 13px; color: #e2e8f0; line-height: 1.45; }
+
+  .orig-box {
+    background: rgba(252, 250, 242, 0.05); border-left: 4px solid #5b9bd5;
+    padding: 12px 14px; border-radius: 8px; font-size: 13px; line-height: 1.68;
+    color: #cbd5e1; white-space: pre-line;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="badge">REALITY VIEW STUDIO V2</span>
+    <h1>리얼리티 일타 스튜디오 — 집합의 이해 (Lv.1 · Lv.2 · Lv.3 수준별 완성판)</h1>
+  </div>
+  <div class="nav-links">
+    <a class="nav-btn" href="./index.html">🏆 전 4단원 32편 마스터 스튜디오</a>
+    <a class="nav-btn" href="./index.html?ep=01">📘 1편 집합의 이해 (통합)</a>
+    <a class="nav-btn" href="./index.html?ep=02">🕳️ 2편 공집합의 이해 (통합)</a>
+  </div>
+</header>
+
+<main class="studio-shell">
+  <!-- LEFT: 9:16 REALITY AR STAGE -->
+  <section class="stage-col">
+    <div class="quick-pill-bar">
+      <button class="qp-btn active" data-mode="REALITY_AR">🎥 리얼리티 AR</button>
+      <button class="qp-btn" data-mode="DUAL_ANALYSIS">🧪 듀얼 분석</button>
+      <button class="qp-btn" data-mode="PURE_3D">🌌 퓨어 3D</button>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="shorts-top-bar"><div id="progressBar" class="shorts-progress"></div></div>
+      <div class="shorts-pill"><span class="live-dot"></span><span id="badgeTxt">Lv.3 일타 · 고속 3초컷</span></div>
+      <canvas id="stage" width="720" height="1280"></canvas>
+
+      <div id="safeOverlay" class="safe-overlay">
+        <div class="sz-top">상단 쇼츠 UI 영역 (제목·검색)</div>
+        <div class="sz-right"><span>❤</span><span>💬</span><span>↗</span></div>
+        <div class="sz-bottom">하단 쇼츠 UI (채널·설명)</div>
+      </div>
+
+      <div id="playOverlay" class="play-overlay">
+        <div class="big-play">▶</div>
+        <div class="play-hint">클릭해서 선택한 레벨의 전용 성우 MP3 + 영상 재생</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="scrubber" class="scrubber" type="range" min="0" max="52.0" step="0.05" value="0" />
+      <div class="ctrl-row">
+        <div style="display:flex;gap:6px">
+          <button id="btnPlay" class="btn primary">▶ 재생</button>
+          <button id="btnRestart" class="btn">↺ 처음</button>
+        </div>
+        <span id="timeReadout" class="time-read">00.0s / 52.0s</span>
+      </div>
+      <div class="ctrl-row">
+        <button id="btnSfx" class="btn on">🔊 AR 사운드 ON</button>
+        <button id="btnVoice" class="btn on">🎙️ 수준별 성우 MP3 ON</button>
+        <button id="btnSafe" class="btn">📐 SafeZone</button>
+      </div>
+      <button id="btnExport" class="btn gold">⚡ 영상+성우+효과음 60fps 무료 .webm 저장</button>
+      <div id="statusMsg" class="status-line">레벨을 바꾸면 대사·성우 목소리·속도·칠판 시각화가 모두 바뀝니다!</div>
+    </div>
+  </section>
+
+  <!-- RIGHT: GUIDE + PERSONA + STORYBOARD + ORIGINAL TEXT -->
+  <section class="side-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🛠️ 뷰 모드 × 난이도 페르소나 사용 가이드</span>
+        <span id="voiceChip" class="tag">현재 음성: 남성 일타 고속 (+19%)</span>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <strong>1) 🎥 리얼리티 AR</strong>
+          실사 강사의 유리 칠판 위에 AR 홀로그램을 띄우는 <b>유튜브 쇼츠 훅(Hook)</b>용
+        </div>
+        <div class="guide-item">
+          <strong>2) 🧪 듀얼 분석</strong>
+          위: 강사 실사 / 아래: 확대 개념 칠판으로 나누는 <b>학원 수업·복습 설명</b>용
+        </div>
+        <div class="guide-item">
+          <strong>3) 🌌 퓨어 3D</strong>
+          강사를 숨기고 회전 3D 구체를 띄우는 <b>얼굴 없는 모션그래픽</b>용
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 난이도 페르소나 선택 (클릭 시 음성·대사·칠판 즉시 교체)</span>
+      </div>
+      <div class="persona-grid">
+        <button class="p-btn" data-p="LV1">
+          <span>Lv.1 개념 입문</span>
+          <small>👩 친절 여성 (+4% · 기초 비유)</small>
+        </button>
+        <button class="p-btn" data-p="LV2">
+          <span>Lv.2 내신 정석</span>
+          <small>👨‍🏫 남성 정석 (+10% · 기호·서술형)</small>
+        </button>
+        <button class="p-btn active" data-p="LV3">
+          <span>Lv.3 일타 3초컷</span>
+          <small>🔥 남성 고속 (+19% · 함정 소거)</small>
+        </button>
+      </div>
+      <div id="tipBanner" class="tip-banner">🔥 일타 비법 · 형용사 0.1초 소거 + 최상급('가장 큰') 역함정 + ∈/⊂ 기호 구분!</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎬 현재 레벨 타임라인 콘티 (클릭 시 해당 초로 점프)</span>
+      </div>
+      <div id="beatList" class="beat-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📖 교과서 원문 (명품수학 중1(상) 11쪽 · Math Green Story)</span></div>
+      <div class="orig-box">‘집합’은 한자 集合의 음역이다. 집합이라는 용어는 수학에서 만들어진 것이 아니라, 일상적으로 흔히 사용되는 어휘이다.
+集(집)에는 ‘모으다 또는 모이다’의 뜻이 있다. 合(합)에는 ‘모이다 또는 합하다’의 뜻이 있다. 그래서 집합은, 일상적으로는, ‘한 군데로 모임 또는 한 군데로 모음’이란 뜻으로 사용된다.
+이런 의미로 쓰이던 집합이라는 용어가 수학 분야로 와서는, 대체로 ‘범위가 확정된 어떤 것들의 모임’이라는 뜻으로, 다소 변형되어 사용되고 있는 것이다.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+const W = canvas.width;   // 720
+const H = canvas.height;  // 1280
+
+let viewMode = "REALITY_AR";
+let persona = "LV3";
+let isPlaying = false;
+let currentTime = 0;
+let lastTs = null;
+let sfxOn = true;
+let voiceOn = true;
+let safeOn = false;
+let lastBeatIdx = -1;
+let firedCues = new Set();
+let curSource = null;
+let voiceRawCache = {};
+let voiceDecodedCache = {};
+let voiceEndedAt = 0;
+let voiceStarting = false;
+let voicePlaying = false;
+let voiceSeq = 0;
+let studioImg = null;
+let studioImgReady = false;
+let activeRecorder = null;
+let exportStopping = false;
+
+// Load Reality Instructor Studio V2 cleanly without canvas CORS taint
+(async function loadStudioImage() {
+  const candidates = ["./assets/reality-instructor-studio.jpg"];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (!res.ok) continue;
+      const buf = await res.arrayBuffer();
+      const blobUrl = URL.createObjectURL(new Blob([buf], { type: "image/jpeg" }));
+      const im = new Image();
+      im.onload = () => { studioImg = im; studioImgReady = true; if (!isPlaying) renderFrame(currentTime); };
+      im.src = blobUrl;
+      return;
+    } catch (_) {}
+  }
+})();
+
+// Exact MP3-measured timelines (+0.75s~+0.83s breathing margin per beat -> ZERO audio cut-off!)
+const PERSONAS = {
+  LV1: {
+    duration: 46.5,
+    audioPrefix: "reality_set_lv1",
+    accent: "#34d399",
+    badge: "Lv.1 개념 입문 · 👩 친절 기초",
+    voiceLabel: "현재 음성: 여성 친절 기초 (+4% · 46.5초)",
+    tip: "💡 입문 포인트 · '예쁜 꽃'처럼 주관적인 모임은 탈락! 누구나 답이 똑같은 모임만 집합이에요.",
+    checklist: ["집합 = 기준이 딱 정해진 모임", "'예쁜/큰/키 큰' 애매한 말 ❌", "'10보다 작은 짝수' = {2,4,6,8} ⭕"],
+    beats: [
+      { start: 0.0, end: 10.5, role: "① 0~10.5s · 친절한 인사 & 훅", sub: "운동장 ‘모여라 집합!’ → 아주 쉬운 모임 이야기", tts: "안녕하세요! 운동장에서 '모여라 집합!' 들어보셨죠? 사실 수학의 집합도 똑같이 '모임'에서 시작했어요." },
+      { start: 10.5, end: 19.1, role: "② 10.5~19.1s · 쉬운 한자 놀이", sub: "集(모을 집) + 合(합할 합) = 여럿이 한 군데로!", tts: "한자로 모을 집, 합할 합! 원래는 여러 개를 한 군데로 모은다는 아주 쉬운 일상 단어랍니다." },
+      { start: 19.1, end: 27.8, role: "③ 19.1~27.8s · 생활 예시 비교", sub: "🌸 ‘예쁜 꽃’ (생각이 다름 ❌) → 집합 탈락!", tts: "하지만 수학에선 약속이 하나 있어요. '예쁜 꽃'처럼 사람마다 생각이 다른 모임은 집합이 안 돼요." },
+      { start: 27.8, end: 37.1, role: "④ 27.8~37.1s · 분명한 모임 통과", sub: "10보다 작은 짝수 = {2, 4, 6, 8} 만 합격 ⭕!", tts: "대신 '10보다 작은 짝수'처럼 누가 골라도 똑같이 2, 4, 6, 8이 나오는 분명한 모임만 진짜 집합이에요!" },
+      { start: 37.1, end: 46.5, role: "⑤ 37.1~46.5s · 쏙 들어가는 그림", sub: "2는 동그라미 안에 쏙! 5는 바깥에 쏙!", tts: "기억하세요! 기준이 딱 정해진 모임이 집합! 2는 안에 쏙 들어가고, 5는 바깥에 있답니다." }
+    ]
+  },
+  LV2: {
+    duration: 47.7,
+    audioPrefix: "reality_set_lv2",
+    accent: "#38bdf8",
+    badge: "Lv.2 내신 정석 · 👨‍🏫 서술형 대비",
+    voiceLabel: "현재 음성: 남성 내신 정석 (+10% · 47.7초)",
+    tip: "📘 내신 핵심 · 원소나열법 ⇄ 조건제시법 변환 + ∈ / ∉ 기호 + 중복 금지 & 순서 무관!",
+    checklist: ["원소나열법 {2,4,6,8} ⇄ 조건제시법", "원소 기호 ∈ / ∉ & 원소 개수 n(A)=4", "중복 {1,1,2} 금지 · 순서 무관 {2,4}={4,2}"],
+    beats: [
+      { start: 0.0, end: 8.9, role: "① 0~8.9s · 내신 서술형 1번 공략", sub: "교과서 정의 + 표현법 + 원소 기호 3대 핵심!", tts: "내신 서술형 단골 1번! 집합의 교과서 정의와 기호 표현법 세 가지를 정확히 정리합니다." },
+      { start: 8.9, end: 17.0, role: "② 8.9~17.0s · 집합과 원소 정의", sub: "명확히 확정된 모임 = 집합 | 구성 대상 = 원소", tts: "집합은 대상의 범위가 명확히 확정된 모임이고, 그 안을 구성하는 하나하나를 '원소'라고 부릅니다." },
+      { start: 17.0, end: 27.1, role: "③ 17.0~27.1s · 두 가지 표현법", sub: "{2, 4, 6, 8}  ⇄  {x | x는 10 미만 양의 짝수}", tts: "표현법 두 가지! 원소를 직접 적는 원소나열법과, 조건을 쓰는 조건제시법을 자유롭게 바꿀 수 있어야 하죠." },
+      { start: 27.1, end: 38.4, role: "④ 27.1~38.4s · 기호 ∈ · ∉ · n(A)", sub: "2 ∈ A (속함) · 5 ∉ A (안 속함) · n(A) = 4", tts: "2가 A에 속하면 삼지창 기호 '2는 A의 원소', 5처럼 속하지 않으면 사선을 그어 주고, 원소 개수는 n(A)=4입니다." },
+      { start: 38.4, end: 47.7, role: "⑤ 38.4~47.7s · 서술형 감점 0순위", sub: "{1, 1, 2} ❌ 중복 X  |  {2, 4} = {4, 2} 순서 무관!", tts: "서술형 감점 주의! 같은 원소는 두 번 쓰지 않고, 순서를 바꿔 써도 완전히 같은 집합입니다." }
+    ]
+  },
+  LV3: {
+    duration: 52.0,
+    audioPrefix: "reality_set_lv3",
+    accent: "#ffd166",
+    badge: "Lv.3 일타 3초컷 · 🔥 킬러 함정",
+    voiceLabel: "현재 음성: 남성 일타 고속 (+19% · 52.0초)",
+    tip: "🔥 일타 3콤보 · ① 형용사 0.1초 소거 ② 최상급('가장 큰') 역함정 ⭕ ③ ∈ vs ⊂ 기호 낚시 주의!",
+    checklist: ["큰·예쁜·가까운 → 0.1초 소거 컷", "역함정: '가장 큰 한 자리 자연수'={9} ⭕", "원소∈집합  vs  {집합}⊂집합 구분!"],
+    beats: [
+      { start: 0.0, end: 9.2, role: "① 0~9.2s · 30초 → 3초 컷 선전포고", sub: "1번 문제 30초 쓰면 망! 일타 3초 컷 스캔!", tts: "내신 1번 문제에 30초 쓰면 망합니다! 일타 강사의 집합 3초 컷 스캔 비법, 바로 갑니다." },
+      { start: 9.2, end: 20.5, role: "② 9.2~20.5s · 형용사 0.1초 소거 레이저", sub: "큰 · 작은 · 예쁜 · 가까운 · 착한 → 해석 금지 소거!", tts: "선지 볼 때 해석하지 마세요! '큰, 작은, 예쁜, 가까운, 착한' 주관적 형용사 뜨는 순간 0.1초 만에 소거!" },
+      { start: 20.5, end: 29.9, role: "③ 20.5~29.9s · 고난도 역함정 (최상급!)", sub: "함정! ‘가장 큰 한 자리 자연수’ = { 9 } ⭕ 합격!", tts: "단, 함정 주의! '가장 큰 한 자리 자연수'처럼 최상급은 9로 유일하게 확정되니까 무조건 집합입니다!" },
+      { start: 29.9, end: 41.7, role: "④ 29.9~41.7s · 킬러 기호 낚시 (∈ vs ⊂)", sub: "원소 2 ∈ A  vs  집합 {2} ⊂ A (중괄호 낚시!)", tts: "두 번째 킬러 함정! 원소와 집합 사이는 삼지창 ∈, 집합과 집합 사이는 ⊂! 중괄호가 붙으면 기호가 바뀝니다!" },
+      { start: 41.7, end: 52.0, role: "⑤ 41.7~52.0s · 1~3번 10초 올킬 콤보", sub: "형용사 소거 → 최상급 ⭕ → ∈/⊂ 구분 = 올킬!", tts: "형용사 소거, 최상급 체크, 기호 구분! 이 3단 콤보면 집합 1~3번 문제 10초 안에 올킬입니다!" }
+    ]
+  }
+};
+
+function beatAudioUrl(lv, idx) {
+  return `./audio/${PERSONAS[lv].audioPrefix}_b${idx}.mp3?v=3`;
+}
+
+async function fetchBeatRaw(lv, idx) {
+  if (!voiceRawCache[lv]) voiceRawCache[lv] = [];
+  if (voiceRawCache[lv][idx]) return voiceRawCache[lv][idx];
+  const res = await fetch(beatAudioUrl(lv, idx), { cache: "no-store" });
+  if (!res.ok) throw new Error("MP3 fetch failed: " + res.status);
+  const buf = await res.arrayBuffer();
+  voiceRawCache[lv][idx] = buf;
+  return buf;
+}
+
+async function getDecodedBeat(lv, idx) {
+  sfx.init();
+  if (!voiceDecodedCache[lv]) voiceDecodedCache[lv] = [];
+  if (voiceDecodedCache[lv][idx]) return voiceDecodedCache[lv][idx];
+  const raw = await fetchBeatRaw(lv, idx);
+  const decoded = await sfx.ctx.decodeAudioData(raw.slice(0));
+  voiceDecodedCache[lv][idx] = decoded;
+  return decoded;
+}
+
+function preloadLevelAudio(lv) {
+  if (!voiceRawCache[lv]) voiceRawCache[lv] = [];
+  PERSONAS[lv].beats.forEach((_, idx) => {
+    if (!voiceRawCache[lv][idx]) fetchBeatRaw(lv, idx).catch(() => {});
+  });
+}
+
+async function ensureAllBeatsDecoded(lv) {
+  sfx.init();
+  const beats = PERSONAS[lv].beats;
+  await Promise.all(beats.map((_, idx) => getDecodedBeat(lv, idx)));
+}
+
+function isVoiceStillSpeaking() {
+  if (!voiceOn) return false;
+  return voiceStarting || voicePlaying;
+}
+
+function stopVoice() {
+  voiceSeq++;
+  voiceStarting = false;
+  voicePlaying = false;
+  if (curSource) {
+    const s = curSource;
+    curSource = null;
+    try { s.onended = null; s.stop(0); s.disconnect(); } catch (_) {}
+  }
+  voiceEndedAt = 0;
+}
+
+async function playBeatVoice(idx) {
+  if (!voiceOn || !isPlaying) return;
+  stopVoice();
+  const seq = ++voiceSeq;
+  const lv = persona;
+  voiceStarting = true;
+  voicePlaying = false;
+  voiceEndedAt = 0;
+  try {
+    const audioBuf = await getDecodedBeat(lv, idx);
+    if (seq !== voiceSeq || !isPlaying || !voiceOn || lv !== persona) {
+      if (seq === voiceSeq) voiceStarting = false;
+      return;
+    }
+    if (sfx.ctx.state === "suspended") await sfx.ctx.resume().catch(() => {});
+    const src = sfx.ctx.createBufferSource();
+    src.buffer = audioBuf;
+    src.connect(sfx.masterGain);
+    src.onended = () => {
+      if (curSource === src) {
+        curSource = null;
+        voicePlaying = false;
+        voiceStarting = false;
+        voiceEndedAt = performance.now();
+      }
+    };
+    curSource = src;
+    voiceStarting = false;
+    voicePlaying = true;
+    src.start(0);
+  } catch (_) {
+    if (seq === voiceSeq) {
+      voiceStarting = false;
+      voicePlaying = false;
+      voiceEndedAt = performance.now();
+    }
+  }
+}
+
+class ARSound {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.mediaDest = null;
+    this.keepOsc = null;
+    this.keepGain = null;
+  }
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        this.ctx = new AC();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 1.0;
+        this.masterGain.connect(this.ctx.destination);
+        if (this.ctx.createMediaStreamDestination) {
+          this.mediaDest = this.ctx.createMediaStreamDestination();
+          this.masterGain.connect(this.mediaDest);
+        }
+      }
+    }
+    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+  }
+  getAudioTracks() {
+    return this.mediaDest ? this.mediaDest.stream.getAudioTracks() : [];
+  }
+  startSilentKeepAlive() {
+    this.init();
+    if (!this.ctx || !this.mediaDest || this.keepOsc) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.frequency.value = 40;
+    g.gain.value = 0.00001;
+    osc.connect(g);
+    g.connect(this.mediaDest);
+    osc.start();
+    this.keepOsc = osc;
+    this.keepGain = g;
+  }
+  stopSilentKeepAlive() {
+    if (this.keepOsc) {
+      try { this.keepOsc.stop(); this.keepOsc.disconnect(); } catch (_) {}
+      this.keepOsc = null;
+    }
+    if (this.keepGain) {
+      try { this.keepGain.disconnect(); } catch (_) {}
+      this.keepGain = null;
+    }
+  }
+  play(kind) {
+    if (!sfxOn) return;
+    this.init();
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const g = this.ctx.createGain();
+    g.connect(this.masterGain);
+    const osc = this.ctx.createOscillator();
+    if (kind === "whoosh") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.28);
+      g.gain.setValueAtTime(0.10, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      osc.connect(g); osc.start(now); osc.stop(now + 0.31);
+    } else if (kind === "boom") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(135, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+      g.gain.setValueAtTime(0.28, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+      osc.connect(g); osc.start(now); osc.stop(now + 0.60);
+    } else {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(persona === "LV1" ? 660 : (persona === "LV2" ? 780 : 920), now);
+      g.gain.setValueAtTime(0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(g); osc.start(now); osc.stop(now + 0.10);
+    }
+  }
+}
+const sfx = new ARSound();
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function easeOut(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  if (fill) ctx.fill();
+  if (stroke) ctx.stroke();
+}
+
+function drawNeonLine(x1, y1, x2, y2, col, w) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w;
+  ctx.shadowColor = col; ctx.shadowBlur = 16;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.restore();
+}
+
+// Genuine 3D Perspective Sphere + Orbital Rings for PURE_3D mode
+function drawPure3DBackdrop(t, accentCol) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#020612");
+  g.addColorStop(0.5, "#071626");
+  g.addColorStop(1, "#02040a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = 470, radius = 230, fov = 560;
+  const yaw = t * 0.65, pitch = 0.35 + Math.sin(t * 0.4) * 0.12;
+  const proj = (x, y, z) => {
+    const cy1 = Math.cos(yaw), sy1 = Math.sin(yaw);
+    const x1 = x * cy1 - z * sy1, z1 = x * sy1 + z * cy1;
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const sc = fov / (fov + 240 + z2);
+    return { x: cx + x1 * sc, y: cy + y2 * sc, sc };
+  };
+
+  ctx.save();
+  ctx.strokeStyle = accentCol;
+  for (let lat = -2; lat <= 2; lat++) {
+    const phi = (lat / 3) * Math.PI * 0.5;
+    const r = radius * Math.cos(phi), y = radius * Math.sin(phi);
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let s = 0; s <= 32; s++) {
+      const th = (s / 32) * Math.PI * 2;
+      const p = proj(r * Math.cos(th), y, r * Math.sin(th));
+      if (s === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  for (let lon = 0; lon < 6; lon++) {
+    const th = (lon / 6) * Math.PI;
+    ctx.globalAlpha = 0.18;
+    ctx.beginPath();
+    for (let s = 0; s <= 24; s++) {
+      const ph = (s / 24) * Math.PI * 2;
+      const p = proj(radius * Math.sin(ph) * Math.cos(th), radius * Math.cos(ph), radius * Math.sin(ph) * Math.sin(th));
+      if (s === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawInstructorPlate(x, y, w, h, t) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (studioImgReady && studioImg) {
+    const zoom = 1.04 + 0.03 * Math.sin(t * 0.45);
+    const iw = studioImg.width, ih = studioImg.height;
+    const scale = Math.max(w / iw, h / ih) * zoom;
+    const dw = iw * scale, dh = ih * scale;
+    const dx = x + (w - dw) * 0.5 + Math.sin(t * 0.35) * 5;
+    const dy = y + (h - dh) * 0.18;
+    ctx.drawImage(studioImg, dx, dy, dw, dh);
+  } else {
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, "#0b1525"); g.addColorStop(1, "#050912");
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  }
+  const ov = ctx.createLinearGradient(x, y, x, y + h);
+  ov.addColorStop(0, "rgba(4, 10, 22, 0.45)");
+  ov.addColorStop(0.5, "rgba(4, 10, 22, 0.30)");
+  ov.addColorStop(1, "rgba(3, 8, 18, 0.86)");
+  ctx.fillStyle = ov;
+  ctx.fillRect(x, y, w, h);
+
+  if (viewMode === "REALITY_AR") {
+    const px = W * 0.37 + Math.sin(t * 2.2) * 8;
+    const py = H * 0.30 + Math.cos(t * 1.8) * 6;
+    const col = PERSONAS[persona].accent;
+    const flare = ctx.createRadialGradient(px, py, 2, px, py, 34);
+    flare.addColorStop(0, col);
+    flare.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = flare;
+    ctx.beginPath(); ctx.arc(px, py, 34, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawLevelVisual(lv, beatIdx, beatProgress, t, boxY, boxH) {
+  const cy = boxY + boxH * 0.47;
+  const accent = PERSONAS[lv].accent;
+  const fade = easeOut(beatProgress * 4.5);
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.textAlign = "center";
+
+  if (lv === "LV1") {
+    // Warm, intuitive beginner diagrams
+    if (beatIdx === 0) {
+      ctx.fillStyle = "rgba(6, 28, 22, 0.86)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4;
+      roundRect(ctx, 110, cy - 115, 500, 230, 28, true, true);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 92px 'Malgun Gothic', serif";
+      ctx.fillText("集合", W / 2, cy + 4);
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 28px 'Malgun Gothic', sans-serif";
+      ctx.fillText("“운동장 모여라 집합!” = 모임의 시작", W / 2, cy + 72);
+    } else if (beatIdx === 1) {
+      ctx.fillStyle = "rgba(6, 28, 22, 0.86)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3.5;
+      roundRect(ctx, 88, cy - 110, 245, 205, 22, true, true);
+      roundRect(ctx, 387, cy - 110, 245, 205, 22, true, true);
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 84px 'Malgun Gothic', serif";
+      ctx.fillText("集", 210, cy - 8);
+      ctx.fillStyle = "#ffd166"; ctx.fillText("合", 510, cy - 8);
+      ctx.fillStyle = "#fff"; ctx.font = "800 24px 'Malgun Gothic', sans-serif";
+      ctx.fillText("모을 집 (한데 모으기)", 210, cy + 52);
+      ctx.fillText("합할 합 (여럿이 합함)", 510, cy + 52);
+    } else if (beatIdx === 2) {
+      ctx.fillStyle = "rgba(44, 10, 22, 0.88)"; ctx.strokeStyle = "#ff2e63"; ctx.lineWidth = 4;
+      roundRect(ctx, 90, cy - 115, 540, 230, 26, true, true);
+      ctx.fillStyle = "#ff4d79"; ctx.font = "900 38px 'Malgun Gothic', sans-serif";
+      ctx.fillText("🌸 ‘예쁜 꽃들의 모임’ ❌", W / 2, cy - 28);
+      ctx.fillStyle = "#fecdd3"; ctx.font = "800 26px 'Malgun Gothic', sans-serif";
+      ctx.fillText("사람마다 기준이 다르면 집합 NO!", W / 2, cy + 36);
+    } else if (beatIdx === 3) {
+      ctx.fillStyle = "rgba(6, 36, 26, 0.9)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4;
+      roundRect(ctx, 84, cy - 120, 552, 240, 26, true, true);
+      ctx.fillStyle = "#34d399"; ctx.font = "900 32px 'Malgun Gothic', sans-serif";
+      ctx.fillText("⭕ ‘10보다 작은 자연수의 짝수’", W / 2, cy - 44);
+      ["2", "4", "6", "8"].forEach((n, idx) => {
+        const px = 195 + idx * 110;
+        ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(px, cy + 38, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#022c22"; ctx.font = "900 32px sans-serif"; ctx.fillText(n, px, cy + 50);
+      });
+    } else {
+      ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4.5; ctx.fillStyle = "rgba(6, 28, 22, 0.84)";
+      ctx.beginPath(); ctx.ellipse(W / 2 - 40, cy, 175, 115, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "900 32px sans-serif";
+      ctx.fillText("2, 4, 6, 8  (쏙!)", W / 2 - 40, cy + 12);
+      ctx.fillStyle = "#ff4d79"; ctx.font = "900 34px sans-serif";
+      ctx.fillText("5 ❌ (바깥)", W / 2 + 210, cy + 12);
+    }
+  } else if (lv === "LV2") {
+    // Clean school-exam textbook & symbolic notation visuals
+    if (beatIdx === 0) {
+      ctx.fillStyle = "rgba(8, 22, 44, 0.88)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
+      roundRect(ctx, 84, cy - 115, 552, 230, 22, true, true);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "900 34px sans-serif";
+      ctx.fillText("📘 내신 서술형 1번 핵심 마스터", W / 2, cy - 34);
+      ctx.fillStyle = "#e0f2fe"; ctx.font = "800 28px sans-serif";
+      ctx.fillText("① 정의   ② 두 가지 표현법   ③ ∈ / ∉", W / 2, cy + 36);
+    } else if (beatIdx === 1) {
+      ctx.fillStyle = "rgba(8, 22, 44, 0.88)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
+      roundRect(ctx, 78, cy - 125, 564, 245, 22, true, true);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "900 34px sans-serif";
+      ctx.fillText("집합(Set) = 범위가 확정된 모임", W / 2, cy - 42);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 34px sans-serif";
+      ctx.fillText("원소(Element) = 집합을 이루는 대상", W / 2, cy + 28);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "700 24px sans-serif";
+      ctx.fillText("예: A = {2, 4, 6, 8} 의 원소는 2, 4, 6, 8", W / 2, cy + 84);
+    } else if (beatIdx === 2) {
+      ctx.fillStyle = "rgba(8, 22, 44, 0.9)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
+      roundRect(ctx, 72, cy - 135, 576, 118, 18, true, true);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "900 26px sans-serif"; ctx.fillText("① 원소나열법", W / 2, cy - 90);
+      ctx.fillStyle = "#fff"; ctx.font = "900 34px sans-serif"; ctx.fillText("A = { 2, 4, 6, 8 }", W / 2, cy - 42);
+
+      ctx.fillStyle = "rgba(16, 40, 56, 0.92)"; ctx.strokeStyle = "#ffd166";
+      roundRect(ctx, 72, cy + 12, 576, 128, 18, true, true);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 26px sans-serif"; ctx.fillText("② 조건제시법", W / 2, cy + 56);
+      ctx.fillStyle = "#fff"; ctx.font = "900 26px sans-serif"; ctx.fillText("A = { x | x는 10 미만의 양의 짝수 }", W / 2, cy + 106);
+    } else if (beatIdx === 3) {
+      ctx.fillStyle = "rgba(8, 22, 44, 0.9)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
+      roundRect(ctx, 76, cy - 130, 568, 255, 22, true, true);
+      ctx.fillStyle = "#34d399"; ctx.font = "900 42px sans-serif"; ctx.fillText("2 ∈ A   (원소로 속함)", W / 2, cy - 52);
+      ctx.fillStyle = "#ff4d79"; ctx.fillText("5 ∉ A   (원소 아님)", W / 2, cy + 16);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 36px sans-serif"; ctx.fillText("n(A) = 4   (원소의 개수)", W / 2, cy + 84);
+    } else {
+      ctx.fillStyle = "rgba(8, 22, 44, 0.92)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4;
+      roundRect(ctx, 74, cy - 125, 572, 245, 22, true, true);
+      ctx.fillStyle = "#ff4d79"; ctx.font = "900 34px sans-serif"; ctx.fillText("{1, 1, 2} ❌ → 중복 표기 금지 → {1, 2}", W / 2, cy - 42);
+      ctx.fillStyle = "#38bdf8"; ctx.fillText("{2, 4, 6} = {6, 4, 2} ⭕ (순서 무관!)", W / 2, cy + 28);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "800 23px sans-serif"; ctx.fillText("내신 서술형 감점 방지 100% 체크!", W / 2, cy + 84);
+    }
+  } else {
+    // LV3 Star-Instructor High-Speed HUD & Exam Trap Scanner
+    if (beatIdx === 0) {
+      ctx.fillStyle = "rgba(24, 14, 6, 0.9)"; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 4.5;
+      roundRect(ctx, 84, cy - 115, 552, 230, 24, true, true);
+      ctx.fillStyle = "#ff4d79"; ctx.font = "900 42px sans-serif"; ctx.fillText("⏱ 30초 풀이 ❌ → 3초 컷 ⚡", W / 2, cy - 28);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 30px sans-serif"; ctx.fillText("일타 강사의 집합 킬러 스캔!", W / 2, cy + 44);
+    } else if (beatIdx === 1) {
+      ctx.fillStyle = "rgba(38, 8, 18, 0.9)"; ctx.strokeStyle = "#ff2e63"; ctx.lineWidth = 4;
+      roundRect(ctx, 68, cy - 140, 584, 280, 22, true, true);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 28px sans-serif"; ctx.fillText("🔥 0.1초 형용사 스캔 소거기", W / 2, cy - 88);
+      const bads = ["① 큰 수의 모임  ❌", "② 예쁜 꽃의 모임 ❌", "③ 0에 가까운 수 ❌", "④ 착한 학생들  ❌"];
+      bads.forEach((txt, i) => {
+        ctx.fillStyle = "#fda4af"; ctx.font = "800 28px sans-serif";
+        ctx.fillText(txt, W / 2, cy - 30 + i * 44);
+      });
+    } else if (beatIdx === 2) {
+      ctx.fillStyle = "rgba(18, 28, 12, 0.92)"; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 4.5;
+      roundRect(ctx, 70, cy - 125, 580, 245, 22, true, true);
+      ctx.fillStyle = "#ff4d79"; ctx.font = "900 28px sans-serif"; ctx.fillText("⚠ 최상급 함정 주의!", W / 2, cy - 62);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 32px sans-serif"; ctx.fillText("“가장 큰 한 자리 자연수”", W / 2, cy - 6);
+      ctx.fillStyle = "#34d399"; ctx.font = "900 42px sans-serif"; ctx.fillText("= { 9 }  ⭕ 무조건 집합!", W / 2, cy + 62);
+    } else if (beatIdx === 3) {
+      ctx.fillStyle = "rgba(14, 16, 36, 0.92)"; ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 4;
+      roundRect(ctx, 64, cy - 135, 592, 265, 22, true, true);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 28px sans-serif"; ctx.fillText("⚔ 2번째 킬러 낚시 (중괄호 유무!)", W / 2, cy - 78);
+      ctx.fillStyle = "#34d399"; ctx.font = "900 38px sans-serif"; ctx.fillText("2  ∈  A    (원소 ↔ 집합)", W / 2, cy - 12);
+      ctx.fillStyle = "#00f0ff"; ctx.font = "900 38px sans-serif"; ctx.fillText("{2}  ⊂  A   (집합 ↔ 집합)", W / 2, cy + 52);
+      ctx.fillStyle = "#fda4af"; ctx.font = "800 23px sans-serif"; ctx.fillText("중괄호 { } 붙으면 ∈ 아니라 ⊂ 로 바뀐다!", W / 2, cy + 102);
+    } else {
+      ctx.fillStyle = "rgba(24, 14, 6, 0.92)"; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 4.5;
+      roundRect(ctx, 64, cy - 115, 592, 230, 24, true, true);
+      ctx.fillStyle = "#ffd166"; ctx.font = "900 36px sans-serif"; ctx.fillText("⚡ 일타 3콤보 = 10초 올킬!", W / 2, cy - 34);
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 26px sans-serif"; ctx.fillText("① 형용사 소거  ② 최상급 ⭕  ③ ∈ vs ⊂", W / 2, cy + 36);
+    }
+  }
+  ctx.restore();
+}
+
+function getBeatAt(t) {
+  const list = PERSONAS[persona].beats;
+  let idx = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (t >= list[i].start) idx = i;
+  }
+  const b = list[idx];
+  const prog = clamp((t - b.start) / Math.max(0.5, b.end - b.start), 0, 1);
+  return { idx, beat: b, prog };
+}
+
+function renderFrame(t) {
+  const p = PERSONAS[persona];
+  const { idx, beat, prog } = getBeatAt(t);
+  ctx.fillStyle = "#040812";
+  ctx.fillRect(0, 0, W, H);
+
+  if (viewMode === "REALITY_AR") {
+    drawInstructorPlate(0, 0, W, H, t);
+    drawLevelVisual(persona, idx, prog, t, 420, 560);
+  } else if (viewMode === "DUAL_ANALYSIS") {
+    drawInstructorPlate(0, 0, W, 460, t);
+    // Dedicated enlarged dark blackboard bottom panel
+    ctx.fillStyle = "#06111c";
+    ctx.fillRect(0, 460, W, H - 460);
+    drawNeonLine(0, 460, W, 460, p.accent, 5);
+    ctx.fillStyle = p.accent; ctx.font = "900 22px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("🧪 확대 판서 분석실 · " + p.badge, 42, 505);
+    drawLevelVisual(persona, idx, prog, t, 500, 420);
+    // Structured bottom checklist cards inside dual mode
+    p.checklist.forEach((chk, i) => {
+      const y = 890 + i * 38;
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "800 22px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("✔ " + chk, 48, y);
+    });
+  } else {
+    // PURE_3D: Full-bleed 3D wireframe + depth visualization
+    drawPure3DBackdrop(t, p.accent);
+    drawLevelVisual(persona, idx, prog, t, 260, 680);
+  }
+
+  // Bottom HUD Subtitle Chip
+  ctx.save();
+  ctx.fillStyle = "rgba(6, 12, 24, 0.90)";
+  ctx.strokeStyle = p.accent;
+  ctx.lineWidth = 2.5;
+  roundRect(ctx, 40, 1020, W - 80, 106, 18, true, true);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 26px 'Malgun Gothic', sans-serif";
+  ctx.fillText(beat.sub, W / 2, 1082);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "800 21px 'Malgun Gothic', sans-serif";
+  ctx.fillText("@리얼리티일타_수학 · " + p.badge + " · " + viewMode, 44, 1178);
+  ctx.restore();
+}
+
+function syncUI() {
+  const p = PERSONAS[persona];
+  const pct = (currentTime / p.duration) * 100;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("scrubber").max = p.duration;
+  document.getElementById("scrubber").value = currentTime;
+  document.getElementById("timeReadout").textContent = `${currentTime.toFixed(1).padStart(4, "0")}s / ${p.duration.toFixed(1)}s`;
+  const { idx } = getBeatAt(currentTime);
+  if (idx !== lastBeatIdx) {
+    lastBeatIdx = idx;
+    document.querySelectorAll(".beat-item").forEach((el, i) => el.classList.toggle("active", i === idx));
+    if (isPlaying) playBeatVoice(idx);
+  }
+}
+
+function buildStoryboard() {
+  const p = PERSONAS[persona];
+  document.getElementById("badgeTxt").textContent = p.badge;
+  document.getElementById("tipBanner").textContent = p.tip;
+  document.getElementById("voiceChip").textContent = p.voiceLabel;
+  const list = document.getElementById("beatList");
+  list.innerHTML = p.beats.map((b, i) => `
+    <div class="beat-item" data-idx="${i}">
+      <div class="beat-time">${b.start}s~${b.end}s</div>
+      <div>
+        <div class="beat-role">${b.role}</div>
+        <div class="beat-line">${b.tts}</div>
+      </div>
+    </div>
+  `).join("");
+  list.querySelectorAll(".beat-item").forEach((el, i) => {
+    el.onclick = () => {
+      currentTime = p.beats[i].start + 0.05;
+      lastBeatIdx = -1; firedCues.clear();
+      if (!isPlaying) startPlay();
+      syncUI(); renderFrame(currentTime);
+    };
+  });
+}
+
+function cue(k, fn) {
+  if (!firedCues.has(k)) { firedCues.add(k); fn(); }
+}
+
+function tick(ts) {
+  if (!isPlaying) return;
+  const dt = Math.min(0.08, (ts - lastTs) / 1000);
+  lastTs = ts;
+  const p = PERSONAS[persona];
+  const curBeat = p.beats[lastBeatIdx >= 0 ? lastBeatIdx : 0];
+  const nextTime = currentTime + dt;
+
+  const holding = curBeat && nextTime >= curBeat.end - 0.05 && (isVoiceStillSpeaking() || (voiceEndedAt > 0 && performance.now() - voiceEndedAt < 250));
+  currentTime = holding ? Math.min(currentTime, curBeat.end - 0.05) : nextTime;
+
+  if (currentTime >= p.duration) {
+    if (isVoiceStillSpeaking() || (voiceEndedAt > 0 && performance.now() - voiceEndedAt < 450)) {
+      currentTime = p.duration - 0.04;
+    } else if (recording) {
+      currentTime = p.duration;
+      if (!exportStopping && activeRecorder && activeRecorder.state === "recording") {
+        exportStopping = true;
+        setTimeout(() => {
+          if (activeRecorder && activeRecorder.state === "recording") activeRecorder.stop();
+        }, 250);
+      }
+    } else {
+      currentTime = 0; lastBeatIdx = -1; firedCues.clear();
+    }
+  }
+
+  p.beats.forEach((b, i) => {
+    if (currentTime >= b.start + 0.2) cue(persona + "_" + i, () => sfx.play(i === 0 ? "whoosh" : (i === 4 ? "boom" : "tick")));
+  });
+
+  syncUI();
+  renderFrame(currentTime);
+  if (isPlaying) requestAnimationFrame(tick);
+}
+
+function startPlay() {
+  isPlaying = true;
+  lastTs = performance.now();
+  document.getElementById("playOverlay").classList.add("hidden");
+  document.getElementById("btnPlay").textContent = "⏸ 일시정지";
+  lastBeatIdx = -1;
+  sfx.init();
+  preloadLevelAudio(persona);
+  syncUI();
+  requestAnimationFrame(tick);
+}
+
+function pausePlay() {
+  isPlaying = false;
+  document.getElementById("playOverlay").classList.remove("hidden");
+  document.getElementById("btnPlay").textContent = "▶ 재생";
+  stopVoice();
+}
+
+document.getElementById("playOverlay").onclick = startPlay;
+canvas.onclick = () => isPlaying ? pausePlay() : startPlay();
+document.getElementById("btnPlay").onclick = () => isPlaying ? pausePlay() : startPlay();
+document.getElementById("btnRestart").onclick = () => {
+  currentTime = 0; lastBeatIdx = -1; firedCues.clear();
+  if (!isPlaying) startPlay(); else syncUI();
+};
+document.getElementById("scrubber").oninput = (e) => {
+  currentTime = parseFloat(e.target.value);
+  lastBeatIdx = -1; firedCues.clear();
+  syncUI(); renderFrame(currentTime);
+};
+document.getElementById("btnSfx").onclick = (e) => {
+  sfxOn = !sfxOn;
+  e.target.textContent = sfxOn ? "🔊 AR 사운드 ON" : "🔇 AR 사운드 OFF";
+  e.target.classList.toggle("on", sfxOn);
+};
+document.getElementById("btnVoice").onclick = (e) => {
+  voiceOn = !voiceOn;
+  e.target.textContent = voiceOn ? "🎙️ 수준별 성우 MP3 ON" : "🎙️ 수준별 성우 MP3 OFF";
+  e.target.classList.toggle("on", voiceOn);
+  if (!voiceOn) stopVoice();
+  else if (isPlaying) { lastBeatIdx = -1; syncUI(); }
+};
+document.getElementById("btnSafe").onclick = (e) => {
+  safeOn = !safeOn;
+  document.getElementById("safeOverlay").classList.toggle("visible", safeOn);
+  e.target.classList.toggle("on", safeOn);
+};
+document.querySelectorAll(".qp-btn").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".qp-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    viewMode = b.dataset.mode;
+    document.getElementById("statusMsg").textContent = "뷰 모드 전환 완료: " + b.textContent.trim();
+    renderFrame(currentTime);
+  };
+});
+document.querySelectorAll(".p-btn").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".p-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    persona = b.dataset.p;
+    currentTime = 0;
+    lastBeatIdx = -1;
+    firedCues.clear();
+    preloadLevelAudio(persona);
+    buildStoryboard();
+    syncUI();
+    renderFrame(currentTime);
+    document.getElementById("statusMsg").textContent = "✅ " + PERSONAS[persona].badge + " (음성·판서·속도 전환됨)";
+    if (!isPlaying) startPlay();
+  };
+});
+
+let recording = false;
+document.getElementById("btnExport").onclick = async () => {
+  if (recording) return;
+  if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+    document.getElementById("statusMsg").textContent = "이 브라우저는 WebM 녹화를 지원하지 않습니다.";
+    return;
+  }
+  const lvSnap = persona;
+  const dur = PERSONAS[lvSnap].duration;
+  const statusEl = document.getElementById("statusMsg");
+  recording = true;
+  exportStopping = false;
+
+  if (!voiceOn) {
+    voiceOn = true;
+    const bv = document.getElementById("btnVoice");
+    bv.textContent = "🎙️ 수준별 성우 MP3 ON";
+    bv.classList.add("on");
+  }
+
+  sfx.init();
+  statusEl.textContent = "⏳ 성우 MP3 5개 오디오 트랙 디코딩 중...";
+  try {
+    await ensureAllBeatsDecoded(lvSnap);
+  } catch (err) {
+    recording = false;
+    statusEl.textContent = "❌ 오디오 디코딩 실패: " + (err && err.message ? err.message : err);
+    return;
+  }
+
+  sfx.startSilentKeepAlive();
+  const videoTracks = canvas.captureStream(60).getVideoTracks();
+  const audioTracks = sfx.getAudioTracks();
+  const stream = new MediaStream([...videoTracks, ...audioTracks]);
+
+  const mimeCandidates = [
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+  const mime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "video/webm";
+  let rec;
+  try {
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000, audioBitsPerSecond: 192000 });
+  } catch (_) {
+    rec = new MediaRecorder(stream);
+  }
+  activeRecorder = rec;
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+  const safetyTimer = setTimeout(() => {
+    if (rec.state === "recording") rec.stop();
+  }, (dur + 6) * 1000);
+
+  rec.onstop = () => {
+    clearTimeout(safetyTimer);
+    recording = false;
+    exportStopping = false;
+    activeRecorder = null;
+    sfx.stopSilentKeepAlive();
+    pausePlay();
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `reality-set-${lvSnap.toLowerCase()}-${viewMode.toLowerCase()}.webm`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    statusEl.textContent = `✅ 영상+성우+효과음(${audioTracks.length} Audio) .webm 저장 완료: ${a.download}`;
+  };
+
+  currentTime = 0; lastBeatIdx = -1; firedCues.clear();
+  stopVoice();
+  rec.start(250);
+  startPlay();
+  statusEl.textContent = `🎙️ 영상+성우+효과음 동시 녹화 중... (${lvSnap} · ${dur}초)`;
+};
+
+preloadLevelAudio(persona);
+buildStoryboard();
+syncUI();
+renderFrame(0);
+</script>
+</body>
+</html>
