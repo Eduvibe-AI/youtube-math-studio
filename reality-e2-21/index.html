@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>🌟 초2(나) 전 4단원 완주(21편) 리얼리티 AR 스튜디오 V2 — 명품수학 초등 2 완전 정복</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="icon" href="../favicon.ico" />
 <style>
   :root {
     --bg: #04060d;
@@ -335,9 +337,14 @@
         <button id="btnSfx" class="btn on">🔊 AR 사운드 ON</button>
         <button id="btnVoice" class="btn on">🎙️ 수준별 성우 MP3 ON</button>
         <button id="btnSafe" class="btn">📐 SafeZone</button>
+        <button id="btnAutoNext" class="btn on" title="현재 편 종료 시 다음 편 자동 연속 재생">⏭ 연속재생 ON</button>
       </div>
       <button id="btnExport" class="btn gold">⚡ 영상+성우+효과음 60fps 무료 .webm 저장</button>
       <div id="statusMsg" class="status-line">초2(나) 전 4단원 21편 × 3레벨 × 5비트(총 315개 MP3) 완전 정복 준비 완료!</div>
+      <div class="ctrl-row" style="margin-top:4px;gap:6px">
+        <button id="btnQuickNext" class="btn" style="flex:1">⏭ 다음 편 바로 재생</button>
+        <a class="btn" href="../shorts-studio-hub.html#realitySearchSection" style="flex:1;text-align:center;text-decoration:none">🔍 285편 검색 허브</a>
+      </div>
     </div>
   </section>
 
@@ -1262,6 +1269,10 @@ function tick(ts) {
           if (activeRecorder && activeRecorder.state === "recording") activeRecorder.stop();
         }, 250);
       }
+    } else if (typeof autoNextOn !== "undefined" && autoNextOn && EPISODES.length > 1) {
+      selectEpisode(curEpIdx + 1);
+      startPlay();
+      return;
     } else {
       currentTime = 0; lastBeatIdx = -1; firedCues.clear();
     }
@@ -1326,6 +1337,22 @@ document.getElementById("btnSafe").onclick = (e) => {
 };
 document.getElementById("prevEpBtn").onclick = () => selectEpisode(curEpIdx - 1);
 document.getElementById("nextEpBtn").onclick = () => selectEpisode(curEpIdx + 1);
+let autoNextOn = true;
+const btnAutoNextEl = document.getElementById("btnAutoNext");
+if (btnAutoNextEl) {
+  btnAutoNextEl.onclick = (e) => {
+    autoNextOn = !autoNextOn;
+    e.target.textContent = autoNextOn ? "⏭ 연속재생 ON" : "🔁 한 편 반복";
+    e.target.classList.toggle("on", autoNextOn);
+  };
+}
+const btnQuickNextEl = document.getElementById("btnQuickNext");
+if (btnQuickNextEl) {
+  btnQuickNextEl.onclick = () => {
+    selectEpisode(curEpIdx + 1);
+    startPlay();
+  };
+}
 
 document.querySelectorAll(".qp-btn").forEach(b => {
   b.onclick = () => {
