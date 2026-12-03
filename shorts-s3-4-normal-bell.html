@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[확률과 통계] 정규분포 3D 종곡선 & 표준화 Z=(X-m)/σ (68-95-99.7%) | 3D Shorts Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-studio: #04060d;
+      --bg-panel: #0b1020;
+      --bg-card: #11182d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #00F0FF;
+      --orange: #FF6B00;
+      --violet: #A855F7;
+      --gold: #FFD700;
+      --emerald: #10B981;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 15%, #0e1630 0%, #04060d 62%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .studio-shell {
+      display: flex; align-items: center; justify-content: center;
+      gap: 28px; max-width: 1180px; width: 100%;
+    }
+    .stage-wrapper {
+      position: relative;
+      height: min(90vh, 860px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #060913;
+      box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.22), 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 60px rgba(0, 240, 255, 0.08);
+      flex-shrink: 0; user-select: none;
+    }
+    .stage-wrapper canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #gl-canvas { z-index: 1; }
+    #hud-canvas { z-index: 2; pointer-events: none; }
+    #safe-zone-overlay { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+    #safe-zone-overlay.visible { opacity: 1; }
+    .sz-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 10%;
+      background: rgba(239, 68, 68, 0.14); border-bottom: 1.5px dashed rgba(248, 113, 113, 0.75);
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+      font-size: 11px; font-weight: 700; color: #fca5a5; letter-spacing: 0.04em;
+    }
+    .sz-right {
+      position: absolute; right: 0; bottom: 20%; width: 16%; height: 40%;
+      background: rgba(245, 158, 11, 0.14);
+      border-left: 1.5px dashed rgba(251, 191, 36, 0.75); border-top: 1.5px dashed rgba(251, 191, 36, 0.75); border-bottom: 1.5px dashed rgba(251, 191, 36, 0.75);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 10px 0;
+    }
+    .sz-icon-dot {
+      width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed rgba(251, 191, 36, 0.8);
+      background: rgba(245, 158, 11, 0.18); display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fde68a; font-weight: 700;
+    }
+    .sz-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 20%;
+      background: rgba(239, 68, 68, 0.16); border-top: 1.5px dashed rgba(248, 113, 113, 0.8);
+      display: flex; flex-direction: column; justify-content: flex-start; padding: 10px 16px; gap: 6px;
+    }
+    .sz-bottom-label { font-size: 11px; font-weight: 700; color: #fca5a5; letter-spacing: 0.03em; }
+    .sz-bottom-bar { width: 68%; height: 10px; border-radius: 5px; background: rgba(248, 113, 113, 0.25); }
+    .sz-bottom-bar.short { width: 44%; }
+    .sz-safe-frame { position: absolute; top: 10%; left: 4%; right: 16%; bottom: 20%; border: 1px solid rgba(52, 211, 153, 0.55); border-radius: 10px; }
+    .sz-safe-tag {
+      position: absolute; top: 6px; left: 8px; font-size: 10px; font-weight: 700; color: #6ee7b7;
+      background: rgba(6, 78, 59, 0.55); padding: 2px 6px; border-radius: 4px;
+    }
+    .control-panel {
+      width: 400px; max-width: 100%; background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(18px); border: 1px solid var(--border-subtle); border-radius: 22px;
+      padding: 22px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .panel-header { display: flex; flex-direction: column; gap: 6px; }
+    .badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .studio-badge {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--cyan); background: rgba(0, 240, 255, 0.12); border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .ratio-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+      color: var(--gold); background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.3);
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .hub-back {
+      margin-left: auto; font-size: 11px; font-weight: 800; text-decoration: none;
+      color: #cbd5e1; background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 3px 9px; border-radius: 999px; transition: all 0.16s ease;
+    }
+    .hub-back:hover { color: #fff; border-color: var(--cyan); background: rgba(0, 240, 255, 0.16); }
+    .panel-title { font-size: 18.5px; font-weight: 900; line-height: 1.3; letter-spacing: -0.02em; }
+    .panel-subtitle { font-size: 12.5px; color: var(--text-dim); line-height: 1.45; }
+    .math-pill { font-family: 'JetBrains Mono', monospace; color: #e2e8f0; background: rgba(148, 163, 184, 0.12); padding: 1px 6px; border-radius: 5px; font-size: 11.5px; }
+    .timeline-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .time-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .chapter-label { font-size: 12px; font-weight: 700; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .timecode { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; color: #f8fafc; flex-shrink: 0; }
+    .scrubber-wrap { position: relative; padding: 4px 0; }
+    input[type="range"].scrubber { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); outline: none; cursor: pointer; }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 255, 0.85); border: 2px solid #fff; cursor: pointer;
+    }
+    .chapter-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chip-btn {
+      background: rgba(148, 163, 184, 0.08); border: 1px solid rgba(148, 163, 184, 0.16); color: #cbd5e1;
+      font-family: inherit; font-size: 11px; font-weight: 700; padding: 6px 6px; border-radius: 8px; cursor: pointer; text-align: center;
+    }
+    .chip-btn:hover { background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.4); color: #fff; }
+    .chip-btn.active { background: rgba(0, 240, 255, 0.18); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 255, 0.18); }
+    .btn-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main);
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn:hover { background: #17213b; border-color: rgba(148, 163, 184, 0.35); transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%); border-color: rgba(0, 240, 255, 0.45); color: #fff; box-shadow: 0 6px 20px rgba(0, 150, 255, 0.3); }
+    .btn-toggle.on { background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.65); color: #e9d5ff; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .math-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11.5px; }
+    .fact-item { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.12); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .fact-k { color: var(--text-dim); font-size: 10.5px; font-weight: 600; }
+    .fact-v { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 11.5px; color: #e2e8f0; }
+    .fact-v.cyan { color: var(--cyan); }
+    .fact-v.violet { color: #d8b4fe; }
+    .fact-v.orange { color: #fdba74; }
+    .fact-v.gold { color: var(--gold); }
+    .export-box {
+      background: linear-gradient(180deg, rgba(255, 107, 0, 0.08) 0%, rgba(17, 24, 45, 0.9) 100%);
+      border: 1px solid rgba(255, 107, 0, 0.3); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .export-head { display: flex; align-items: center; justify-content: space-between; }
+    .export-title { font-size: 13px; font-weight: 800; color: #fed7aa; }
+    .rec-status { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .rec-status.recording { color: #fca5a5; }
+    .rec-status.recording .rec-dot { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: blink 0.9s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .export-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-rec { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-color: rgba(248, 113, 113, 0.55); color: #fff; }
+    .btn-rec.active { background: #991b1b; border-color: #fca5a5; box-shadow: 0 0 18px rgba(239, 68, 68, 0.45); }
+    .btn-auto-rec { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-color: rgba(251, 146, 60, 0.55); color: #fff; }
+    .export-note { font-size: 11px; color: var(--text-dim); line-height: 1.45; }
+    @media (max-width: 920px) {
+      body { padding: 14px; }
+      .studio-shell { flex-direction: column; gap: 18px; }
+      .stage-wrapper { height: min(76vh, 720px); }
+      .control-panel { width: min(100%, 440px); }
+    }
+</style>
+</head>
+<body>
+  <div class="studio-shell">
+    <div class="stage-wrapper" id="stage-wrapper">
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="hud-canvas"></canvas>
+      <div id="safe-zone-overlay" aria-hidden="true">
+        <div class="sz-top">TOP UI / STATUS BAR DEAD ZONE</div>
+        <div class="sz-safe-frame"><div class="sz-safe-tag">SHORTS SAFE ZONE</div></div>
+        <div class="sz-right">
+          <div class="sz-icon-dot">👍</div><div class="sz-icon-dot">💬</div>
+          <div class="sz-icon-dot">↗</div><div class="sz-icon-dot">🎵</div>
+        </div>
+        <div class="sz-bottom">
+          <div class="sz-bottom-label">BOTTOM CAPTION / CHANNEL DEAD ZONE</div>
+          <div class="sz-bottom-bar"></div><div class="sz-bottom-bar short"></div>
+        </div>
+      </div>
+    </div>
+    <aside class="control-panel">
+      <div class="panel-header">
+        <div class="badge-row">
+          <span class="studio-badge">Season 3 · S3-4</span>
+          <span class="ratio-badge">9:16 · 60fps</span>
+          <a class="hub-back" href="shorts-studio-hub.html">🏠 쇼츠 허브</a>
+        </div>
+        <h1 class="panel-title">[확률과 통계] 정규분포 3D 종곡선 & 표준화 Z=(X−m)/σ</h1>
+        <p class="panel-subtitle">넓게 퍼진 <span class="math-pill">N(m, σ²)</span> 종곡선이 표준화 <span class="math-pill">Z = (X−m)/σ</span>를 통해 <span class="math-pill">68-95-99.7%</span> 골드 구간으로 수렴합니다.</p>
+      </div>
+      <div class="timeline-box">
+        <div class="time-header">
+          <span class="chapter-label" id="chapter-label">01</span>
+          <span class="timecode" id="timecode">00.0s / 30.0s</span>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" class="scrubber" id="scrubber" min="0" max="30" step="0.02" value="0" />
+        </div>
+        <div class="chapter-chips"><button class="chip-btn active" data-seek="0">0s N(m,σ²)</button>
+          <button class="chip-btn" data-seek="5">5s 표준화 Z</button>
+          <button class="chip-btn" data-seek="11">11s ±1σ 68%</button>
+          <button class="chip-btn" data-seek="17">17s ±2σ 95%</button>
+          <button class="chip-btn" data-seek="22">22s ±3σ 99.7%</button>
+          <button class="chip-btn" data-seek="28">28s 루프</button></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-play">⏸ 일시정지</button>
+        <button class="btn" id="btn-restart">↺ 처음부터</button>
+        <button class="btn btn-toggle on" id="btn-loop">🔁 루프 ON</button>
+      </div>
+      <div class="toggle-grid">
+        <button class="btn btn-toggle" id="btn-sound">🔇 사운드 OFF</button>
+        <button class="btn btn-toggle" id="btn-safezone">📐 Safe Zone</button>
+      </div>
+      <div class="math-facts"><div class="fact-item"><span class="fact-k">표준화 변환 Z</span><span class="fact-v cyan">Z = (X − m) / σ</span></div>
+        <div class="fact-item"><span class="fact-k">±1σ 황금 구간</span><span class="fact-v gold">P(|Z|≤1) ≈ 68.3%</span></div>
+        <div class="fact-item"><span class="fact-k">±2σ 안전 구간</span><span class="fact-v orange">P(|Z|≤2) ≈ 95.4%</span></div>
+        <div class="fact-item"><span class="fact-k">±3σ 전구간 수렴</span><span class="fact-v violet">P(|Z|≤3) ≈ 99.7%</span></div></div>
+      <div class="export-box">
+        <div class="export-head">
+          <span class="export-title">🎬 WebM 영상 내보내기 (1080×1920)</span>
+          <span class="rec-status" id="rec-status"><span class="rec-dot"></span><span id="rec-timer">대기</span></span>
+        </div>
+        <div class="export-btns">
+          <button class="btn btn-rec" id="btn-rec">● 녹화 시작</button>
+          <button class="btn btn-auto-rec" id="btn-auto-rec">⚡ 30초 자동녹화</button>
+        </div>
+        <p class="export-note">Three.js Bloom WebGL + 키네틱 자막을 합성해 <strong>shorts-s3-4-normal-bell.webm</strong>으로 저장합니다.</p>
+      </div>
+    </aside>
+  </div>
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+    import { EffectComposer } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'https://esm.sh/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
+
+    const glCanvas = document.getElementById('gl-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060913);
+    scene.fog = new THREE.FogExp2(0x060913, 0.025);
+    const camera = new THREE.PerspectiveCamera(44, 9 / 16, 0.1, 120);
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(720, 1280, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    let useBloom = true, composer = null;
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(540, 960), 0.70, 0.45, 0.24));
+      composer.addPass(new OutputPass());
+    } catch (e) { useBloom = false; }
+
+    scene.add(new THREE.AmbientLight(0x8ba3d4, 0.75));
+    scene.add(new THREE.HemisphereLight(0x38bdf8, 0x1e1b4b, 0.9));
+    const key = new THREE.DirectionalLight(0xffffff, 1.4);
+    key.position.set(4, 7, 8);
+    scene.add(key);
+
+    
+    const DURATION = 30.0;
+    const smoothstep = (a, b, x) => {
+      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    class SynthAudio {
+      constructor(cues) {
+        this.enabled = false;
+        this.ctx = null;
+        this.destNode = null;
+        this.fired = new Set();
+        this.cues = cues;
+      }
+      toggle() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+          this.destNode = this.ctx.createMediaStreamDestination();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+      resetTriggers() { this.fired.clear(); }
+      ping(freq = 660, dur = 0.22, type = 'sine', vol = 0.12) {
+        if (!this.enabled || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.18, t + dur * 0.7);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        if (this.destNode) gain.connect(this.destNode);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+      processTimeline(t, prevT) {
+        if (t < prevT) this.fired.clear();
+        for (const c of this.cues) {
+          if (!this.fired.has(c.id) && t >= c.t) {
+            this.fired.add(c.id);
+            this.ping(c.freq, c.dur || 0.22, c.type || 'triangle', c.vol || 0.11);
+          }
+        }
+      }
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lw = 2) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+    }
+
+    function drawCommonHUDChrome(ctx, W, H, t, topPill, topFormula, subFormula, captionLine1, captionLine2, accentCol = '#00F0FF') {
+      ctx.clearRect(0, 0, W, H);
+      // Top Safe Margin Headline inside y = 11% .. 24%
+      drawRoundRect(ctx, W * 0.12, H * 0.11, W * 0.76, H * 0.036, 999, 'rgba(6, 12, 28, 0.84)', accentCol, 2.2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `800 ${Math.round(W * 0.031)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+      ctx.fillText(topPill, W * 0.5, H * 0.128, W * 0.70);
+
+      drawRoundRect(ctx, W * 0.07, H * 0.158, W * 0.86, H * 0.088, 22, 'rgba(8, 14, 34, 0.82)', 'rgba(148, 163, 184, 0.34)', 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(W * 0.044)}px 'JetBrains Mono', 'Pretendard', sans-serif`;
+      ctx.fillText(topFormula, W * 0.5, H * 0.190, W * 0.80);
+      ctx.fillStyle = accentCol;
+      ctx.font = `700 ${Math.round(W * 0.029)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+      ctx.fillText(subFormula, W * 0.5, H * 0.226, W * 0.80);
+
+      // Bottom Caption Bar inside Safe Zone (y = 66% .. 78%)
+      drawRoundRect(ctx, W * 0.06, H * 0.67, W * 0.76, H * 0.105, 22, 'rgba(4, 8, 22, 0.88)', accentCol, 2.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(W * 0.036)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+      ctx.fillText(captionLine1, W * 0.44, H * 0.706, W * 0.71);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `700 ${Math.round(W * 0.028)}px 'Pretendard', 'Noto Sans KR', sans-serif`;
+      ctx.fillText(captionLine2, W * 0.44, H * 0.748, W * 0.71);
+
+      // Progress ribbon
+      const barY = H * 0.788;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.fillRect(W * 0.06, barY, W * 0.76, H * 0.004);
+      ctx.fillStyle = accentCol;
+      ctx.fillRect(W * 0.06, barY, W * 0.76 * (t / DURATION), H * 0.004);
+    }
+
+    function wireStudioControls({ chapters, audioCues, downloadName, onRenderHUD, onUpdateScene, scene, camera, renderer, composer, useBloom }) {
+      const sound = new SynthAudio(audioCues);
+      const glCanvas = document.getElementById('gl-canvas');
+      const hudCanvas = document.getElementById('hud-canvas');
+      const hudCtx = hudCanvas.getContext('2d');
+      hudCanvas.width = 720; hudCanvas.height = 1280;
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 1080; exportCanvas.height = 1920;
+      const exportCtx = exportCanvas.getContext('2d');
+
+      let currentTime = 0, isPlaying = true, isLooping = true, isScrubbing = false, lastTimestamp = performance.now();
+      const scrubber = document.getElementById('scrubber');
+      const chapterLabel = document.getElementById('chapter-label');
+      const timecode = document.getElementById('timecode');
+      const chipBtns = document.querySelectorAll('.chip-btn');
+      const btnPlay = document.getElementById('btn-play');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnLoop = document.getElementById('btn-loop');
+      const btnSound = document.getElementById('btn-sound');
+      const btnSafe = document.getElementById('btn-safezone');
+      const safeOverlay = document.getElementById('safe-zone-overlay');
+      const btnRec = document.getElementById('btn-rec');
+      const btnAutoRec = document.getElementById('btn-auto-rec');
+      const recStatusEl = document.getElementById('rec-status');
+      const recTimerEl = document.getElementById('rec-timer');
+
+      function setPlaying(v) {
+        isPlaying = v;
+        btnPlay.textContent = v ? '⏸ 일시정지' : '▶ 재생';
+      }
+
+      function updateUI(t) {
+        if (!isScrubbing) scrubber.value = t.toFixed(2);
+        timecode.textContent = `${t.toFixed(1).padStart(4, '0')}s / 30.0s`;
+        let activeIdx = 0;
+        chapters.forEach((ch, idx) => { if (t >= ch.t) activeIdx = idx; });
+        chapterLabel.textContent = chapters[activeIdx].title;
+        chipBtns.forEach((b, idx) => b.classList.toggle('active', idx === activeIdx));
+      }
+
+      btnPlay.onclick = () => setPlaying(!isPlaying);
+      btnRestart.onclick = () => { currentTime = 0; sound.resetTriggers(); setPlaying(true); updateUI(0); };
+      btnLoop.onclick = () => { isLooping = !isLooping; btnLoop.classList.toggle('on', isLooping); btnLoop.textContent = isLooping ? '🔁 루프 ON' : '🔁 루프 OFF'; };
+      btnSound.onclick = () => { const on = sound.toggle(); btnSound.classList.toggle('on', on); btnSound.textContent = on ? '🔊 사운드 ON' : '🔇 사운드 OFF'; };
+      btnSafe.onclick = () => { const vis = safeOverlay.classList.toggle('visible'); btnSafe.classList.toggle('on', vis); };
+
+      scrubber.addEventListener('input', () => { isScrubbing = true; currentTime = parseFloat(scrubber.value); updateUI(currentTime); });
+      scrubber.addEventListener('change', () => { isScrubbing = false; });
+      chipBtns.forEach(btn => btn.addEventListener('click', () => {
+        currentTime = parseFloat(btn.dataset.seek);
+        sound.resetTriggers();
+        updateUI(currentTime);
+      }));
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+          e.preventDefault(); setPlaying(!isPlaying);
+        }
+      });
+
+      let mediaRecorder = null, recordedChunks = [], isRecording = false, autoRecordMode = false, recStartWall = 0;
+      function startRecording(auto30s = false) {
+        if (!window.MediaRecorder || !exportCanvas.captureStream) return;
+        autoRecordMode = auto30s;
+        if (auto30s) { currentTime = 0; sound.resetTriggers(); setPlaying(true); }
+        const videoStream = exportCanvas.captureStream(60);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (sound.enabled && sound.destNode) tracks.push(...sound.destNode.stream.getAudioTracks());
+        const stream = new MediaStream(tracks);
+        const mimes = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm'];
+        const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 12_000_000 } : { videoBitsPerSecond: 12_000_000 });
+        mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = downloadName;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          isRecording = false; autoRecordMode = false;
+          recStatusEl.classList.remove('recording'); recTimerEl.textContent = '저장 완료!';
+          btnRec.classList.remove('active'); btnRec.textContent = '● 녹화 시작'; btnAutoRec.disabled = false;
+          setTimeout(() => { if (!isRecording) recTimerEl.textContent = '대기'; }, 3000);
+        };
+        mediaRecorder.start(200);
+        isRecording = true; recStartWall = performance.now();
+        recStatusEl.classList.add('recording'); btnRec.classList.add('active'); btnRec.textContent = '■ 녹화 중지'; btnAutoRec.disabled = true;
+      }
+      function stopRecording() { if (mediaRecorder && isRecording && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); }
+      btnRec.onclick = () => isRecording ? stopRecording() : startRecording(false);
+      btnAutoRec.onclick = () => { if (!isRecording) startRecording(true); };
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+        lastTimestamp = now;
+        const prevT = currentTime;
+        if (isPlaying && !isScrubbing) {
+          currentTime += dt;
+          if (currentTime >= DURATION) {
+            if (autoRecordMode && isRecording) { currentTime = DURATION; stopRecording(); }
+            if (isLooping) { currentTime %= DURATION; sound.resetTriggers(); }
+            else { currentTime = DURATION; setPlaying(false); }
+          }
+          sound.processTimeline(currentTime, prevT);
+        }
+        onUpdateScene(currentTime);
+        if (useBloom && composer) composer.render();
+        else renderer.render(scene, camera);
+        onRenderHUD(currentTime, hudCtx, hudCanvas.width, hudCanvas.height);
+        if (isRecording) {
+          exportCtx.clearRect(0, 0, exportCanvas.width, exportCanvas.height);
+          exportCtx.drawImage(glCanvas, 0, 0, exportCanvas.width, exportCanvas.height);
+          onRenderHUD(currentTime, exportCtx, exportCanvas.width, exportCanvas.height);
+          recTimerEl.textContent = autoRecordMode ? `REC ${currentTime.toFixed(1)}s / 30s` : `REC ${((now - recStartWall)/1000).toFixed(1)}s`;
+        }
+        updateUI(currentTime);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    
+    const chapters = [
+      { t: 0,  title: '01 · 일반 정규분포 N(m, σ²)' },
+      { t: 5,  title: '02 · 표준화 Z = (X − m) / σ 압축' },
+      { t: 11, title: '03 · ±1σ 구간 = 68.3% 핵심' },
+      { t: 17, title: '04 · ±2σ 구간 = 95.4% 확장' },
+      { t: 22, title: '05 · ±3σ 구간 = 99.7% (사실상 전체)' },
+      { t: 28, title: '06 · Seamless Loop Reset' },
+    ];
+    const audioCues = [
+      { id: 'c1', t: 5.0, freq: 523.25 },
+      { id: 'c2', t: 11.0, freq: 659.25 },
+      { id: 'c3', t: 17.0, freq: 783.99 },
+      { id: 'c4', t: 22.0, freq: 987.77 },
+    ];
+
+    const world = new THREE.Group();
+    scene.add(world);
+    const grid = new THREE.GridHelper(14, 14, 0x1e3a5f, 0x0b1326);
+    grid.position.y = -1.2;
+    world.add(grid);
+
+    const N_SLICES = 48;
+    const xMin = -3.6, xMax = 3.6;
+    const step = (xMax - xMin) / N_SLICES;
+    const bars = [];
+    for (let i = 0; i < N_SLICES; i++) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(step * 0.86, 1, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.0, transparent: true, opacity: 0.78 })
+      );
+      world.add(m);
+      bars.push({ mesh: m, xMid: xMin + (i + 0.5) * step });
+    }
+
+    function gauss(x, mu, sig) {
+      const z = (x - mu) / sig;
+      return (1 / (sig * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+    }
+
+    function onUpdateScene(t) {
+      let mu = 1.25, sig = 1.35;
+      if (t >= 5 && t < 11) {
+        const k = smoothstep(5, 10, t);
+        mu = lerp(1.25, 0.0, k);
+        sig = lerp(1.35, 1.0, k);
+      } else if (t >= 11 && t < 27.5) {
+        mu = 0.0; sig = 1.0;
+      } else if (t >= 27.5) {
+        const k = smoothstep(27.5, 29.8, t);
+        mu = lerp(0.0, 1.25, k);
+        sig = lerp(1.0, 1.35, k);
+      }
+
+      const activeBand = (t >= 22) ? 3 : (t >= 17) ? 2 : (t >= 11) ? 1 : 0;
+      for (const b of bars) {
+        const h = Math.max(0.04, gauss(b.xMid, mu, sig) * 6.4);
+        b.mesh.scale.set(1, h, 1);
+        b.mesh.position.set(b.xMid, -1.2 + h * 0.5, 0);
+        const inBand = activeBand > 0 && Math.abs(b.xMid) <= activeBand;
+        if (inBand) {
+          const col = activeBand === 1 ? 0xffd700 : activeBand === 2 ? 0xf97316 : 0xa855f7;
+          b.mesh.material.color.setHex(col);
+          b.mesh.material.emissive.setHex(col);
+          b.mesh.material.emissiveIntensity = 1.8;
+        } else {
+          b.mesh.material.color.setHex(0x38bdf8);
+          b.mesh.material.emissive.setHex(0x0284c7);
+          b.mesh.material.emissiveIntensity = 0.7;
+        }
+      }
+
+      camera.position.set(Math.sin(t * 0.18) * 1.4, 1.8, 6.8);
+      camera.lookAt(0, 0.1, 0);
+    }
+
+    function onRenderHUD(t, ctx, W, H) {
+      let pill = '정규분포 N(m, σ²) → 표준화 N(0, 1²)', cap1 = '평균 m·표준편차 σ가 달라도 종 모양은 하나!', cap2 = '모든 점수는 Z = (X − m) / σ 로 통일 비교!';
+      let acc = '#00F0FF';
+      if (t >= 11 && t < 17) {
+        pill = '⚡ ±1σ 구간 = 전체의 68.3%!';
+        cap1 = '평균 중심 ±1σ 안에 전체 데이터의 ⅔가 몰린다!';
+        cap2 = 'P(−1 ≤ Z ≤ 1) ≈ 0.6826 (내신·수능 기본 상수)';
+        acc = '#FFD700';
+      } else if (t >= 17 && t < 22) {
+        pill = '🔥 ±2σ 구간 = 전체의 95.4%!';
+        cap1 = '평균 중심 ±2σ까지 넓히면 95% 이상을 포괄!';
+        cap2 = '신뢰도 95% z=1.96 과 직결되는 황금 경계선!';
+        acc = '#fb923c';
+      } else if (t >= 22) {
+        pill = '👑 ±3σ 구간 = 99.7% 완전 지배!';
+        cap1 = '68% — 95% — 99.7% 경험 법칙 3단 스캔!';
+        cap2 = '표준정규분포표 면적=확률 직관 3초 컷 완료 ⚡';
+        acc = '#c084fc';
+      }
+      drawCommonHUDChrome(
+        ctx, W, H, t,
+        pill,
+        'Z = (X − m) / σ   ⇒   68% · 95% · 99.7%',
+        'N(m, σ²)  ──표준화──▶  N(0, 1²) 대칭 종곡선',
+        cap1, cap2, acc
+      );
+    }
+
+
+    wireStudioControls({
+      chapters,
+      audioCues,
+      downloadName: 'shorts-s3-4-normal-bell.webm',
+      onRenderHUD,
+      onUpdateScene,
+      scene,
+      camera,
+      renderer,
+      composer,
+      useBloom,
+    });
+  </script>
+</body>
+</html>

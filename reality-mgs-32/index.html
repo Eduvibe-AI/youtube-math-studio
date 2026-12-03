@@ -735,6 +735,139 @@ function drawInstructorPlate(x, y, w, h, t) {
 }
 
 // Canvas Text Auto-Fit & Auto-Wrap Helpers (0 overflow guarantee across all 17 vis.kind + subtitles)
+/* MATH_GLYPH_HELPER_V1 */
+function stripMathMarks(str) {
+  return String(str || "").replace(/[\u20d7\u0304\u0307]/g, "");
+}
+
+function parseMathMarks(str) {
+  const s = String(str || "");
+  let base = "";
+  const marks = [];
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "\u20d7" || ch === "\u0304" || ch === "\u0307") {
+      if (base.length === 0) continue;
+      if (ch === "\u20d7") {
+        const span = (base.length >= 2 && /^[A-Z]{2}$/.test(base.slice(-2))) ? 2 : 1;
+        marks.push({ type: "vec", startIdx: base.length - span, endIdx: base.length });
+      } else if (ch === "\u0304") {
+        marks.push({ type: "bar", startIdx: base.length - 1, endIdx: base.length });
+      } else {
+        marks.push({ type: "dot", startIdx: base.length - 1, endIdx: base.length });
+      }
+    } else {
+      base += ch;
+    }
+  }
+  return { base, marks };
+}
+
+function drawMathFillText(targetCtx, text, x, y, maxW, strokeCol) {
+  const s = String(text || "");
+  if (!/[\u20d7\u0304\u0307]/.test(s)) {
+    if (strokeCol) targetCtx.strokeText(s, x, y, maxW);
+    targetCtx.fillText(s, x, y, maxW);
+    return;
+  }
+  const { base, marks } = parseMathMarks(s);
+  if (strokeCol) targetCtx.strokeText(base, x, y, maxW);
+  targetCtx.fillText(base, x, y, maxW);
+
+  const fullW = targetCtx.measureText(base).width;
+  const scaleX = (maxW && fullW > maxW && fullW > 0) ? (maxW / fullW) : 1;
+  const align = targetCtx.textAlign || "left";
+  let leftX = x;
+  if (align === "center") leftX = x - (fullW * scaleX) / 2;
+  else if (align === "right" || align === "end") leftX = x - (fullW * scaleX);
+
+  const fm = String(targetCtx.font || "").match(/(\d+(?:\.\d+)?)px/);
+  const px = fm ? parseFloat(fm[1]) : 24;
+  const bl = targetCtx.textBaseline || "alphabetic";
+  let fallbackTopY = y - px * 0.78;
+  if (bl === "middle") fallbackTopY = y - px * 0.44;
+  else if (bl === "top" || bl === "hanging") fallbackTopY = y + px * 0.04;
+  else if (bl === "bottom" || bl === "ideographic") fallbackTopY = y - px * 0.92;
+
+  targetCtx.save();
+  targetCtx.strokeStyle = targetCtx.fillStyle;
+  targetCtx.lineCap = "round";
+  targetCtx.lineJoin = "round";
+
+  for (const m of marks) {
+    const preW = targetCtx.measureText(base.slice(0, m.startIdx)).width * scaleX;
+    const spanSlice = base.slice(m.startIdx, m.endIdx);
+    const gm = targetCtx.measureText(spanSlice);
+    const spanW = gm.width * scaleX;
+    const mx0 = leftX + preW;
+    const mx1 = mx0 + spanW;
+    const midX = (mx0 + mx1) * 0.5;
+    const glyphTop = (typeof gm.actualBoundingBoxAscent === "number" && gm.actualBoundingBoxAscent > 0)
+      ? (y - gm.actualBoundingBoxAscent)
+      : fallbackTopY;
+
+    if (m.type === "bar") {
+      const by = glyphTop - Math.max(3.2, px * 0.09);
+      if (strokeCol) {
+        targetCtx.save();
+        targetCtx.strokeStyle = strokeCol;
+        targetCtx.lineWidth = Math.max(4.5, px * 0.16);
+        targetCtx.beginPath();
+        targetCtx.moveTo(mx0 + 0.5, by);
+        targetCtx.lineTo(mx1 - 0.5, by);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+      targetCtx.lineWidth = Math.max(2.0, px * 0.085);
+      targetCtx.beginPath();
+      targetCtx.moveTo(mx0 + 0.5, by);
+      targetCtx.lineTo(mx1 - 0.5, by);
+      targetCtx.stroke();
+    } else if (m.type === "dot") {
+      const dy = glyphTop - Math.max(4.2, px * 0.12);
+      const r = Math.max(2.1, px * 0.085);
+      if (strokeCol) {
+        targetCtx.save();
+        targetCtx.fillStyle = strokeCol;
+        targetCtx.beginPath();
+        targetCtx.arc(midX, dy, r + Math.max(2.0, px * 0.05), 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+      targetCtx.beginPath();
+      targetCtx.arc(midX, dy, r, 0, Math.PI * 2);
+      targetCtx.fill();
+    } else if (m.type === "vec") {
+      const vy = glyphTop - Math.max(4.0, px * 0.12);
+      const vx0 = mx0 - px * 0.02;
+      const vx1 = mx1 + px * 0.08;
+      const headW = Math.max(4.5, px * 0.16);
+      const headH = Math.max(3.2, px * 0.12);
+      if (strokeCol) {
+        targetCtx.save();
+        targetCtx.strokeStyle = strokeCol;
+        targetCtx.lineWidth = Math.max(4.5, px * 0.16);
+        targetCtx.beginPath();
+        targetCtx.moveTo(vx0, vy);
+        targetCtx.lineTo(vx1, vy);
+        targetCtx.moveTo(vx1 - headW, vy - headH);
+        targetCtx.lineTo(vx1, vy);
+        targetCtx.lineTo(vx1 - headW, vy + headH);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+      targetCtx.lineWidth = Math.max(1.9, px * 0.08);
+      targetCtx.beginPath();
+      targetCtx.moveTo(vx0, vy);
+      targetCtx.lineTo(vx1, vy);
+      targetCtx.moveTo(vx1 - headW, vy - headH);
+      targetCtx.lineTo(vx1, vy);
+      targetCtx.lineTo(vx1 - headW, vy + headH);
+      targetCtx.stroke();
+    }
+  }
+  targetCtx.restore();
+}
 function wrapTextLines(str, maxW, px, weight, family) {
   ctx.font = `${weight} ${px}px ${family}`;
   const rawParagraphs = String(str || "").split(/\r?\n/);
@@ -745,16 +878,17 @@ function wrapTextLines(str, maxW, px, weight, family) {
     let cur = "";
     for (const w of words) {
       const cand = cur ? cur + " " + w : w;
-      if (ctx.measureText(cand).width <= maxW) {
+      if (ctx.measureText(stripMathMarks(cand)).width <= maxW) {
         cur = cand;
       } else {
         if (cur) lines.push(cur);
-        if (ctx.measureText(w).width <= maxW) {
+        if (ctx.measureText(stripMathMarks(w)).width <= maxW) {
           cur = w;
         } else {
           let part = "";
-          for (const ch of w) {
-            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+          const units = w.match(/[\s\S][\u20d7\u0304\u0307]*/g) || [w];
+          for (const ch of units) {
+            if (ctx.measureText(stripMathMarks(part + ch)).width <= maxW) part += ch;
             else {
               if (part) lines.push(part);
               part = ch;
@@ -773,13 +907,14 @@ function drawFitLine(text, x, y, maxW, maxPx, minPx, weight = "900", family = "'
   const s = String(text || "").replace(/\s+/g, " ").trim();
   if (!s) return;
   let px = maxPx;
+  const baseStr = stripMathMarks(s);
   while (px > minPx) {
     ctx.font = `${weight} ${px}px ${family}`;
-    if (ctx.measureText(s).width <= maxW) break;
+    if (ctx.measureText(baseStr).width <= maxW) break;
     px--;
   }
   ctx.font = `${weight} ${px}px ${family}`;
-  ctx.fillText(s, x, y, maxW);
+  drawMathFillText(ctx, s, x, y, maxW);
 }
 
 function drawWrappedBoxText(text, cx, cy, maxW, maxH, maxPx, minPx, maxLines = 3, weight = "900", family = "'Malgun Gothic', sans-serif") {
@@ -792,7 +927,7 @@ function drawWrappedBoxText(text, cx, cy, maxW, maxH, maxPx, minPx, maxLines = 3
     const lh = px * 1.28;
     const fits = ls.length <= maxLines && (ls.length * lh) <= maxH && ls.every(l => {
       ctx.font = `${weight} ${px}px ${family}`;
-      return ctx.measureText(l).width <= maxW;
+      return ctx.measureText(stripMathMarks(l)).width <= maxW;
     });
     if (fits) {
       bestPx = px;
@@ -811,7 +946,7 @@ function drawWrappedBoxText(text, cx, cy, maxW, maxH, maxPx, minPx, maxLines = 3
   ctx.font = `${weight} ${bestPx}px ${family}`;
   ctx.textBaseline = "middle";
   bestLines.forEach((line, i) => {
-    ctx.fillText(line, cx, startY + i * lh, maxW);
+    drawMathFillText(ctx, line, cx, startY + i * lh, maxW);
   });
   ctx.restore();
 }
