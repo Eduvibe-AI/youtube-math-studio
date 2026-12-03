@@ -352,6 +352,20 @@
         <button id="btnQuickNext" class="btn" style="flex:1">⏭ 다음 편 바로 재생</button>
         <a class="btn" href="../shorts-studio-hub.html#realitySearchSection" style="flex:1;text-align:center;text-decoration:none">🔍 447편 검색 허브</a>
       </div>
+      <div id="learnCtrlRow" class="ctrl-row" style="margin-top:4px;gap:6px">
+        <button id="btnMarkDone" class="btn" style="flex:1">⬜ 수강 완료</button>
+        <button id="btnToggleFav" class="btn" style="flex:1">☆ 즐겨찾기</button>
+        <button id="btnCopyLink" class="btn" style="flex:0.85">🔗 링크 복사</button>
+      </div>
+      <div id="gradeProgressWrap" style="margin-top:5px;padding:7px 10px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.25);">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;margin-bottom:4px;">
+          <span id="gradeProgressText" style="color:#a5f3fc;">📊 이 과목 진도: 0 / 0편 (0%)</span>
+          <span id="gradeFavText" style="color:#fde68a;">★ 0</span>
+        </div>
+        <div style="height:6px;width:100%;border-radius:999px;background:rgba(7,15,30,0.9);overflow:hidden;">
+          <div id="gradeProgressFill" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#00f0ff,#fbbf24);transition:width 0.25s ease;"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1315,6 +1329,7 @@ function buildEpStrip() {
   document.querySelectorAll(".unit-tab").forEach(t => {
     t.classList.toggle("active", t.dataset.unit === unitFilter);
   });
+  if (typeof syncLearningUI === "function") syncLearningUI();
 }
 
 document.querySelectorAll(".unit-tab").forEach(tab => {
@@ -1420,10 +1435,12 @@ function tick(ts) {
         }, 250);
       }
     } else if (typeof autoNextOn !== "undefined" && autoNextOn && EPISODES.length > 1) {
+      if (typeof markCurrentDone === "function") markCurrentDone(true);
       selectEpisode(curEpIdx + 1);
       startPlay();
       return;
     } else {
+      if (typeof markCurrentDone === "function") markCurrentDone(true);
       currentTime = 0; lastBeatIdx = -1; firedCues.clear();
     }
   }
@@ -1503,6 +1520,127 @@ if (btnQuickNextEl) {
     startPlay();
   };
 }
+
+/* LEARNING_UX_V1 */
+const PROG_KEY = "reality_math_progress_v1";
+const STUDIO_DIR = (location.pathname.match(/reality-[^/]+/) || ["local"])[0];
+
+function loadProgress() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PROG_KEY) || "{}");
+    return {
+      done: (parsed && typeof parsed.done === "object" && parsed.done) ? parsed.done : {},
+      fav: (parsed && typeof parsed.fav === "object" && parsed.fav) ? parsed.fav : {},
+    };
+  } catch (_) {
+    return { done: {}, fav: {} };
+  }
+}
+
+function saveProgress(st) {
+  try { localStorage.setItem(PROG_KEY, JSON.stringify(st)); } catch (_) {}
+}
+
+function curProgressKey() {
+  return `${STUDIO_DIR}:${curEp().ep}`;
+}
+
+function markCurrentDone(forceOn) {
+  const st = loadProgress();
+  const k = curProgressKey();
+  if (forceOn) st.done[k] = true;
+  else if (st.done[k]) delete st.done[k];
+  else st.done[k] = true;
+  saveProgress(st);
+  syncLearningUI();
+}
+
+function syncLearningUI() {
+  const st = loadProgress();
+  const k = curProgressKey();
+  const isDone = !!st.done[k];
+  const isFav = !!st.fav[k];
+
+  const btnDone = document.getElementById("btnMarkDone");
+  if (btnDone) {
+    btnDone.textContent = isDone ? "✅ 수강 완료" : "⬜ 수강 완료";
+    btnDone.classList.toggle("on", isDone);
+  }
+  const btnFav = document.getElementById("btnToggleFav");
+  if (btnFav) {
+    btnFav.textContent = isFav ? "★ 즐겨찾기 ON" : "☆ 즐겨찾기";
+    btnFav.classList.toggle("on", isFav);
+  }
+
+  let doneCnt = 0, favCnt = 0;
+  EPISODES.forEach(ep => {
+    const ek = `${STUDIO_DIR}:${ep.ep}`;
+    if (st.done[ek]) doneCnt++;
+    if (st.fav[ek]) favCnt++;
+  });
+  const total = EPISODES.length || 1;
+  const pct = Math.round((doneCnt / total) * 100);
+  const gTxt = document.getElementById("gradeProgressText");
+  const gFav = document.getElementById("gradeFavText");
+  const gFill = document.getElementById("gradeProgressFill");
+  if (gTxt) gTxt.textContent = `📊 이 과목 진도: ${doneCnt} / ${EPISODES.length}편 (${pct}%)`;
+  if (gFav) gFav.textContent = `★ ${favCnt}`;
+  if (gFill) gFill.style.width = `${pct}%`;
+
+  document.querySelectorAll("#epStrip .ep-pill").forEach(btn => {
+    const idx = parseInt(btn.dataset.idx, 10);
+    const ep = EPISODES[idx];
+    if (!ep) return;
+    const ek = `${STUDIO_DIR}:${ep.ep}`;
+    const prefix = (st.done[ek] ? "✅ " : "") + (st.fav[ek] ? "★ " : "");
+    btn.textContent = prefix + ep.shortTitle;
+  });
+}
+
+const btnMarkDoneEl = document.getElementById("btnMarkDone");
+if (btnMarkDoneEl) btnMarkDoneEl.onclick = () => markCurrentDone(false);
+
+const btnToggleFavEl = document.getElementById("btnToggleFav");
+if (btnToggleFavEl) {
+  btnToggleFavEl.onclick = () => {
+    const st = loadProgress();
+    const k = curProgressKey();
+    if (st.fav[k]) delete st.fav[k];
+    else st.fav[k] = true;
+    saveProgress(st);
+    syncLearningUI();
+  };
+}
+
+const btnCopyLinkEl = document.getElementById("btnCopyLink");
+if (btnCopyLinkEl) {
+  btnCopyLinkEl.onclick = () => {
+    const shareUrl = new URL(`?ep=${curEp().ep}&lv=${persona}`, location.href).href;
+    const flash = () => {
+      btnCopyLinkEl.textContent = "✅ 복사됨!";
+      setTimeout(() => { btnCopyLinkEl.textContent = "🔗 링크 복사"; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(flash).catch(() => {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        ta.remove(); flash();
+      });
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = shareUrl; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove(); flash();
+    }
+  };
+}
+
+window.addEventListener("storage", (ev) => {
+  if (ev.key === PROG_KEY) syncLearningUI();
+});
+
+syncLearningUI();
 
 document.querySelectorAll(".qp-btn").forEach(b => {
   b.onclick = () => {

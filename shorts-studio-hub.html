@@ -551,6 +551,21 @@
         <input id="realitySearchInput" type="search" placeholder="예: 피타고라스, 분수, 행렬, 미분, 벡터, 정규분포, EP.07..." style="flex:1;min-width:240px;padding:12px 16px;border-radius:12px;border:1.5px solid rgba(56,189,248,0.45);background:#071122;color:#f8fafc;font-size:14px;font-weight:700;outline:none;" />
         <button id="realitySearchReset" type="button" style="padding:11px 16px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);background:#172238;color:#cbd5e1;font-weight:800;cursor:pointer;">초기화</button>
       </div>
+      <div id="globalProgressBarBox" style="background:rgba(7,15,30,0.82);border:1px solid rgba(56,189,248,0.28);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span id="globalProgressText" style="font-size:13px;font-weight:800;color:#e2e8f0;">📊 전 학년 학습 진도: 0 / 447편 (0.0%) · ★ 즐겨찾기 0편</span>
+          <div id="realityStatusFilters" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" data-sf="ALL" style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:900;cursor:pointer;border:1.5px solid #38bdf8;background:#38bdf8;color:#04101c;">전체</button>
+            <button type="button" data-sf="FAV" style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.1);color:#fde68a;">★ 즐겨찾기</button>
+            <button type="button" data-sf="DONE" style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(52,211,153,0.45);background:rgba(52,211,153,0.1);color:#6ee7b7;">✅ 완료</button>
+            <button type="button" data-sf="TODO" style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);color:#cbd5e1;">⏳ 미완료</button>
+            <button type="button" id="btnResetProgress" style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(248,113,113,0.4);background:rgba(239,68,68,0.1);color:#fca5a5;">진도 초기화</button>
+          </div>
+        </div>
+        <div style="height:8px;width:100%;border-radius:999px;background:rgba(15,23,42,0.95);overflow:hidden;border:1px solid rgba(148,163,184,0.2);">
+          <div id="globalProgressFill" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#00F0FF,#fbbf24);transition:width 0.25s ease;"></div>
+        </div>
+      </div>
       <div id="realityGradePills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
       <div id="realitySearchResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:10px;max-height:420px;overflow-y:auto;padding-right:4px;"></div>
     </section>
@@ -957,15 +972,93 @@
       const resBox = document.getElementById('realitySearchResults');
       if (!input || !pillsBox || !resBox) return;
 
+      const PROG_KEY = 'reality_math_progress_v1';
       let activeGrade = 'ALL';
+      let activeStatus = 'ALL';
       const gradesSeen = [];
       const gMap = {};
       data.forEach(it => {
         if (!gMap[it.g]) { gMap[it.g] = it; gradesSeen.push(it); }
       });
 
+      function loadProgress() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PROG_KEY) || '{}');
+          return {
+            done: (parsed && typeof parsed.done === 'object' && parsed.done) ? parsed.done : {},
+            fav: (parsed && typeof parsed.fav === 'object' && parsed.fav) ? parsed.fav : {}
+          };
+        } catch (_) {
+          return { done: {}, fav: {} };
+        }
+      }
+
+      function saveProgress(st) {
+        try { localStorage.setItem(PROG_KEY, JSON.stringify(st)); } catch (_) {}
+      }
+
+      function copyShareUrl(relUrl, btn) {
+        let absUrl = relUrl;
+        try { absUrl = new URL(relUrl, location.href).href; } catch (_) {}
+        const flash = () => {
+          const prev = btn.textContent;
+          btn.textContent = '복사됨!';
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(absUrl).then(flash).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = absUrl; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            ta.remove(); flash();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = absUrl; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          ta.remove(); flash();
+        }
+      }
+
       function escHtml(s) {
         return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      function renderStatusButtons(prog) {
+        const sfBox = document.getElementById('realityStatusFilters');
+        if (!sfBox) return;
+        const doneCnt = data.filter(it => prog.done[`${it.dir}:${it.ep}`]).length;
+        const favCnt = data.filter(it => prog.fav[`${it.dir}:${it.ep}`]).length;
+        const pct = data.length ? ((doneCnt / data.length) * 100).toFixed(1) : '0.0';
+        const gTxt = document.getElementById('globalProgressText');
+        const gFill = document.getElementById('globalProgressFill');
+        if (gTxt) gTxt.textContent = `📊 전 학년 학습 진도: ${doneCnt} / ${data.length}편 (${pct}%) · ★ 즐겨찾기 ${favCnt}편`;
+        if (gFill) gFill.style.width = `${pct}%`;
+
+        sfBox.querySelectorAll('[data-sf]').forEach(btn => {
+          const sf = btn.dataset.sf;
+          const on = sf === activeStatus;
+          if (sf === 'ALL') {
+            btn.style.background = on ? '#38bdf8' : 'rgba(15,23,42,0.7)';
+            btn.style.color = on ? '#04101c' : '#cbd5e1';
+            btn.style.borderColor = on ? '#38bdf8' : 'rgba(148,163,184,0.35)';
+          } else if (sf === 'FAV') {
+            btn.textContent = `★ 즐겨찾기 (${favCnt})`;
+            btn.style.background = on ? '#fbbf24' : 'rgba(251,191,36,0.1)';
+            btn.style.color = on ? '#04101c' : '#fde68a';
+            btn.style.borderColor = on ? '#fbbf24' : 'rgba(251,191,36,0.45)';
+          } else if (sf === 'DONE') {
+            btn.textContent = `✅ 완료 (${doneCnt})`;
+            btn.style.background = on ? '#34d399' : 'rgba(52,211,153,0.1)';
+            btn.style.color = on ? '#04101c' : '#6ee7b7';
+            btn.style.borderColor = on ? '#34d399' : 'rgba(52,211,153,0.45)';
+          } else {
+            btn.textContent = `⏳ 미완료 (${data.length - doneCnt})`;
+            btn.style.background = on ? '#a855f7' : 'rgba(15,23,42,0.7)';
+            btn.style.color = on ? '#fff' : '#cbd5e1';
+            btn.style.borderColor = on ? '#a855f7' : 'rgba(148,163,184,0.35)';
+          }
+        });
       }
 
       function renderPills() {
@@ -985,32 +1078,53 @@
       }
 
       function renderList() {
+        const prog = loadProgress();
+        renderStatusButtons(prog);
         const q = input.value.trim().toLowerCase();
         const terms = q ? q.split(/\s+/).filter(Boolean) : [];
         const matches = data.filter(it => {
           if (activeGrade !== 'ALL' && it.g !== activeGrade) return false;
+          const k = `${it.dir}:${it.ep}`;
+          if (activeStatus === 'FAV' && !prog.fav[k]) return false;
+          if (activeStatus === 'DONE' && !prog.done[k]) return false;
+          if (activeStatus === 'TODO' && prog.done[k]) return false;
           if (!terms.length) return true;
           const hay = `${it.gf} ${it.gl} ep.${it.ep} ${it.t} ${it.tag} ${it.hook} ${it.pg}`.toLowerCase();
           return terms.every(tm => hay.includes(tm));
         });
         const shown = matches.slice(0, 60);
-        countEl.textContent = q || activeGrade !== 'ALL'
+        countEl.textContent = q || activeGrade !== 'ALL' || activeStatus !== 'ALL'
           ? `검색 ${matches.length}편 (전체 ${data.length}편)`
           : `전체 ${data.length}편 수록 (상위 ${shown.length}편 표시)`;
         if (!matches.length) {
-          resBox.innerHTML = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:#94a3b8;font-weight:700;">일치하는 주제가 없습니다. 다른 키워드(예: 피타고라스, 분수, 이차함수, 확률)를 입력해 보세요.</div>`;
+          resBox.innerHTML = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:#94a3b8;font-weight:700;">일치하는 주제가 없습니다. 필터 또는 키워드를 변경해 보세요.</div>`;
           return;
         }
         resBox.innerHTML = shown.map(it => {
           const base = `${it.dir}/index.html?ep=${it.ep}`;
+          const k = `${it.dir}:${it.ep}`;
+          const isDone = !!prog.done[k];
+          const isFav = !!prog.fav[k];
+          const cardBorder = isDone ? 'rgba(52,211,153,0.62)' : 'rgba(148,163,184,0.25)';
+          const doneBtnSt = isDone
+            ? 'padding:3px 7px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;background:rgba(52,211,153,0.24);color:#6ee7b7;border:1px solid rgba(52,211,153,0.6);'
+            : 'padding:3px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(15,23,42,0.8);color:#94a3b8;border:1px solid rgba(148,163,184,0.3);';
+          const favBtnSt = isFav
+            ? 'padding:3px 7px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;background:rgba(251,191,36,0.24);color:#fde68a;border:1px solid rgba(251,191,36,0.65);'
+            : 'padding:3px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(15,23,42,0.8);color:#94a3b8;border:1px solid rgba(148,163,184,0.3);';
           return `
-            <div style="background:rgba(7,15,30,0.86);border:1px solid rgba(148,163,184,0.25);border-left:4px solid ${it.col};border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:6px;">
+            <div style="background:rgba(7,15,30,0.86);border:1px solid ${cardBorder};border-left:4px solid ${it.col};border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:6px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <span style="font-size:11px;font-weight:900;color:${it.col};">${escHtml(it.gf)} · EP.${escHtml(it.ep)}</span>
                 <span style="font-size:11px;color:#94a3b8;font-weight:700;">책 ${escHtml(it.pg)}쪽 · ${it.dur}s</span>
               </div>
               <div style="font-size:14px;font-weight:900;color:#fff;line-height:1.35;">${escHtml(it.t)}</div>
               <div style="font-size:11.5px;color:#94a3b8;line-height:1.35;">${escHtml(it.tag)}</div>
+              <div style="display:flex;gap:5px;align-items:center;padding-top:2px;">
+                <button type="button" data-act="done" data-key="${escHtml(k)}" style="${doneBtnSt}">${isDone ? '✅ 완료' : '⬜ 완료'}</button>
+                <button type="button" data-act="fav" data-key="${escHtml(k)}" style="${favBtnSt}">${isFav ? '★' : '☆'}</button>
+                <button type="button" data-act="share" data-url="${escHtml(base)}&lv=LV3" style="margin-left:auto;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(56,189,248,0.12);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);">🔗 공유</button>
+              </div>
               <div style="display:flex;gap:5px;margin-top:auto;padding-top:4px;">
                 <a href="${base}&lv=LV1" style="flex:1;text-align:center;padding:5px 0;border-radius:7px;font-size:11px;font-weight:800;text-decoration:none;background:rgba(52,211,153,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">Lv.1 입문</a>
                 <a href="${base}&lv=LV2" style="flex:1;text-align:center;padding:5px 0;border-radius:7px;font-size:11px;font-weight:800;text-decoration:none;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);">Lv.2 정석</a>
@@ -1021,8 +1135,47 @@
         }).join('');
       }
 
+      resBox.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        if (act === 'share') { copyShareUrl(btn.dataset.url || '', btn); return; }
+        const k = btn.dataset.key;
+        if (!k) return;
+        const prog = loadProgress();
+        if (act === 'done') {
+          if (prog.done[k]) delete prog.done[k];
+          else prog.done[k] = true;
+        } else if (act === 'fav') {
+          if (prog.fav[k]) delete prog.fav[k];
+          else prog.fav[k] = true;
+        }
+        saveProgress(prog);
+        renderList();
+      });
+
+      const sfBoxEl = document.getElementById('realityStatusFilters');
+      if (sfBoxEl) {
+        sfBoxEl.querySelectorAll('[data-sf]').forEach(el => {
+          el.onclick = () => { activeStatus = el.dataset.sf; renderList(); };
+        });
+      }
+      const resetProgBtn = document.getElementById('btnResetProgress');
+      if (resetProgBtn) {
+        resetProgBtn.onclick = () => {
+          if (window.confirm('저장된 수강 진도와 즐겨찾기를 모두 초기화할까요?')) {
+            try { localStorage.removeItem(PROG_KEY); } catch (_) {}
+            activeStatus = 'ALL';
+            renderList();
+          }
+        };
+      }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === PROG_KEY) renderList();
+      });
+
       input.addEventListener('input', renderList);
-      resetBtn.addEventListener('click', () => { input.value = ''; activeGrade = 'ALL'; renderPills(); renderList(); });
+      resetBtn.addEventListener('click', () => { input.value = ''; activeGrade = 'ALL'; activeStatus = 'ALL'; renderPills(); renderList(); });
       renderPills();
       renderList();
     })();
